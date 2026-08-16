@@ -1,2 +1,6 @@
 [tools]
 dotnet = "11.0.100-preview.7.26381.103"
+
+[tasks.run]
+description = "Run the Dark Sun Save Editor"
+run = "dotnet run --project DarkSunSaveEditor.csproj"

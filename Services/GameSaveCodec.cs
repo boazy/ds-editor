@@ -24,7 +24,7 @@ public sealed class GameSaveCodec
             : GffDocument.Open(save.CharacterStatePath);
         var catalog = new GameDataCatalog(install);
         var party = install.Kind() == GameKind.WakeOfTheRavager
-            ? ReadRavagerParty(characters, catalog)
+            ? ReadRavagerParty(world, characters, catalog)
             : ReadShatteredLandsParty(world, characters, catalog);
 
         var currencyChunkId = install.Kind() == GameKind.WakeOfTheRavager ? 39 : 38;
@@ -76,31 +76,62 @@ public sealed class GameSaveCodec
         return _writer.Write(files);
     }
 
-    private static List<PartyMember> ReadRavagerParty(GffDocument document, GameDataCatalog catalog)
+    private static List<PartyMember> ReadRavagerParty(
+        GffDocument world,
+        GffDocument characterState,
+        GameDataCatalog catalog)
     {
-        var records = document.Chunks
-            .Where(chunk => chunk.Kind == "CHAR")
-            .Select(chunk => TryReadRavagerCharacter(document, chunk, catalog))
-            .Where(member => member is not null)
-            .Cast<PartyMember>()
-            .OrderBy(member => member.Wire.CharacterChunkId)
-            .ToList();
+        if (!world.TryGetChunk("SAVE", 5, out var combatChunk) ||
+            !world.TryGetChunk("SAVE", 6, out var characterChunk) ||
+            combatChunk.Length < 4 * 49 ||
+            characterChunk.Length < 4 * 66)
+            return [];
 
-        var active = new List<PartyMember>();
-        for (var start = 0; start + 4 <= records.Count; start++)
+        var characterIds = characterState.Chunks
+            .Where(chunk => chunk.Kind == "CACT" && chunk.Length == 2)
+            .Select(chunk => (Reference: ReadInt16(characterState.ReadChunk(chunk), 0), chunk.Id))
+            .GroupBy(marker => marker.Reference)
+            .Where(group => group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single().Id);
+
+        var combat = world.ReadChunk(combatChunk);
+        var characters = world.ReadChunk(characterChunk);
+        var party = new List<PartyMember>(4);
+        for (var index = 0; index < 4; index++)
         {
-            var window = records.GetRange(start, 4);
-            var consecutive = window.Zip(window.Skip(1), (left, right) =>
-                    right.Wire.CharacterChunkId == left.Wire.CharacterChunkId + 1)
-                .All(value => value);
-            var indexes = window.Select(member => member.Wire.PartyIndex).Order().ToArray();
-            if (consecutive && indexes.SequenceEqual([0, 1, 2, 3]))
-                active = window;
-        }
+            var combatOffset = index * 49;
+            var characterOffset = index * 66;
+            var characterRecord = characters.Slice(characterOffset, 66);
+            var reference = ReadInt16(characterRecord, 14);
+            if (!characterIds.TryGetValue(reference, out var characterId) ||
+                !characterState.TryGetChunk("CHAR", characterId, out var characterTemplate) ||
+                TryReadRavagerCharacter(characterState, characterTemplate, catalog) is not { } template)
+                return [];
 
-        if (active.Count == 0)
-            active = records.TakeLast(Math.Min(4, records.Count)).ToList();
-        return active.OrderBy(member => member.Wire.PartyIndex).ToList();
+            var combatRecord = combat.Slice(combatOffset, 49);
+            var member = new PartyMember
+            {
+                Name = template.Name,
+                CurrentHitPoints = ReadInt16(combatRecord, 0),
+                CurrentPsionicPoints = ReadInt16(combatRecord, 2),
+                MaximumHitPoints = ReadUInt16(characterRecord, 8),
+                MaximumPsionicPoints = ReadUInt16(characterRecord, 12),
+                Experience = ReadUInt32(characterRecord, 0),
+                Wire = new PartyMemberWireLocation(
+                    characterId,
+                    combatOffset,
+                    49,
+                    characterOffset,
+                    66,
+                    index,
+                    true),
+            };
+            ReadStats(member.Stats, combatRecord.Slice(25, 6));
+            member.Inventory.AddRange(template.Inventory);
+            member.Abilities.AddRange(template.Abilities);
+            party.Add(member);
+        }
+        return party;
     }
 
     private static PartyMember? TryReadRavagerCharacter(
@@ -356,28 +387,50 @@ public sealed class GameSaveCodec
 
     private static void WriteRavagerParty(EditorSession session)
     {
-        var document = session.CharacterState.Document;
+        var world = session.WorldState.Document;
+        var characterState = session.CharacterState.Document;
+        var combatRecords = world.ReadChunk("SAVE", 5).ToArray();
+        var characterRecords = world.ReadChunk("SAVE", 6).ToArray();
         foreach (var member in session.PartyMembers)
         {
             var wire = member.Wire;
-            var chunk = document.GetChunk("CHAR", wire.CharacterChunkId);
-            var payload = document.ReadChunk(chunk).ToArray();
-            var combat = payload.AsSpan(wire.CombatBodyOffset, wire.CombatBodyLength);
-            var character = payload.AsSpan(wire.CharacterBodyOffset, wire.CharacterBodyLength);
+            var combat = combatRecords.AsSpan(wire.CombatBodyOffset, wire.CombatBodyLength);
+            var character = characterRecords.AsSpan(wire.CharacterBodyOffset, wire.CharacterBodyLength);
+            WriteRavagerFields(combat, character, member);
 
-            WriteInt16(combat, 0, member.CurrentHitPoints);
-            WriteInt16(combat, 2, member.CurrentPsionicPoints);
-            WriteFixedString(combat.Slice(33, 16), member.Name);
-            WriteStats(combat.Slice(25, 6), member.Stats);
-            WriteUInt16(character, 8, member.MaximumHitPoints);
-            WriteUInt16(character, 12, member.MaximumPsionicPoints);
-            WriteUInt32(character, 0, member.Experience);
-            WriteStats(character.Slice(21, 6), member.Stats);
+            var chunk = characterState.GetChunk("CHAR", wire.CharacterChunkId);
+            var payload = characterState.ReadChunk(chunk).ToArray();
+            if (!TryReadRdffBlocks(payload, out var blocks) ||
+                blocks.Count < 2 ||
+                blocks[0].Length != 49 ||
+                blocks[1].Length != 66)
+                throw new InvalidDataException(
+                    $"CHAR/{wire.CharacterChunkId} no longer has the expected Wake of the Ravager layout.");
 
+            var templateCombat = payload.AsSpan(blocks[0].BodyOffset, blocks[0].Length);
+            var templateCharacter = payload.AsSpan(blocks[1].BodyOffset, blocks[1].Length);
+            WriteRavagerFields(templateCombat, templateCharacter, member);
             WriteInventory(payload, member.Inventory);
-            document.ReplaceChunk("CHAR", wire.CharacterChunkId, payload);
-            WriteRavagerAbilities(document, member);
+            characterState.ReplaceChunk("CHAR", wire.CharacterChunkId, payload);
+            WriteRavagerAbilities(characterState, member);
         }
+        world.ReplaceChunk("SAVE", 5, combatRecords);
+        world.ReplaceChunk("SAVE", 6, characterRecords);
+    }
+
+    private static void WriteRavagerFields(
+        Span<byte> combat,
+        Span<byte> character,
+        PartyMember member)
+    {
+        WriteInt16(combat, 0, member.CurrentHitPoints);
+        WriteInt16(combat, 2, member.CurrentPsionicPoints);
+        WriteFixedString(combat.Slice(33, 16), member.Name);
+        WriteStats(combat.Slice(25, 6), member.Stats);
+        WriteUInt16(character, 8, member.MaximumHitPoints);
+        WriteUInt16(character, 12, member.MaximumPsionicPoints);
+        WriteUInt32(character, 0, member.Experience);
+        WriteStats(character.Slice(21, 6), member.Stats);
     }
 
     private static void WriteShatteredLandsParty(EditorSession session)

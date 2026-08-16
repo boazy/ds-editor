@@ -37,82 +37,118 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
-    public void RavagerSaveSkipsShortItemBlocksAndPreservesWireFields()
+    public void RavagerUsesWorldPartyReferencesAndSkipsShortItemBlocks()
     {
         using var directory = new TempDirectory();
-        var combat = new byte[49];
-        WriteInt16(combat, 0, 20);
-        WriteInt16(combat, 2, 10);
-        WriteInt16(combat, 4, 0);
-        WriteInt16(combat, 8, -1);
-        WriteInt16(combat, 10, -1);
-        WriteInt16(combat, 12, -1);
-        combat.AsSpan(25, 6).Fill(10);
-        WriteFixedString(combat.AsSpan(33, 16), "Rikus");
+        var party = new[]
+        {
+            (Id: 36, Reference: (short)-32744, Name: "Clk'whrr"),
+            (Id: 37, Reference: (short)-32745, Name: "Meggyn"),
+            (Id: 38, Reference: (short)-32746, Name: "Zontorra"),
+            (Id: 39, Reference: (short)-32747, Name: "Borzak"),
+        };
+        var worldCombat = new byte[4 * 49];
+        var worldCharacters = new byte[4 * 66];
+        var characterChunks = new List<Chunk>();
+        for (var index = 0; index < party.Length; index++)
+        {
+            var (id, reference, name) = party[index];
+            var combat = RavagerCombat(name, 20 + index, (short)(3 - index));
+            var character = RavagerCharacter((uint)(1_000 + index), (ushort)(100 + index), reference);
+            if (index == 0)
+            {
+                WriteUInt32(character, 4, 0x1122_3344);
+                WriteUInt16(character, 10, 0x5566);
+                var shortItem = new byte[21];
+                WriteInt16(shortItem, 0, -999);
+                shortItem[18] = 5;
+                shortItem[19] = 7;
+                shortItem[20] = 36;
+                var item = new byte[23];
+                WriteInt16(item, 0, -831);
+                WriteUInt16(item, 2, 1);
+                WriteInt16(item, 10, 55);
+                WriteUInt16(item, 14, 3);
+                item[18] = 5;
+                item[19] = 7;
+                item[20] = 36;
+                item[21] = 4;
+                item[22] = 1;
+                characterChunks.Add(new Chunk("CHAR", id, BuildRdff(combat, character, shortItem, item)));
+            }
+            else
+            {
+                characterChunks.Add(new Chunk("CHAR", id, BuildRdff(combat, character)));
+            }
+            characterChunks.Add(new Chunk("CACT", id, Int16Bytes(reference)));
+            RavagerCombat(name, 50 + index, (short)index).CopyTo(worldCombat, index * 49);
+            RavagerCharacter((uint)(10_000 + index), (ushort)(200 + index), reference)
+                .CopyTo(worldCharacters, index * 66);
+        }
 
-        var character = new byte[66];
-        WriteUInt32(character, 0, 1_000);
-        WriteUInt32(character, 4, 0x1122_3344);
-        WriteUInt16(character, 8, 100);
-        WriteUInt16(character, 10, 0x5566);
-        WriteUInt16(character, 12, 20);
-        character.AsSpan(21, 6).Fill(10);
-        var shortItem = new byte[21];
-        WriteInt16(shortItem, 0, -999);
-        shortItem[18] = 5;
-        shortItem[19] = 7;
-        shortItem[20] = 36;
+        foreach (var (id, _, name) in new[]
+                 {
+                     (Id: 50, Reference: (short)-32750, Name: "Damaris"),
+                     (Id: 51, Reference: (short)-32751, Name: "T'Sharr"),
+                     (Id: 52, Reference: (short)-32752, Name: "Terrannus"),
+                     (Id: 53, Reference: (short)-32753, Name: "Hamonde"),
+                 })
+        {
+            characterChunks.Add(new Chunk(
+                "CHAR",
+                id,
+                BuildRdff(RavagerCombat(name, 1, (short)(id - 50)), RavagerCharacter(1, 1, 0))));
+        }
 
-        var item = new byte[23];
-        WriteInt16(item, 0, -831);
-        WriteUInt16(item, 2, 1);
-        WriteInt16(item, 10, 55);
-        WriteUInt16(item, 14, 3);
-        item[18] = 5;
-        item[19] = 7;
-        item[20] = 36;
-        item[21] = 4;
-        item[22] = 1;
-
-
-        var characterPath = directory.WriteGff(
-            "CHARSAVE.GFF",
-            new Chunk("CHAR", 1, BuildRdff(combat, character, shortItem, item)));
+        var characterPath = directory.WriteGff("CHARSAVE.GFF", [.. characterChunks]);
         var worldPath = directory.WriteGff(
             "SAVE01.SAV",
+            new Chunk("SAVE", 5, worldCombat),
+            new Chunk("SAVE", 6, worldCharacters),
             new Chunk("SAVE", 39, UInt32Bytes(250)));
         var itemNames = Enumerable.Range(0, 36)
             .Select(index => index == 35 ? "Helm" : $"Item {index}");
         directory.WriteGff(
             "RESOURCE.GFF",
             new Chunk("TEXT", 1000, Encoding.Latin1.GetBytes(string.Join("\r\n", itemNames))));
+
         GameInstall install = new RavagerInstall(directory.Path);
         var info = new SaveGameInfo("Save 01", worldPath, characterPath, DateTime.Now, false);
         var codec = new GameSaveCodec(new AtomicFileWriter());
         var session = codec.Load(install, info);
-        var member = Assert.Single(session.PartyMembers);
+
+        Assert.Equal(["Clk'whrr", "Meggyn", "Zontorra", "Borzak"], session.PartyMembers.Select(member => member.Name));
+        Assert.DoesNotContain(session.PartyMembers, member => member.Name is "Damaris" or "T'Sharr");
+        var member = session.PartyMembers[0];
         var inventory = Assert.Single(member.Inventory);
         Assert.Equal("Helm", inventory.Name);
         Assert.Equal("Head", inventory.Location);
         Assert.Equal(4, inventory.Bonus);
 
-
-        member.MaximumHitPoints = 321;
+        member.CurrentHitPoints = 321;
+        member.MaximumHitPoints = 432;
         member.Experience = 12_345;
         inventory.Bonus = 9;
         session.PartyMoney = 9_876;
         codec.Save(session);
 
-        var savedCharacter = GffDocument.Open(characterPath).ReadChunk("CHAR", 1);
-        var characterBodyOffset = 10 + combat.Length + 10;
+        var savedWorld = GffDocument.Open(worldPath);
+        var savedWorldCombat = savedWorld.ReadChunk("SAVE", 5);
+        var savedWorldCharacter = savedWorld.ReadChunk("SAVE", 6);
+        Assert.Equal((short)321, BinaryPrimitives.ReadInt16LittleEndian(savedWorldCombat));
+        Assert.Equal((uint)12_345, ReadUInt32(savedWorldCharacter, 0));
+        Assert.Equal((ushort)432, ReadUInt16(savedWorldCharacter, 8));
+
+        var savedCharacter = GffDocument.Open(characterPath).ReadChunk("CHAR", 36);
+        var characterBodyOffset = 10 + 49 + 10;
         Assert.Equal((uint)12_345, ReadUInt32(savedCharacter, characterBodyOffset));
         Assert.Equal(0x1122_3344u, ReadUInt32(savedCharacter, characterBodyOffset + 4));
-        Assert.Equal((ushort)321, ReadUInt16(savedCharacter, characterBodyOffset + 8));
+        Assert.Equal((ushort)432, ReadUInt16(savedCharacter, characterBodyOffset + 8));
         Assert.Equal((ushort)0x5566, ReadUInt16(savedCharacter, characterBodyOffset + 10));
-        var itemBodyOffset = characterBodyOffset + character.Length + 10 + shortItem.Length + 10;
+        var itemBodyOffset = characterBodyOffset + 66 + 10 + 21 + 10;
         Assert.Equal(7, savedCharacter[itemBodyOffset + 19]);
         Assert.Equal(9, savedCharacter[itemBodyOffset + 21]);
-        Assert.Equal(9_876u, ReadUInt32(GffDocument.Open(worldPath).ReadChunk("SAVE", 39), 0));
+        Assert.Equal(9_876u, ReadUInt32(savedWorld.ReadChunk("SAVE", 39), 0));
         Assert.Contains(Directory.EnumerateFiles(directory.Path), path => path.Contains(".bak.", StringComparison.Ordinal));
     }
 
@@ -202,6 +238,38 @@ public sealed class SaveGameCodecTests
         var companionCharacterOffset = 10 + combat.Length + 10;
         Assert.Equal(0x2233_4455u, ReadUInt32(savedCompanion, companionCharacterOffset + 4));
         Assert.Equal((ushort)0x6677, ReadUInt16(savedCompanion, companionCharacterOffset + 10));
+    }
+
+    private static byte[] RavagerCombat(string name, int hitPoints, short characterIndex)
+    {
+        var combat = new byte[49];
+        WriteInt16(combat, 0, checked((short)hitPoints));
+        WriteInt16(combat, 2, 10);
+        WriteInt16(combat, 4, characterIndex);
+        WriteInt16(combat, 8, -1);
+        WriteInt16(combat, 10, -1);
+        WriteInt16(combat, 12, -1);
+        combat.AsSpan(25, 6).Fill(10);
+        WriteFixedString(combat.AsSpan(33, 16), name);
+        return combat;
+    }
+
+    private static byte[] RavagerCharacter(uint experience, ushort maximumHitPoints, short reference)
+    {
+        var character = new byte[66];
+        WriteUInt32(character, 0, experience);
+        WriteUInt16(character, 8, maximumHitPoints);
+        WriteUInt16(character, 12, 20);
+        WriteInt16(character, 14, reference);
+        character.AsSpan(21, 6).Fill(10);
+        return character;
+    }
+
+    private static byte[] Int16Bytes(short value)
+    {
+        var bytes = new byte[2];
+        WriteInt16(bytes, 0, value);
+        return bytes;
     }
 
     private static byte[] BuildRdff(params byte[][] bodies)
