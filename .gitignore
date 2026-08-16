@@ -1,0 +1,15 @@
+*.swp
+*.*~
+.DS_Store
+
+bin/
+obj/
+
+msbuild.log
+msbuild.err
+msbuild.wrn
+
+*.suo
+*.user
+*.userosscache
+*.sln.docstates

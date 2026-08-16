@@ -1,0 +1,204 @@
+using System.Collections.Concurrent;
+using Avalonia.Media.Imaging;
+using DarkSunSaveEditor.Models;
+using SkiaSharp;
+using Xbrz;
+
+namespace DarkSunSaveEditor.Services;
+
+public sealed class GameAssetService
+{
+    private readonly GameInstall _install;
+    private readonly GameAssetCache _cache;
+    private readonly Lazy<GffDocument> _resource;
+    private readonly Lazy<GffDocument> _gameplay;
+    private readonly Lazy<GffDocument> _objects;
+    private readonly Lazy<Dictionary<int, int[]>> _itemIcons;
+    private readonly Lazy<Dictionary<string, int>> _portraitIds;
+    private readonly ConcurrentDictionary<int, int> _selectedItemIcons = new();
+
+    public GameAssetService(GameInstall install)
+    {
+        _install = install;
+        _cache = new GameAssetCache(install);
+        _resource = new(() => GffDocument.Open(Resolve("RESOURCE.GFF")));
+        _gameplay = new(() => GffDocument.Open(Resolve("GPLDATA.GFF")));
+        _objects = new(() => GffDocument.Open(Resolve(
+            install.Kind() == GameKind.WakeOfTheRavager ? "OBJEX.GFF" : "SEGOBJEX.GFF")));
+        _itemIcons = new(LoadItemIconMap);
+        _portraitIds = new(LoadPortraitIds);
+    }
+
+    public async Task EnrichAsync(EditorSession session)
+    {
+        foreach (var member in session.PartyMembers)
+        {
+            member.Portrait = await Task.Run(() => LoadPortrait(member.Name));
+            foreach (var item in member.Inventory)
+                item.Icon = await Task.Run(() => LoadItemIcon(item));
+        }
+    }
+
+    public void ClearCache() => _cache.Clear();
+
+    private Bitmap? LoadPortrait(string name)
+    {
+        if (!_portraitIds.Value.TryGetValue(NormalizeName(name), out var id) ||
+            !_gameplay.Value.TryGetChunk("PORT", id, out _))
+            return null;
+        return LoadSprite(_gameplay.Value, "PORT", id, $"portrait-{id}");
+    }
+
+    private Bitmap? LoadItemIcon(InventoryItem item)
+    {
+        var id = item.SourceIconId;
+        var itemId = Math.Abs(item.Id);
+        if (id <= 0 && _itemIcons.Value.TryGetValue(itemId, out var candidates))
+            id = _selectedItemIcons.GetOrAdd(itemId, _ => FindBestItemIcon(candidates));
+        if (id <= 0 || !_objects.Value.TryGetChunk("BMP ", id, out _))
+            return null;
+        return LoadSprite(_objects.Value, "BMP ", id, $"item-{id}");
+    }
+
+    private int FindBestItemIcon(IEnumerable<int> candidates)
+    {
+        var source = _objects.Value;
+        var palette = FindPalette(source);
+        var bestId = 0;
+        var bestMagenta = 0;
+        var bestTotal = 1;
+        var bestOpaque = -1;
+        foreach (var candidate in candidates)
+        {
+            if (!source.TryGetChunk("BMP ", candidate, out var chunk))
+                continue;
+            try
+            {
+                var pixels = GameSpriteDecoder.Decode(source.ReadChunk(chunk), palette).ArgbPixels;
+                var magenta = pixels.Count(pixel => (pixel & 0x00ff_ffff) == 0x00fc_00fc);
+                var opaque = pixels.Count(pixel => (pixel >>> 24) != 0);
+                var betterRatio = bestId == 0 ||
+                                  (long)magenta * bestTotal < (long)bestMagenta * pixels.Length;
+                var sameRatio = bestId != 0 &&
+                                (long)magenta * bestTotal == (long)bestMagenta * pixels.Length;
+                if (!betterRatio && !(sameRatio && opaque > bestOpaque))
+                    continue;
+                bestId = candidate;
+                bestMagenta = magenta;
+                bestTotal = pixels.Length;
+                bestOpaque = opaque;
+            }
+            catch (InvalidDataException)
+            {
+                // Ignore malformed candidates; another object view may still be a valid inventory icon.
+            }
+        }
+        return bestId;
+    }
+
+
+    private Bitmap? LoadSprite(GffDocument source, string kind, int id, string cacheKey)
+    {
+        try
+        {
+            var cachePath = _cache.PathFor(cacheKey);
+            if (File.Exists(cachePath))
+                return new Bitmap(cachePath);
+
+            var palette = FindPalette(source);
+            var decoded = GameSpriteDecoder.Decode(source.ReadChunk(kind, id), palette);
+            var scaler = new XbrzScaler(4, withAlpha: true);
+            var target = new int[checked(decoded.Width * decoded.Height * 16)];
+            var pixels = scaler.ScaleImage(decoded.ArgbPixels, target, decoded.Width, decoded.Height);
+            WritePng(cachePath, decoded.Width * 4, decoded.Height * 4, pixels);
+            return new Bitmap(cachePath);
+        }
+        catch (Exception exception) when (exception is InvalidDataException or IOException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private ReadOnlySpan<byte> FindPalette(GffDocument source)
+    {
+        var palette = source.Chunks
+            .Where(chunk => chunk.Kind is "PAL " or "CPAL")
+            .OrderByDescending(chunk => chunk.Id == 1000)
+            .ThenBy(chunk => chunk.Id)
+            .FirstOrDefault();
+        if (palette is not null)
+            return source.ReadChunk(palette);
+
+        palette = _resource.Value.Chunks
+            .Where(chunk => chunk.Kind is "PAL " or "CPAL")
+            .OrderByDescending(chunk => chunk.Id == 1000)
+            .ThenBy(chunk => chunk.Id)
+            .FirstOrDefault();
+        if (palette is null)
+            throw new InvalidDataException("The game data contains no VGA palette.");
+        return _resource.Value.ReadChunk(palette);
+    }
+
+    private Dictionary<int, int[]> LoadItemIconMap()
+    {
+        if (_install.Kind() != GameKind.WakeOfTheRavager)
+            return [];
+
+        var candidates = new Dictionary<int, List<int>>();
+        var bytes = File.ReadAllBytes(Resolve("ITEMS.BIN"));
+        for (var offset = 0; offset + 4 <= bytes.Length; offset += 4)
+        {
+            var bitmapId = BitConverter.ToUInt16(bytes, offset);
+            var itemId = BitConverter.ToUInt16(bytes, offset + 2);
+            if (!candidates.TryGetValue(itemId, out var icons))
+            {
+                icons = [];
+                candidates.Add(itemId, icons);
+            }
+            icons.Add(bitmapId);
+        }
+        return candidates.ToDictionary(pair => pair.Key, pair => pair.Value.ToArray());
+    }
+
+    private Dictionary<string, int> LoadPortraitIds()
+    {
+        var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var chunk in _resource.Value.Chunks.Where(chunk => chunk.Kind == "TEXT"))
+        {
+            var text = System.Text.Encoding.Latin1.GetString(_resource.Value.ReadChunk(chunk));
+            var terminator = text.IndexOf('\0');
+            if (terminator >= 0)
+                text = text[..terminator];
+            var normalized = NormalizeName(text);
+            if (normalized.Length != 0 && _gameplay.Value.TryGetChunk("PORT", chunk.Id, out _))
+                result.TryAdd(normalized, chunk.Id);
+        }
+        return result;
+    }
+
+    private string Resolve(string name) => Directory.EnumerateFiles(_install.RootPath())
+        .First(path => string.Equals(Path.GetFileName(path), name, StringComparison.OrdinalIgnoreCase));
+
+    private static string NormalizeName(string value) =>
+        value.Trim().Replace("’", "'", StringComparison.Ordinal).ToUpperInvariant();
+
+    private static void WritePng(string path, int width, int height, IReadOnlyList<int> pixels)
+    {
+        using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        var colors = new SKColor[pixels.Count];
+        for (var index = 0; index < pixels.Count; index++)
+        {
+            var pixel = pixels[index];
+            colors[index] = new SKColor(
+                (byte)(pixel >> 16),
+                (byte)(pixel >> 8),
+                (byte)pixel,
+                (byte)(pixel >> 24));
+        }
+        bitmap.Pixels = colors;
+        using var image = SKImage.FromBitmap(bitmap);
+        using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var stream = File.Create(path);
+        encoded.SaveTo(stream);
+    }
+}
