@@ -26,15 +26,13 @@ public sealed partial class MainViewModel : ViewModelBase
     [ObservableProperty] private bool hasGame;
     [ObservableProperty] private bool hasSession;
     [ObservableProperty] private bool moneyEditable;
+    [ObservableProperty] private bool isGameSelection = true;
+    [ObservableProperty] private bool isSaveSelection;
+    [ObservableProperty] private bool isEditing;
+    [ObservableProperty] private bool rebuildCache;
 
     public MainViewModel()
     {
-        var configured = Environment.GetEnvironmentVariable("DARKSUN_GAME_DIR");
-        if (!string.IsNullOrWhiteSpace(configured))
-        {
-            GameDirectory = configured;
-            DetectGame();
-        }
     }
 
     public ObservableCollection<SaveGameInfo> Saves { get; } = [];
@@ -50,6 +48,9 @@ public sealed partial class MainViewModel : ViewModelBase
             DetectedGame = _install.Value.DisplayName();
             HasGame = true;
             HasSession = false;
+            IsGameSelection = false;
+            IsSaveSelection = true;
+            IsEditing = false;
             PartyMembers.Clear();
             RefreshSaves();
             if (Saves.Count != 0)
@@ -61,6 +62,9 @@ public sealed partial class MainViewModel : ViewModelBase
             _assets = null;
             HasGame = false;
             HasSession = false;
+            IsGameSelection = true;
+            IsSaveSelection = false;
+            IsEditing = false;
             DetectedGame = "Game not detected";
             Saves.Clear();
             PartyMembers.Clear();
@@ -97,6 +101,40 @@ public sealed partial class MainViewModel : ViewModelBase
         RefreshSaves();
     }
 
+
+    [RelayCommand]
+    private void SelectAnotherGame()
+    {
+        _install = null;
+        _session = null;
+        _assets = null;
+        GameDirectory = string.Empty;
+        SaveDirectory = string.Empty;
+        DetectedGame = "No game selected";
+        HasGame = false;
+        HasSession = false;
+        MoneyEditable = false;
+        IsGameSelection = true;
+        IsSaveSelection = false;
+        IsEditing = false;
+        Saves.Clear();
+        PartyMembers.Clear();
+        SelectedSave = null;
+        SelectedPartyMember = null;
+        Status = "Choose a game directory to begin.";
+    }
+
+    [RelayCommand]
+    private void LoadAnotherSave()
+    {
+        if (_install is null)
+            return;
+        HasSession = false;
+        IsEditing = false;
+        IsSaveSelection = true;
+        PartyMembers.Clear();
+        Status = "Choose a save to load.";
+    }
     [RelayCommand]
     private async Task LoadSelectedSaveAsync()
     {
@@ -105,6 +143,8 @@ public sealed partial class MainViewModel : ViewModelBase
         IsBusy = true;
         try
         {
+            if (RebuildCache)
+                _assets.ClearCache();
             _session = _codec.Load(_install.Value, SelectedSave);
             PartyMembers.Clear();
             foreach (var member in _session.PartyMembers)
@@ -113,17 +153,19 @@ public sealed partial class MainViewModel : ViewModelBase
             PartyMoney = _session.PartyMoney;
             MoneyEditable = _session.CurrencyChunkId is not null;
             HasSession = true;
+            IsGameSelection = false;
+            IsSaveSelection = false;
+            IsEditing = true;
             Status = PartyMembers.Count == 0
                 ? "This state has no decoded active-party records. A new Shattered Lands game does not contain SAVE/5 and SAVE/6 yet."
                 : $"Loaded {SelectedSave.DisplayName}. Extracting game artwork…";
-            await _assets.EnrichAsync(_session);
-            if (PartyMembers.Count != 0)
-                Status = $"Loaded {PartyMembers.Count} party members from {SelectedSave.DisplayName}.";
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
         {
             _session = null;
             HasSession = false;
+            IsEditing = false;
+            IsSaveSelection = true;
             Status = exception.Message;
         }
         finally

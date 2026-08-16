@@ -240,6 +240,22 @@ public sealed class SaveGameCodecTests
         Assert.Equal((ushort)0x6677, ReadUInt16(savedCompanion, companionCharacterOffset + 10));
     }
 
+    [Fact]
+    public void GameDirectoryDetectionFindsRavagerNestedInMacApplicationResourcesWithTrailingSeparator()
+    {
+        using var directory = new TempDirectory();
+        var application = Path.Combine(directory.Path, "Dark Sun.app");
+        var game = Path.Combine(application, "Contents", "Resources", "dos", "game");
+        Directory.CreateDirectory(game);
+        foreach (var file in new[] { "DSUN.EXE", "RESOURCE.GFF", "GPLDATA.GFF", "CHARSAVE.GFF", "OBJEX.GFF", "ITEMS.BIN" })
+            File.WriteAllBytes(Path.Combine(game, file), []);
+
+        var install = new GameDirectoryService().Detect($"{application}{Path.DirectorySeparatorChar}");
+
+        Assert.Equal(GameKind.WakeOfTheRavager, install.Kind());
+        Assert.Equal(Path.GetFullPath(game), install.RootPath());
+    }
+
     private static byte[] RavagerCombat(string name, int hitPoints, short characterIndex)
     {
         var combat = new byte[49];
