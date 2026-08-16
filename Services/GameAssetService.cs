@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using Avalonia.Media.Imaging;
 using DarkSunSaveEditor.Models;
@@ -34,6 +35,7 @@ public sealed class GameAssetService
         foreach (var member in session.PartyMembers)
         {
             member.Portrait = await Task.Run(() => LoadPortrait(member.Name));
+            member.BodyAvatar = await Task.Run(() => LoadBodyAvatar(member.BodyAvatarIndex));
             foreach (var item in member.Inventory)
                 item.Icon = await Task.Run(() => LoadItemIcon(item));
         }
@@ -49,12 +51,31 @@ public sealed class GameAssetService
         return LoadSprite(_gameplay.Value, "PORT", id, $"portrait-{id}");
     }
 
+    private Bitmap? LoadBodyAvatar(int index)
+    {
+        if (_install.Kind() != GameKind.WakeOfTheRavager || index is < 0 or > 13)
+            return null;
+        return LoadSprite(_resource.Value, "BMP ", 20_000 + index, $"body-{index}");
+    }
+
     private Bitmap? LoadItemIcon(InventoryItem item)
     {
-        var id = item.SourceIconId;
-        var itemId = Math.Abs(item.Id);
-        if (id <= 0 && _itemIcons.Value.TryGetValue(itemId, out var candidates))
-            id = _selectedItemIcons.GetOrAdd(itemId, _ => FindBestItemIcon(candidates));
+        var id = 0;
+        if (_install.Kind() == GameKind.WakeOfTheRavager &&
+            _objects.Value.TryGetChunk("OJFF", Math.Abs(item.Id), out var objectEntry))
+        {
+            var bytes = _objects.Value.ReadChunk(objectEntry);
+            if (bytes.Length >= 14)
+            {
+                var objectBitmapId = BinaryPrimitives.ReadUInt16LittleEndian(bytes.Slice(12, 2));
+                if (_objects.Value.TryGetChunk("BMP ", objectBitmapId, out _))
+                    id = objectBitmapId;
+            }
+        }
+        if (id <= 0)
+            id = item.SourceIconId;
+        if (id <= 0 && _itemIcons.Value.TryGetValue(Math.Abs(item.Id), out var candidates))
+            id = _selectedItemIcons.GetOrAdd(Math.Abs(item.Id), _ => FindBestItemIcon(candidates));
         if (id <= 0 || !_objects.Value.TryGetChunk("BMP ", id, out _))
             return null;
         return LoadSprite(_objects.Value, "BMP ", id, $"item-{id}");

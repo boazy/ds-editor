@@ -1,29 +1,55 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:DarkSunSaveEditor"
+             xmlns:controls="using:DarkSunSaveEditor.Controls"
              x:Class="DarkSunSaveEditor.App"
              RequestedThemeVariant="Dark">
     <Application.Resources>
-        <Color x:Key="Basalt">#17130F</Color>
-        <Color x:Key="DeepClay">#2A1912</Color>
-        <Color x:Key="Clay">#4A2C1C</Color>
-        <Color x:Key="Bronze">#B96D32</Color>
-        <Color x:Key="Sand">#D7AA62</Color>
-        <Color x:Key="Parchment">#E7CB91</Color>
-        <Color x:Key="Turquoise">#63B3A6</Color>
-        <Color x:Key="Ash">#8E806C</Color>
+        <Color x:Key="Basalt">#34383B</Color>
+        <Color x:Key="Clay">#4A4D4F</Color>
+        <Color x:Key="Bronze">#B79A70</Color>
+        <Color x:Key="Sand">#E2C79A</Color>
+        <Color x:Key="Parchment">#F1E6CF</Color>
+        <Color x:Key="Ash">#A9A49A</Color>
         <SolidColorBrush x:Key="BasaltBrush" Color="{StaticResource Basalt}" />
         <SolidColorBrush x:Key="ClayBrush" Color="{StaticResource Clay}" />
         <SolidColorBrush x:Key="BronzeBrush" Color="{StaticResource Bronze}" />
         <SolidColorBrush x:Key="SandBrush" Color="{StaticResource Sand}" />
         <SolidColorBrush x:Key="ParchmentBrush" Color="{StaticResource Parchment}" />
-        <SolidColorBrush x:Key="TurquoiseBrush" Color="{StaticResource Turquoise}" />
+        <SolidColorBrush x:Key="TurquoiseBrush" Color="#CDBB99" />
         <SolidColorBrush x:Key="AshBrush" Color="{StaticResource Ash}" />
-        <LinearGradientBrush x:Key="WindowGround" StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Color="#24160F" Offset="0" />
-            <GradientStop Color="#110F0D" Offset="0.58" />
-            <GradientStop Color="#26170E" Offset="1" />
-        </LinearGradientBrush>
+        <ImageBrush x:Key="StoneGround" Source="avares://DarkSunSaveEditor/Assets/stone-background.webp"
+                    Stretch="UniformToFill" />
+        <ImageBrush x:Key="ParchmentGround" Source="avares://DarkSunSaveEditor/Assets/parchment-background.webp"
+                    Stretch="UniformToFill" />
+        <ControlTheme x:Key="{x:Type controls:ItemSlotControl}" TargetType="controls:ItemSlotControl">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ToggleButton Classes="equipment-slot"
+                                  IsChecked="{Binding Slot.IsSelected, RelativeSource={RelativeSource TemplatedParent}}"
+                                  Command="{Binding SelectCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                                  CommandParameter="{Binding Slot, RelativeSource={RelativeSource TemplatedParent}}">
+                        <Border Classes="slot-halo">
+                            <Border Classes="slot"
+                                    Width="{Binding SlotWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Height="{Binding SlotHeight, RelativeSource={RelativeSource TemplatedParent}}"
+                                    BorderBrush="{Binding Slot.SlotFrameBrush, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Grid>
+                                    <TextBlock Text="{Binding Label, RelativeSource={RelativeSource TemplatedParent}}"
+                                               Foreground="#778A8F90"
+                                               FontSize="9"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                    <Image Source="{Binding Slot.Item.Icon, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Stretch="Uniform" />
+                                </Grid>
+                            </Border>
+                        </Border>
+                    </ToggleButton>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
     </Application.Resources>
 
     <Application.DataTemplates>
@@ -33,13 +59,11 @@
     <Application.Styles>
         <FluentTheme>
             <FluentTheme.Palettes>
-                <ColorPaletteResources x:Key="Dark"
-                                       Accent="#B96D32"
-                                       RegionColor="#17130F" />
+                <ColorPaletteResources x:Key="Dark" Accent="#B79A70" RegionColor="#34383B" />
             </FluentTheme.Palettes>
         </FluentTheme>
         <Style Selector="Window">
-            <Setter Property="Background" Value="{StaticResource WindowGround}" />
+            <Setter Property="Background" Value="{StaticResource StoneGround}" />
             <Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" />
             <Setter Property="FontFamily" Value="Inter" />
         </Style>
@@ -52,17 +76,17 @@
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="LetterSpacing" Value="1.8" />
-            <Setter Property="Foreground" Value="{StaticResource TurquoiseBrush}" />
+            <Setter Property="Foreground" Value="#E8D9BD" />
         </Style>
         <Style Selector="Border.panel">
-            <Setter Property="Background" Value="#D9291B14" />
-            <Setter Property="BorderBrush" Value="#8CB96D32" />
+            <Setter Property="Background" Value="#E8323638" />
+            <Setter Property="BorderBrush" Value="#C89C927F" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="2" />
             <Setter Property="BoxShadow" Value="0 8 22 0 #66000000" />
         </Style>
         <Style Selector="Button">
-            <Setter Property="Background" Value="#5A4A2C1C" />
+            <Setter Property="Background" Value="#D8494C4E" />
             <Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource BronzeBrush}" />
             <Setter Property="BorderThickness" Value="1" />
@@ -71,40 +95,41 @@
         </Style>
         <Style Selector="Button.accent">
             <Setter Property="Background" Value="{StaticResource BronzeBrush}" />
-            <Setter Property="Foreground" Value="#1A100B" />
+            <Setter Property="Foreground" Value="#252323" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>
         <Style Selector="TextBox, NumericUpDown">
-            <Setter Property="Background" Value="#C015110E" />
+            <Setter Property="Background" Value="#E824292B" />
             <Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" />
-            <Setter Property="BorderBrush" Value="#8C8E806C" />
+            <Setter Property="BorderBrush" Value="#C8A9A49A" />
             <Setter Property="CornerRadius" Value="1" />
         </Style>
-        <Style Selector="TabControl">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="TabItem">
-            <Setter Property="Foreground" Value="{StaticResource AshBrush}" />
-            <Setter Property="FontFamily" Value="Georgia" />
-            <Setter Property="FontSize" Value="15" />
-        </Style>
-        <Style Selector="TabItem:selected">
-            <Setter Property="Foreground" Value="{StaticResource SandBrush}" />
-        </Style>
-        <Style Selector="ListBox">
+        <Style Selector="ToggleButton.equipment-slot">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
         </Style>
-        <Style Selector="ListBoxItem">
-            <Setter Property="Margin" Value="0,0,0,6" />
-            <Setter Property="Padding" Value="10" />
-            <Setter Property="Background" Value="#43291B14" />
-            <Setter Property="CornerRadius" Value="1" />
+        <Style Selector="Border.slot-halo">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="2" />
         </Style>
-        <Style Selector="ListBoxItem:selected">
-            <Setter Property="Background" Value="#755B3824" />
-            <Setter Property="BorderBrush" Value="{StaticResource BronzeBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
+        <Style Selector="Border.slot-halo:pointerover">
+            <Setter Property="BorderBrush" Value="#FFFFFCE8" />
+            <Setter Property="BoxShadow" Value="0 0 16 4 #EEFFFCE8" />
         </Style>
+        <Style Selector="TabControl"><Setter Property="Background" Value="Transparent" /></Style>
+        <Style Selector="TabItem"><Setter Property="Foreground" Value="{StaticResource AshBrush}" /><Setter Property="FontFamily" Value="Georgia" /><Setter Property="FontSize" Value="15" /></Style>
+        <Style Selector="Border.slot">
+            <Setter Property="Background" Value="#FF555A5C" />
+            <Setter Property="BorderBrush" Value="#FF1E2224" />
+            <Setter Property="BorderThickness" Value="3" />
+            <Setter Property="BoxShadow" Value="0 2 0 0 #FF96999A, 0 -2 0 0 #FF2A2E30" />
+        </Style>
+        <Style Selector="TabItem:selected"><Setter Property="Foreground" Value="{StaticResource SandBrush}" /></Style>
+        <Style Selector="ListBox"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+        <Style Selector="ListBoxItem"><Setter Property="Margin" Value="0,0,0,6" /><Setter Property="Padding" Value="10" /><Setter Property="Background" Value="#C83E4345" /><Setter Property="CornerRadius" Value="1" /></Style>
+        <Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#D8666A69" /><Setter Property="BorderBrush" Value="{StaticResource SandBrush}" /><Setter Property="BorderThickness" Value="1" /></Style>
     </Application.Styles>
 </Application>

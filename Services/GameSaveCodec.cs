@@ -117,6 +117,7 @@ public sealed class GameSaveCodec
                 MaximumHitPoints = ReadUInt16(characterRecord, 8),
                 MaximumPsionicPoints = ReadUInt16(characterRecord, 12),
                 Experience = ReadUInt32(characterRecord, 0),
+                BodyAvatarIndex = ReadUInt16(combatRecord, 16),
                 Wire = new PartyMemberWireLocation(
                     characterId,
                     combatOffset,
@@ -165,6 +166,7 @@ public sealed class GameSaveCodec
                 character.Length,
                 ReadInt16(combatBytes, 4),
                 false),
+            BodyAvatarIndex = ReadUInt16(combatBytes, 16),
         };
         ReadStats(member.Stats, combatBytes.Slice(25, 6));
 
@@ -308,6 +310,7 @@ public sealed class GameSaveCodec
                 Name = catalog.ItemName(id, itemBytes[18], itemBytes[20]),
                 Location = location,
                 SourceIconId = ReadInt16(itemBytes, 12),
+                SlotIndex = itemBytes[slotOffset],
                 ItemIndex = ReadInt16(itemBytes, 10),
                 Wire = new ItemWireLocation(block.BodyOffset, block.Length, recordIndex, bonusOffset),
             });

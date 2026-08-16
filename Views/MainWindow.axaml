@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DarkSunSaveEditor.ViewModels"
         xmlns:models="using:DarkSunSaveEditor.Models"
+        xmlns:controls="using:DarkSunSaveEditor.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         x:Class="DarkSunSaveEditor.Views.MainWindow"
@@ -136,11 +137,11 @@
                                     <DataTemplate x:DataType="models:PartyMember">
                                         <Grid ColumnDefinitions="50,*" ColumnSpacing="10">
                                             <Border Width="46" Height="54" BorderBrush="#7FB96D32" BorderThickness="1"
-                                                    Background="#9A120F0D">
+                                                    Background="#E6C58A">
                                                 <Grid>
                                                     <TextBlock Text="?" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                FontFamily="Georgia" FontSize="22" Foreground="{StaticResource AshBrush}" />
-                                                    <Image Source="{Binding Portrait}" Stretch="Uniform" />
+                                                    <Image Source="{Binding BodyAvatar}" Stretch="Uniform" />
                                                 </Grid>
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -176,11 +177,11 @@
                                         <StackPanel Margin="4,16,12,10" Spacing="16">
                                             <Grid ColumnDefinitions="130,*" ColumnSpacing="18">
                                                 <Border Width="118" Height="140" BorderBrush="{StaticResource BronzeBrush}"
-                                                        BorderThickness="2" Background="#B5120F0D">
+                                                        BorderThickness="2" Background="#E6C58A">
                                                     <Grid>
                                                         <TextBlock Text="AVATAR" Classes="eyebrow"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                        <Image Source="{Binding Portrait}" Stretch="Uniform" />
+                                                        <Image Source="{Binding BodyAvatar}" Stretch="Uniform" />
                                                     </Grid>
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Spacing="10">
@@ -213,24 +214,79 @@
                                     </ScrollViewer>
                                 </TabItem>
                                 <TabItem Header="Inventory &amp; equipment">
-                                    <ScrollViewer>
-                                        <ItemsControl ItemsSource="{Binding Inventory}" Margin="4,14,10,10">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="models:InventoryItem">
-                                                    <Border BorderBrush="#55B96D32" BorderThickness="0,0,0,1" Padding="5,8">
-                                                        <Grid ColumnDefinitions="58,2*,100,88,88,76" ColumnSpacing="10">
-                                                            <Border Width="50" Height="50" BorderBrush="#768E806C" BorderThickness="1" Background="#A4120F0D"><Image Source="{Binding Icon}" Stretch="Uniform" /></Border>
-                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontFamily="Georgia" FontSize="15" /><TextBlock Text="{Binding Location}" FontSize="11" Foreground="{StaticResource TurquoiseBrush}" /></StackPanel>
-                                                            <StackPanel Grid.Column="2"><TextBlock Text="Item ID" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Id}" Minimum="-32768" Maximum="32767" FormatString="0" /></StackPanel>
-                                                            <StackPanel Grid.Column="3"><TextBlock Text="Quantity" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Quantity}" Minimum="0" Maximum="65535" FormatString="0" /></StackPanel>
-                                                            <StackPanel Grid.Column="4"><TextBlock Text="Charges" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Charges}" Minimum="0" Maximum="65535" FormatString="0" /></StackPanel>
-                                                            <StackPanel Grid.Column="5"><TextBlock Text="Bonus" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Bonus}" Minimum="-128" Maximum="127" FormatString="0" /></StackPanel>
-                                                        </Grid>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
+                                    <Grid ColumnDefinitions="*,250" ColumnSpacing="18" Margin="8,14,8,8">
+                                        <Grid ColumnDefinitions="82,230,82,260" RowDefinitions="76,*" ColumnSpacing="10">
+                                            <ItemsControl Grid.Row="0" Grid.Column="1" ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).TopEquipmentSlots}">
+                                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:ItemSlot">
+                                                        <controls:ItemSlotControl Slot="{Binding}"
+                                                                                     Label="{Binding Name}"
+                                                                                     SelectCommand="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemSlotCommand}"
+                                                                                     Margin="3" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <ItemsControl Grid.Row="1" ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).LeftEquipmentSlots}">
+                                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:ItemSlot">
+                                                        <controls:ItemSlotControl Slot="{Binding}"
+                                                                                     Label="{Binding Name}"
+                                                                                     SelectCommand="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemSlotCommand}"
+                                                                                     Margin="0,3" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource ParchmentGround}" BorderBrush="{StaticResource BronzeBrush}" BorderThickness="2" Padding="6">
+                                                <Image Source="{Binding BodyAvatar}" Stretch="Uniform" />
+                                            </Border>
+                                            <ItemsControl Grid.Row="1" Grid.Column="2" ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).RightEquipmentSlots}">
+                                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:ItemSlot">
+                                                        <controls:ItemSlotControl Slot="{Binding}"
+                                                                                     Label="{Binding Name}"
+                                                                                     SelectCommand="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemSlotCommand}"
+                                                                                     Margin="0,3" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <StackPanel Grid.RowSpan="2" Grid.Column="3" Spacing="6" Margin="24,0,0,0">
+                                                <TextBlock Classes="eyebrow" Text="BACKPACK" />
+                                                <ItemsControl Width="156" HorizontalAlignment="Left" ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).BackpackSlots}">
+                                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:ItemSlot">
+                                                            <controls:ItemSlotControl Slot="{Binding}"
+                                                                                             Label="PACK"
+                                                                                             SlotWidth="68"
+                                                                                             SlotHeight="68"
+                                                                                             SelectCommand="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemSlotCommand}"
+                                                                                             Margin="3" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Border Grid.Column="1" Classes="panel" Padding="14"
+                                                DataContext="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectedItemSlot}">
+                                            <StackPanel Spacing="10">
+                                                <TextBlock Classes="eyebrow" Text="SELECTED SLOT" />
+                                                <TextBlock Text="{Binding Name}" Classes="heading" FontSize="22" />
+                                                <Border BorderBrush="#55B96D32" BorderThickness="0,1,0,0" />
+                                                <TextBlock Text="{Binding Item.Name}" FontFamily="Georgia" FontSize="18" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Item.Location}" Foreground="{StaticResource TurquoiseBrush}" />
+                                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                                                    <StackPanel><TextBlock Text="Quantity" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Quantity}" /></StackPanel>
+                                                    <StackPanel Grid.Column="1"><TextBlock Text="Charges" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Charges}" /></StackPanel>
+                                                    <StackPanel Grid.Row="1"><TextBlock Text="Bonus" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Bonus}" /></StackPanel>
+                                                    <StackPanel Grid.Row="1" Grid.Column="1"><TextBlock Text="Item ID" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Id}" /></StackPanel>
+                                                </Grid>
+                                                <Button Classes="accent" Content="Change item" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
                                 </TabItem>
                                 <TabItem Header="Spells &amp; psionics">
                                     <ScrollViewer>

@@ -12,6 +12,11 @@ public sealed partial class MainViewModel : ViewModelBase
     private readonly SaveGameService _saveGameService = new();
     private readonly GameSaveCodec _codec = new(new AtomicFileWriter());
     private GameInstall? _install;
+    private static readonly string[] EquipmentSlotNames =
+    [
+        "Arm", "Ammunition", "Missile", "Main hand", "Finger", "Waist", "Legs",
+        "Head", "Neck", "Chest", "Off hand", "Finger", "Cloak", "Feet",
+    ];
     private EditorSession? _session;
     private GameAssetService? _assets;
 
@@ -30,6 +35,7 @@ public sealed partial class MainViewModel : ViewModelBase
     [ObservableProperty] private bool isSaveSelection;
     [ObservableProperty] private bool isEditing;
     [ObservableProperty] private bool rebuildCache;
+    [ObservableProperty] private ItemSlot? selectedItemSlot;
 
     public MainViewModel()
     {
@@ -37,6 +43,10 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public ObservableCollection<SaveGameInfo> Saves { get; } = [];
     public ObservableCollection<PartyMember> PartyMembers { get; } = [];
+    public ObservableCollection<ItemSlot> TopEquipmentSlots { get; } = [];
+    public ObservableCollection<ItemSlot> LeftEquipmentSlots { get; } = [];
+    public ObservableCollection<ItemSlot> RightEquipmentSlots { get; } = [];
+    public ObservableCollection<ItemSlot> BackpackSlots { get; } = [];
 
     [RelayCommand]
     private void DetectGame()
@@ -135,6 +145,64 @@ public sealed partial class MainViewModel : ViewModelBase
         PartyMembers.Clear();
         Status = "Choose a save to load.";
     }
+
+    [RelayCommand]
+    private void SelectItemSlot(ItemSlot? slot)
+    {
+        if (SelectedItemSlot is not null)
+            SelectedItemSlot.IsSelected = false;
+        SelectedItemSlot = slot;
+        if (slot is not null)
+        {
+            slot.IsSelected = true;
+            Status = slot.Item is null ? $"{slot.Name}: empty." : $"{slot.Name}: {slot.Item.Name}.";
+        }
+    }
+
+    partial void OnSelectedPartyMemberChanged(PartyMember? value) => BuildItemSlots(value);
+
+    private void BuildItemSlots(PartyMember? member)
+    {
+        TopEquipmentSlots.Clear();
+        LeftEquipmentSlots.Clear();
+        RightEquipmentSlots.Clear();
+        BackpackSlots.Clear();
+        if (member is null)
+            return;
+
+        var equipped = member.Inventory
+            .Where(item => item.SlotIndex is >= 0 and < 14)
+            .GroupBy(item => item.SlotIndex)
+            .ToDictionary(group => group.Key, group => group.First());
+        var slots = EquipmentSlotNames.Select((name, index) => new ItemSlot
+        {
+            Index = index,
+            Name = name,
+            IsEquipment = true,
+            Item = equipped.GetValueOrDefault(index),
+        }).ToArray();
+        foreach (var index in new[] { 1, 7, 8 })
+            TopEquipmentSlots.Add(slots[index]);
+        foreach (var index in new[] { 2, 0, 3, 4, 5 })
+            LeftEquipmentSlots.Add(slots[index]);
+        foreach (var index in new[] { 12, 9, 10, 11, 6, 13 })
+            RightEquipmentSlots.Add(slots[index]);
+
+        var backpack = member.Inventory.Where(item => item.SlotIndex is < 0 or >= 14)
+            .OrderBy(item => item.Wire.RecordIndex)
+            .Take(12)
+            .ToArray();
+        for (var index = 0; index < 12; index++)
+            BackpackSlots.Add(new ItemSlot
+            {
+                Index = index,
+                Name = $"Pack {index + 1}",
+                IsEquipment = false,
+                Item = index < backpack.Length ? backpack[index] : null,
+            });
+        SelectItemSlot(TopEquipmentSlots.Concat(LeftEquipmentSlots).Concat(RightEquipmentSlots)
+            .FirstOrDefault(slot => !slot.IsEmpty) ?? BackpackSlots.FirstOrDefault(slot => !slot.IsEmpty));
+    }
     [RelayCommand]
     private async Task LoadSelectedSaveAsync()
     {
@@ -159,6 +227,10 @@ public sealed partial class MainViewModel : ViewModelBase
             Status = PartyMembers.Count == 0
                 ? "This state has no decoded active-party records. A new Shattered Lands game does not contain SAVE/5 and SAVE/6 yet."
                 : $"Loaded {SelectedSave.DisplayName}. Extracting game artwork…";
+            await _assets.EnrichAsync(_session);
+            BuildItemSlots(SelectedPartyMember);
+            if (PartyMembers.Count != 0)
+                Status = $"Loaded {PartyMembers.Count} party members from {SelectedSave.DisplayName}.";
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
         {

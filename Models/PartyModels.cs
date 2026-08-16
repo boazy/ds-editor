@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -24,8 +25,25 @@ public sealed partial class InventoryItem : ObservableObject
     [ObservableProperty] private Bitmap? icon;
     public int SourceIconId { get; init; }
     public int ItemIndex { get; init; }
+    public int SlotIndex { get; init; } = -1;
 
     public required ItemWireLocation Wire { get; init; }
+}
+
+public sealed partial class ItemSlot : ObservableObject
+{
+    private static readonly IBrush BlackFrame = new SolidColorBrush(Color.Parse("#FF000000"));
+    private static readonly IBrush SandFrame = new SolidColorBrush(Color.Parse("#FFE2C79A"));
+    [ObservableProperty] private bool isSelected;
+    [ObservableProperty] private InventoryItem? item;
+
+    public required int Index { get; init; }
+    public required string Name { get; init; }
+    public required bool IsEquipment { get; init; }
+    public bool IsEmpty => Item is null;
+    public IBrush SlotFrameBrush => IsSelected ? SandFrame : BlackFrame;
+
+    partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(SlotFrameBrush));
 }
 
 public sealed partial class CharacterAbility : ObservableObject
@@ -48,6 +66,8 @@ public sealed partial class PartyMember : ObservableObject
     [ObservableProperty] private int maximumPsionicPoints;
     [ObservableProperty] private uint experience;
     [ObservableProperty] private Bitmap? portrait;
+    [ObservableProperty] private Bitmap? bodyAvatar;
+    public int BodyAvatarIndex { get; init; } = -1;
 
     public CharacterStats Stats { get; } = new();
     public List<InventoryItem> Inventory { get; } = [];
