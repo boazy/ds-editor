@@ -47,6 +47,8 @@ public sealed class GameSaveCodec
             WorldState = new GffSessionDocument(save.WorldStatePath, world),
             CharacterState = new GffSessionDocument(save.CharacterStatePath, characters),
             PartyMembers = party,
+            ItemCatalog = catalog.ItemCatalog,
+            AbilityCatalog = catalog.AbilityCatalog,
             PartyMoney = money,
             CurrencyChunkId = availableCurrencyChunk,
         };
@@ -118,6 +120,8 @@ public sealed class GameSaveCodec
                 MaximumPsionicPoints = ReadUInt16(characterRecord, 12),
                 Experience = ReadUInt32(characterRecord, 0),
                 BodyAvatarIndex = ReadUInt16(combatRecord, 16),
+                RealClasses = ReadClasses(characterRecord),
+                ClassLevels = ReadLevels(characterRecord),
                 Wire = new PartyMemberWireLocation(
                     characterId,
                     combatOffset,
@@ -128,10 +132,10 @@ public sealed class GameSaveCodec
                     true),
             };
             ReadStats(member.Stats, combatRecord.Slice(25, 6));
-            member.Inventory.AddRange(template.Inventory);
             member.Abilities.AddRange(template.Abilities);
             party.Add(member);
         }
+        AddRavagerWorldInventory(world, party, catalog);
         return party;
     }
 
@@ -141,7 +145,7 @@ public sealed class GameSaveCodec
         GameDataCatalog catalog)
     {
         var payload = document.ReadChunk(chunk);
-        if (!TryReadRdffBlocks(payload, out var blocks) || blocks.Count < 2)
+        if (!RdffReader.TryRead(payload, out var blocks) || blocks.Count < 2)
             return null;
         var combat = blocks[0];
         var character = blocks[1];
@@ -158,6 +162,8 @@ public sealed class GameSaveCodec
             MaximumHitPoints = ReadUInt16(characterBytes, 8),
             MaximumPsionicPoints = ReadUInt16(characterBytes, 12),
             Experience = ReadUInt32(characterBytes, 0),
+            RealClasses = ReadClasses(characterBytes),
+            ClassLevels = ReadLevels(characterBytes),
             Wire = new PartyMemberWireLocation(
                 chunk.Id,
                 combat.BodyOffset,
@@ -170,7 +176,6 @@ public sealed class GameSaveCodec
         };
         ReadStats(member.Stats, combatBytes.Slice(25, 6));
 
-        AddInventory(payload, blocks, combatBytes, member, catalog, GameKind.WakeOfTheRavager);
 
         AddRavagerAbilities(document, member, catalog);
         return member;
@@ -217,6 +222,8 @@ public sealed class GameSaveCodec
                 MaximumHitPoints = ReadUInt16(characterRecord, 8),
                 MaximumPsionicPoints = ReadUInt16(characterRecord, 12),
                 Experience = ReadUInt32(characterRecord, 0),
+                RealClasses = ReadClasses(characterRecord, 33),
+                ClassLevels = ReadLevels(characterRecord, 36),
                 Wire = new PartyMemberWireLocation(
                     companion?.Wire.CharacterChunkId ?? -1,
                     combatOffset,
@@ -243,7 +250,7 @@ public sealed class GameSaveCodec
         GameDataCatalog catalog)
     {
         var payload = document.ReadChunk(chunk);
-        if (!TryReadRdffBlocks(payload, out var blocks) || blocks.Count < 2)
+        if (!RdffReader.TryRead(payload, out var blocks) || blocks.Count < 2)
             return null;
         var combat = blocks[0];
         var character = blocks[1];
@@ -260,6 +267,8 @@ public sealed class GameSaveCodec
             MaximumHitPoints = ReadUInt16(characterBytes, 8),
             MaximumPsionicPoints = ReadUInt16(characterBytes, 12),
             Experience = ReadUInt32(characterBytes, 0),
+            RealClasses = ReadClasses(characterBytes, 33),
+            ClassLevels = ReadLevels(characterBytes, 36),
             Wire = new PartyMemberWireLocation(
                 chunk.Id,
                 combat.BodyOffset,
@@ -283,41 +292,158 @@ public sealed class GameSaveCodec
         GameDataCatalog catalog,
         GameKind gameKind)
     {
-        var readyIndex = ReadInt16(combat, 8);
-        var weaponIndex = ReadInt16(combat, 10);
-        var packIndex = ReadInt16(combat, 12);
-        var itemLength = gameKind == GameKind.WakeOfTheRavager ? 23 : 21;
-        var slotOffset = gameKind == GameKind.WakeOfTheRavager ? 19 : 17;
-        var bonusOffset = gameKind == GameKind.WakeOfTheRavager ? 21 : 19;
-        foreach (var block in blocks.Skip(2))
+        const int itemLength = 21;
+        const int slotOffset = 17;
+        const int bonusOffset = 19;
+        foreach (var block in blocks.Skip(2).Where(block => block.Length == itemLength))
         {
-            if (block.Length != itemLength)
-                continue;
             var itemBytes = payload.Slice(block.BodyOffset, block.Length);
-            var recordIndex = block.RecordIndex;
-            var location = recordIndex == weaponIndex ? "Equipped weapon"
-                : recordIndex == readyIndex ? "Ready item"
-                : recordIndex == packIndex ? "Backpack"
-                : itemBytes[slotOffset] < SlotNames.Length ? SlotNames[itemBytes[slotOffset]]
-                : "Inventory";
             var id = ReadInt16(itemBytes, 0);
+            if (id == 0)
+                continue;
+            var slot = itemBytes[slotOffset];
+            var bonus = unchecked((sbyte)itemBytes[bonusOffset]);
+            var catalogItem = catalog.FindItem(id);
+            var definition = catalogItem?.Definition;
             member.Inventory.Add(new InventoryItem
             {
                 Id = id,
                 Quantity = ReadUInt16(itemBytes, 2),
+                Value = ReadUInt16(itemBytes, 6),
+                PackIndex = ReadInt16(itemBytes, 8),
                 Charges = ReadUInt16(itemBytes, 14),
-                Bonus = unchecked((sbyte)itemBytes[bonusOffset]),
-                Name = catalog.ItemName(id, itemBytes[18], itemBytes[20]),
-                Location = location,
+                Special = itemBytes[16],
+                Priority = itemBytes[20],
+                Bonus = bonus,
+                Name = catalog.DisplayItemName(id, itemBytes[18], 0, definition, bonus),
+                EffectName = catalog.ItemEffectName(id, itemBytes[16], ReadUInt16(itemBytes, 14)),
+                Location = slot < SlotNames.Length ? SlotNames[slot] : "Backpack",
                 SourceIconId = ReadInt16(itemBytes, 12),
-                SlotIndex = itemBytes[slotOffset],
+                SlotIndex = slot,
                 ItemIndex = ReadInt16(itemBytes, 10),
                 ShatteredLandsNameIndex = itemBytes[18],
-                RavagerNameNumber = itemBytes[20],
-                Wire = new ItemWireLocation(block.BodyOffset, block.Length, recordIndex, bonusOffset),
+                Definition = definition,
+                Wire = new ItemWireLocation
+                {
+                    Storage = ItemStorageKind.CharacterRdff,
+                    BodyOffset = block.BodyOffset,
+                    BodyLength = block.Length,
+                    OriginalRecordIndex = block.RecordIndex,
+                    RecordIndex = block.RecordIndex,
+                    BonusOffset = bonusOffset,
+                    Chain = ChainForSlot(slot),
+                },
             });
         }
     }
+
+    private static void AddRavagerWorldInventory(
+        GffDocument world,
+        IReadOnlyList<PartyMember> party,
+        GameDataCatalog catalog)
+    {
+        if (!world.TryGetChunk("SAVE", 3, out var handleChunk) ||
+            !world.TryGetChunk("SAVE", 7, out var itemChunk) ||
+            handleChunk.Length % 3 != 0 ||
+            itemChunk.Length % 23 != 0)
+            return;
+
+        var handles = world.ReadChunk(handleChunk);
+        var items = world.ReadChunk(itemChunk);
+        var combat = world.ReadChunk("SAVE", 5);
+        foreach (var member in party)
+        {
+            var combatRecord = combat.Slice(member.Wire.CombatBodyOffset, member.Wire.CombatBodyLength);
+            var readyHandle = ReadInt16(combatRecord, 8);
+            var weaponHandle = ReadInt16(combatRecord, 10);
+            var backpackHandle = ReadInt16(combatRecord, 12);
+            var originalRecords = new HashSet<int>();
+            AddRavagerChain(readyHandle, InventoryChainKind.Ready, handles, items, member, catalog, originalRecords);
+            AddRavagerChain(weaponHandle, InventoryChainKind.Weapon, handles, items, member, catalog, originalRecords);
+            AddRavagerChain(backpackHandle, InventoryChainKind.Backpack, handles, items, member, catalog, originalRecords);
+            member.RavagerInventory = new RavagerInventoryWire(
+                readyHandle, weaponHandle, backpackHandle, originalRecords);
+        }
+    }
+
+    private static void AddRavagerChain(
+        int handle,
+        InventoryChainKind chain,
+        ReadOnlySpan<byte> handles,
+        ReadOnlySpan<byte> items,
+        PartyMember member,
+        GameDataCatalog catalog,
+        ISet<int> originalRecords)
+    {
+        if (handle == 9999)
+            return;
+        if (handle < 0 || handle * 3 + 3 > handles.Length || handles[handle * 3] != 1)
+            throw new InvalidDataException($"{member.Name}: inventory handle {handle} is invalid.");
+
+        var recordIndex = (int)ReadUInt16(handles, handle * 3 + 1);
+        var seen = new HashSet<int>();
+        while (recordIndex != 9999)
+        {
+            if (recordIndex < 0 || recordIndex * 23 + 23 > items.Length || !seen.Add(recordIndex))
+                throw new InvalidDataException($"{member.Name}: inventory chain {handle} is invalid.");
+            originalRecords.Add(recordIndex);
+            var bytes = items.Slice(recordIndex * 23, 23);
+            var id = ReadInt16(bytes, 0);
+            if (id != 0)
+                member.Inventory.Add(ReadRavagerItem(bytes, recordIndex, chain, catalog));
+            recordIndex = ReadInt16(bytes, 4);
+        }
+    }
+
+    private static InventoryItem ReadRavagerItem(
+        ReadOnlySpan<byte> bytes,
+        int recordIndex,
+        InventoryChainKind chain,
+        GameDataCatalog catalog)
+    {
+        var id = ReadInt16(bytes, 0);
+        var bonus = unchecked((sbyte)bytes[22]);
+        var slot = bytes[19];
+        var nameNumber = ReadUInt16(bytes, 20);
+        var definition = catalog.FindItem(id)?.Definition;
+        var special = ReadUInt16(bytes, 16);
+        return new InventoryItem
+        {
+            Id = id,
+            Quantity = ReadUInt16(bytes, 2),
+            Value = ReadUInt16(bytes, 6),
+            PackIndex = ReadInt16(bytes, 8),
+            Charges = ReadUInt16(bytes, 14),
+            Special = special,
+            Priority = bytes[18],
+            Bonus = bonus,
+            Name = catalog.DisplayItemName(id, 0, nameNumber, definition, bonus),
+            EffectName = catalog.ItemEffectName(id, special, ReadUInt16(bytes, 14)),
+            Location = slot < SlotNames.Length ? SlotNames[slot] : "Backpack",
+            SourceIconId = ReadInt16(bytes, 12),
+            SlotIndex = slot,
+            ItemIndex = ReadInt16(bytes, 10),
+            RavagerNameNumber = nameNumber,
+            Definition = definition,
+            Wire = new ItemWireLocation
+            {
+                Storage = ItemStorageKind.RavagerWorld,
+                BodyOffset = recordIndex * 23,
+                BodyLength = 23,
+                OriginalRecordIndex = recordIndex,
+                RecordIndex = recordIndex,
+                BonusOffset = 22,
+                Chain = chain,
+            },
+        };
+    }
+
+    private static InventoryChainKind ChainForSlot(int slot) => slot switch
+    {
+        1 or 2 or 3 or 10 => InventoryChainKind.Weapon,
+        < 14 => InventoryChainKind.Ready,
+        _ => InventoryChainKind.Backpack,
+    };
 
     private static void AddRavagerAbilities(
         GffDocument document,
@@ -335,8 +461,10 @@ public sealed class GameSaveCodec
             member.Abilities.Add(new CharacterAbility
             {
                 Index = index,
+                GlobalIndex = catalog.SpellNames.Count + index,
                 Name = catalog.PsionicNames[index],
                 Kind = AbilityKind.Psionic,
+                Storage = AbilityStorageKind.PsionicMastery,
                 Category = GameDataCatalog.PsionicCategory(index),
                 Learned = payload[index] != 0,
                 Mastery = payload[index],
@@ -361,8 +489,10 @@ public sealed class GameSaveCodec
             member.Abilities.Add(new CharacterAbility
             {
                 Index = index,
+                GlobalIndex = catalog.SpellNames.Count + index,
                 Name = catalog.PsionicNames[index],
                 Kind = AbilityKind.Psionic,
+                Storage = AbilityStorageKind.PsionicBitset,
                 Category = GameDataCatalog.PsionicCategory(index),
                 Learned = learned,
                 Mastery = learned ? 1 : 0,
@@ -376,21 +506,82 @@ public sealed class GameSaveCodec
         GameDataCatalog catalog)
     {
         var id = member.Wire.CharacterChunkId;
-        if (!document.TryGetChunk("SPST", id, out var spells))
+        if (catalog.GameKind == GameKind.WakeOfTheRavager)
+        {
+            var isArcaneCaster = member.RealClasses.Any(classId => classId is 11 or 18);
+            if (isArcaneCaster && document.TryGetChunk("SPST", id, out var spells))
+            {
+                var payload = document.ReadChunk(spells);
+                var count = Math.Min(Math.Min(payload.Length * 8, 115), catalog.SpellNames.Count);
+                for (var index = 0; index < count; index++)
+                    member.Abilities.Add(new CharacterAbility
+                    {
+                        Index = index,
+                        GlobalIndex = index,
+                        Name = catalog.SpellNames[index],
+                        Kind = AbilityKind.Spell,
+                        Storage = AbilityStorageKind.SpellBitset,
+                        Category = "Preserver",
+                        Level = GameDataCatalog.PreserverSpellLevel(index),
+                        Learned = (payload[index / 8] & (1 << (index % 8))) != 0,
+                    });
+            }
+            AddDivineSpells(member, catalog);
             return;
+        }
 
-        var payload = document.ReadChunk(spells);
-        var count = Math.Min(payload.Length * 8, catalog.SpellNames.Count);
-        for (var index = 0; index < count; index++)
+        if (!document.TryGetChunk("SPST", id, out var shatteredLandsSpells))
+            return;
+        var values = document.ReadChunk(shatteredLandsSpells);
+        var spellCount = Math.Min(values.Length, catalog.SpellNames.Count);
+        for (var index = 0; index < spellCount; index++)
             member.Abilities.Add(new CharacterAbility
             {
                 Index = index,
+                GlobalIndex = index,
                 Name = catalog.SpellNames[index],
                 Kind = AbilityKind.Spell,
-                Category = catalog.SpellCategory(index),
-                Learned = (payload[index / 8] & (1 << (index % 8))) != 0,
-                Mastery = 0,
+                Storage = AbilityStorageKind.SpellBitset,
+                Category = "Spell",
+                Learned = values[index] != 0,
             });
+    }
+
+    private static void AddDivineSpells(PartyMember member, GameDataCatalog catalog)
+    {
+        var spheres = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (var index = 0; index < Math.Min(member.RealClasses.Length, member.ClassLevels.Length); index++)
+        {
+            var sphere = GameDataCatalog.DivineSphereForClass(member.RealClasses[index]);
+            var maximumLevel = GameDataCatalog.MaximumDivineSpellLevel(
+                member.RealClasses[index], member.ClassLevels[index]);
+            if (sphere is not null && maximumLevel > 0)
+                spheres[sphere] = Math.Max(spheres.GetValueOrDefault(sphere), maximumLevel);
+        }
+
+        foreach (var (sphere, maximumLevel) in spheres)
+        {
+            for (var globalIndex = 115; globalIndex < catalog.SpellNames.Count; globalIndex++)
+            {
+                var level = GameDataCatalog.ClericSpellLevel(globalIndex);
+                if (level > maximumLevel || !catalog.ClericSpellMatchesSphere(globalIndex, sphere) ||
+                    member.Abilities.Any(ability =>
+                        ability.Storage == AbilityStorageKind.DerivedDivineSpell &&
+                        ability.GlobalIndex == globalIndex))
+                    continue;
+                member.Abilities.Add(new CharacterAbility
+                {
+                    Index = globalIndex,
+                    GlobalIndex = globalIndex,
+                    Name = catalog.SpellNames[globalIndex],
+                    Kind = AbilityKind.Spell,
+                    Storage = AbilityStorageKind.DerivedDivineSpell,
+                    Category = catalog.ClericCategory(globalIndex),
+                    Level = level,
+                    Learned = true,
+                });
+            }
+        }
     }
 
     private static void WriteRavagerParty(EditorSession session)
@@ -408,7 +599,7 @@ public sealed class GameSaveCodec
 
             var chunk = characterState.GetChunk("CHAR", wire.CharacterChunkId);
             var payload = characterState.ReadChunk(chunk).ToArray();
-            if (!TryReadRdffBlocks(payload, out var blocks) ||
+            if (!RdffReader.TryRead(payload, out var blocks) ||
                 blocks.Count < 2 ||
                 blocks[0].Length != 49 ||
                 blocks[1].Length != 66)
@@ -418,10 +609,10 @@ public sealed class GameSaveCodec
             var templateCombat = payload.AsSpan(blocks[0].BodyOffset, blocks[0].Length);
             var templateCharacter = payload.AsSpan(blocks[1].BodyOffset, blocks[1].Length);
             WriteRavagerFields(templateCombat, templateCharacter, member);
-            WriteInventory(payload, member.Inventory);
             characterState.ReplaceChunk("CHAR", wire.CharacterChunkId, payload);
             WriteRavagerAbilities(characterState, member);
         }
+        WriteRavagerWorldInventory(session, combatRecords);
         world.ReplaceChunk("SAVE", 5, combatRecords);
         world.ReplaceChunk("SAVE", 6, characterRecords);
     }
@@ -465,7 +656,7 @@ public sealed class GameSaveCodec
                 !characterState.TryGetChunk("CHAR", wire.CharacterChunkId, out var companionChunk))
                 continue;
             var payload = characterState.ReadChunk(companionChunk).ToArray();
-            if (!TryReadRdffBlocks(payload, out var blocks) ||
+            if (!RdffReader.TryRead(payload, out var blocks) ||
                 blocks.Count < 2 ||
                 blocks[0].Length != 58 ||
                 blocks[1].Length is not (71 or 72))
@@ -492,32 +683,226 @@ public sealed class GameSaveCodec
 
     private static void WriteInventory(byte[] payload, IEnumerable<InventoryItem> inventory)
     {
-        foreach (var item in inventory)
+        foreach (var item in inventory.Where(item => item.Wire.Storage == ItemStorageKind.CharacterRdff))
         {
             var body = payload.AsSpan(item.Wire.BodyOffset, item.Wire.BodyLength);
             WriteInt16(body, 0, item.Id);
             WriteUInt16(body, 2, item.Quantity);
+            WriteUInt16(body, 6, item.Value);
+            WriteInt16(body, 8, item.PackIndex);
             WriteInt16(body, 10, item.ItemIndex);
             WriteInt16(body, 12, item.SourceIconId);
             WriteUInt16(body, 14, item.Charges);
-            if (body.Length == 21)
-                body[18] = item.ShatteredLandsNameIndex;
-            else if (body.Length == 23)
-                body[20] = item.RavagerNameNumber;
-            body[item.Wire.BonusOffset] = unchecked((byte)(sbyte)item.Bonus);
+            body[16] = checked((byte)item.Special);
+            body[17] = checked((byte)item.SlotIndex);
+            body[18] = item.ShatteredLandsNameIndex;
+            body[19] = unchecked((byte)(sbyte)item.Bonus);
+            body[20] = checked((byte)item.Priority);
         }
+    }
+
+    private static void WriteRavagerWorldInventory(EditorSession session, byte[] combatRecords)
+    {
+        var world = session.WorldState.Document;
+        if (!world.TryGetChunk("SAVE", 3, out var handleChunk) ||
+            !world.TryGetChunk("SAVE", 7, out var itemChunk))
+            return;
+        var handles = world.ReadChunk(handleChunk).ToArray();
+        var items = world.ReadChunk(itemChunk).ToArray();
+        if (handles.Length % 3 != 0 || items.Length % 23 != 0)
+            throw new InvalidDataException("The Ravager inventory tables have an unexpected size.");
+
+        var reachable = CollectReachableItemRecords(handles, items);
+        var activeOriginal = session.PartyMembers
+            .Where(member => member.RavagerInventory is not null)
+            .SelectMany(member => member.RavagerInventory!.OriginalRecordIndices)
+            .ToHashSet();
+        var usedRecords = session.PartyMembers.SelectMany(member => member.Inventory)
+            .Where(item => item.Wire.Storage == ItemStorageKind.RavagerWorld && item.Wire.RecordIndex >= 0)
+            .Select(item => item.Wire.RecordIndex)
+            .ToHashSet();
+        var freeRecords = new Queue<int>(Enumerable.Range(0, items.Length / 23)
+            .Where(index => !usedRecords.Contains(index) &&
+                            (activeOriginal.Contains(index) ||
+                             (!reachable.Contains(index) && ReadInt16(items, index * 23) == 0))));
+
+        foreach (var item in session.PartyMembers.SelectMany(member => member.Inventory)
+                     .Where(item => item.Wire.Storage == ItemStorageKind.RavagerWorld &&
+                                    item.Wire.RecordIndex < 0))
+        {
+            if (!freeRecords.TryDequeue(out var recordIndex))
+                throw new InvalidDataException("The save has no free Ravager item records.");
+            item.Wire.RecordIndex = recordIndex;
+            usedRecords.Add(recordIndex);
+        }
+
+        foreach (var removed in activeOriginal.Except(usedRecords))
+        {
+            var body = items.AsSpan(removed * 23, 23);
+            body.Clear();
+            WriteInt16(body, 4, 9999);
+            WriteInt16(body, 8, 9999);
+            body[19] = 0xff;
+        }
+
+        var handleReferences = CountInventoryHandleReferences(combatRecords);
+        foreach (var member in session.PartyMembers)
+        {
+            if (member.RavagerInventory is not { } wire)
+                continue;
+            var memberCombat = combatRecords.AsSpan(member.Wire.CombatBodyOffset, member.Wire.CombatBodyLength);
+            ReleaseEmptyHandle(wire.ReadyHandle, member.Inventory, InventoryChainKind.Ready, handles, handleReferences);
+            ReleaseEmptyHandle(wire.WeaponHandle, member.Inventory, InventoryChainKind.Weapon, handles, handleReferences);
+            ReleaseEmptyHandle(wire.BackpackHandle, member.Inventory, InventoryChainKind.Backpack, handles, handleReferences);
+
+            var readyHandle = WriteRavagerChain(
+                wire.ReadyHandle, InventoryChainKind.Ready, member, handles, items, handleReferences);
+            var weaponHandle = WriteRavagerChain(
+                wire.WeaponHandle, InventoryChainKind.Weapon, member, handles, items, handleReferences);
+            var backpackHandle = WriteRavagerChain(
+                wire.BackpackHandle, InventoryChainKind.Backpack, member, handles, items, handleReferences);
+            WriteInt16(memberCombat, 8, readyHandle);
+            WriteInt16(memberCombat, 10, weaponHandle);
+            WriteInt16(memberCombat, 12, backpackHandle);
+            member.RavagerInventory = new RavagerInventoryWire(
+                readyHandle,
+                weaponHandle,
+                backpackHandle,
+                member.Inventory.Where(item => item.Wire.Storage == ItemStorageKind.RavagerWorld)
+                    .Select(item => item.Wire.RecordIndex)
+                    .ToHashSet());
+        }
+
+        world.ReplaceChunk("SAVE", 3, handles);
+        world.ReplaceChunk("SAVE", 7, items);
+    }
+
+    private static int WriteRavagerChain(
+        int originalHandle,
+        InventoryChainKind chain,
+        PartyMember member,
+        byte[] handles,
+        byte[] itemRecords,
+        Dictionary<int, int> handleReferences)
+    {
+        var chainItems = member.Inventory
+            .Where(item => item.Wire.Storage == ItemStorageKind.RavagerWorld && item.Wire.Chain == chain)
+            .OrderBy(item => item.SlotIndex)
+            .ThenBy(item => item.Wire.RecordIndex)
+            .ToArray();
+        if (chainItems.Length == 0)
+            return 9999;
+
+        var handle = originalHandle;
+        if (handle == 9999)
+        {
+            handle = AllocateInventoryHandle(handles, handleReferences);
+            handleReferences[handle] = 1;
+        }
+        handles[handle * 3] = 1;
+        WriteUInt16(handles, handle * 3 + 1, chainItems[0].Wire.RecordIndex);
+        for (var index = 0; index < chainItems.Length; index++)
+        {
+            var item = chainItems[index];
+            item.Wire.Chain = chain;
+            var next = index + 1 < chainItems.Length ? chainItems[index + 1].Wire.RecordIndex : 9999;
+            WriteRavagerItem(itemRecords.AsSpan(item.Wire.RecordIndex * 23, 23), item, next);
+        }
+        return handle;
+    }
+
+    private static void WriteRavagerItem(Span<byte> body, InventoryItem item, int next)
+    {
+        WriteInt16(body, 0, item.Id);
+        WriteUInt16(body, 2, item.Quantity);
+        WriteInt16(body, 4, next);
+        WriteUInt16(body, 6, item.Value);
+        WriteInt16(body, 8, item.PackIndex);
+        WriteInt16(body, 10, item.ItemIndex);
+        WriteInt16(body, 12, item.SourceIconId);
+        WriteUInt16(body, 14, item.Charges);
+        WriteUInt16(body, 16, item.Special);
+        body[18] = checked((byte)item.Priority);
+        body[19] = checked((byte)item.SlotIndex);
+        WriteUInt16(body, 20, item.RavagerNameNumber);
+        body[22] = unchecked((byte)(sbyte)item.Bonus);
+    }
+
+    private static HashSet<int> CollectReachableItemRecords(ReadOnlySpan<byte> handles, ReadOnlySpan<byte> items)
+    {
+        var result = new HashSet<int>();
+        for (var handle = 0; handle * 3 + 3 <= handles.Length; handle++)
+        {
+            if (handles[handle * 3] != 1)
+                continue;
+            var recordIndex = (int)ReadUInt16(handles, handle * 3 + 1);
+            var seen = new HashSet<int>();
+            while (recordIndex != 9999 && recordIndex >= 0 && recordIndex * 23 + 23 <= items.Length &&
+                   seen.Add(recordIndex))
+            {
+                result.Add(recordIndex);
+                recordIndex = ReadInt16(items, recordIndex * 23 + 4);
+            }
+        }
+        return result;
+    }
+
+    private static Dictionary<int, int> CountInventoryHandleReferences(ReadOnlySpan<byte> combat)
+    {
+        var result = new Dictionary<int, int>();
+        for (var offset = 0; offset + 49 <= combat.Length; offset += 49)
+            foreach (var fieldOffset in new[] { 8, 10, 12 })
+            {
+                var handle = ReadInt16(combat, offset + fieldOffset);
+                if (handle != 9999)
+                    result[handle] = result.GetValueOrDefault(handle) + 1;
+            }
+        return result;
+    }
+
+    private static void ReleaseEmptyHandle(
+        int handle,
+        IEnumerable<InventoryItem> inventory,
+        InventoryChainKind chain,
+        byte[] handles,
+        Dictionary<int, int> references)
+    {
+        if (handle == 9999 || inventory.Any(item =>
+                item.Wire.Storage == ItemStorageKind.RavagerWorld && item.Wire.Chain == chain))
+            return;
+        var count = references.GetValueOrDefault(handle);
+        if (count > 1)
+        {
+            references[handle] = count - 1;
+            return;
+        }
+        references.Remove(handle);
+        handles.AsSpan(handle * 3, 3).Clear();
+    }
+
+    private static int AllocateInventoryHandle(byte[] handles, IReadOnlyDictionary<int, int> references)
+    {
+        for (var handle = handles.Length / 3 - 1; handle >= 0; handle--)
+            if (!references.ContainsKey(handle) &&
+                handles[handle * 3] == 0 &&
+                handles[handle * 3 + 1] == 0 &&
+                handles[handle * 3 + 2] == 0)
+                return handle;
+        throw new InvalidDataException("The save has no free Ravager inventory handles.");
     }
 
     private static void WriteRavagerAbilities(GffDocument document, PartyMember member)
     {
         WriteSpellAbilities(document, member);
-        var psionics = member.Abilities.Where(ability => ability.Kind == AbilityKind.Psionic).ToArray();
+        var psionics = member.Abilities
+            .Where(ability => ability.Storage == AbilityStorageKind.PsionicMastery)
+            .ToArray();
         if (psionics.Length == 0 ||
             !document.TryGetChunk("PSST", member.Wire.CharacterChunkId, out var psionicChunk))
             return;
 
         var payload = document.ReadChunk(psionicChunk).ToArray();
-        foreach (var ability in psionics)
+        foreach (var ability in psionics.Where(ability => ability.Index < payload.Length))
             payload[ability.Index] = ability.Learned ? (byte)Math.Max(1, ability.Mastery) : (byte)0;
         document.ReplaceChunk("PSST", member.Wire.CharacterChunkId, payload);
     }
@@ -525,7 +910,9 @@ public sealed class GameSaveCodec
     private static void WriteShatteredLandsAbilities(GffDocument document, PartyMember member)
     {
         WriteSpellAbilities(document, member);
-        var psionics = member.Abilities.Where(ability => ability.Kind == AbilityKind.Psionic).ToArray();
+        var psionics = member.Abilities
+            .Where(ability => ability.Storage == AbilityStorageKind.PsionicBitset)
+            .ToArray();
         if (psionics.Length == 0 ||
             !document.TryGetChunk("PSIN", member.Wire.CharacterChunkId, out var psionicChunk))
             return;
@@ -544,19 +931,29 @@ public sealed class GameSaveCodec
 
     private static void WriteSpellAbilities(GffDocument document, PartyMember member)
     {
-        var spells = member.Abilities.Where(ability => ability.Kind == AbilityKind.Spell).ToArray();
+        var spells = member.Abilities
+            .Where(ability => ability.Storage == AbilityStorageKind.SpellBitset)
+            .ToArray();
         if (spells.Length == 0 ||
             !document.TryGetChunk("SPST", member.Wire.CharacterChunkId, out var spellChunk))
             return;
 
         var payload = document.ReadChunk(spellChunk).ToArray();
-        foreach (var spell in spells)
+        if (payload.Length > 32)
         {
-            var mask = (byte)(1 << (spell.Index % 8));
-            if (spell.Learned)
-                payload[spell.Index / 8] |= mask;
-            else
-                payload[spell.Index / 8] &= unchecked((byte)~mask);
+            foreach (var spell in spells.Where(spell => spell.Index < payload.Length))
+                payload[spell.Index] = spell.Learned ? (byte)1 : (byte)0;
+        }
+        else
+        {
+            foreach (var spell in spells.Where(spell => spell.Index / 8 < payload.Length))
+            {
+                var mask = (byte)(1 << (spell.Index % 8));
+                if (spell.Learned)
+                    payload[spell.Index / 8] |= mask;
+                else
+                    payload[spell.Index / 8] &= unchecked((byte)~mask);
+            }
         }
         document.ReplaceChunk("SPST", member.Wire.CharacterChunkId, payload);
     }
@@ -585,8 +982,17 @@ public sealed class GameSaveCodec
                 throw new InvalidDataException($"{member.Name}: ability scores must be between 1 and 25.");
             foreach (var item in member.Inventory)
             {
-                if (item.Id is < short.MinValue or > short.MaxValue || item.Quantity is < 0 or > ushort.MaxValue ||
-                    item.Charges is < 0 or > ushort.MaxValue || item.Bonus is < sbyte.MinValue or > sbyte.MaxValue)
+                if (item.Id is < short.MinValue or > short.MaxValue ||
+                    item.Quantity is < 0 or > ushort.MaxValue ||
+                    item.Value is < 0 or > ushort.MaxValue ||
+                    item.Charges is < 0 or > ushort.MaxValue ||
+                    item.Special is < 0 or > ushort.MaxValue ||
+                    item.Priority is < 0 or > byte.MaxValue ||
+                    item.Bonus is < sbyte.MinValue or > sbyte.MaxValue ||
+                    item.ItemIndex is < short.MinValue or > short.MaxValue ||
+                    item.SourceIconId is < short.MinValue or > short.MaxValue ||
+                    item.PackIndex is < short.MinValue or > short.MaxValue ||
+                    item.RavagerNameNumber is < 0 or > ushort.MaxValue)
                     throw new InvalidDataException($"{member.Name}: an inventory value is outside the save format's range.");
             }
             if (member.Abilities.Any(ability => ability.Mastery is < 0 or > byte.MaxValue))
@@ -594,29 +1000,6 @@ public sealed class GameSaveCodec
         }
     }
 
-    private static bool TryReadRdffBlocks(ReadOnlySpan<byte> payload, out List<RdffBlock> blocks)
-    {
-        blocks = [];
-        var position = 0;
-        int? expected = null;
-        while (position + 10 <= payload.Length)
-        {
-            var loadAction = unchecked((sbyte)payload[position]);
-            var blockCount = unchecked((sbyte)payload[position + 1]);
-            var recordIndex = ReadInt16(payload, position + 4);
-            var length = ReadInt16(payload, position + 8);
-            if (loadAction == -1)
-                break;
-            if (length < 0 || position + 10 + length > payload.Length)
-                return false;
-            expected ??= blockCount;
-            blocks.Add(new RdffBlock(position + 10, length, recordIndex));
-            position += 10 + length;
-            if (blocks.Count >= expected)
-                break;
-        }
-        return blocks.Count != 0;
-    }
 
     private static string ReadFixedString(ReadOnlySpan<byte> bytes)
     {
@@ -631,6 +1014,12 @@ public sealed class GameSaveCodec
         target.Clear();
         Encoding.Latin1.GetBytes(value, target);
     }
+
+    private static int[] ReadClasses(ReadOnlySpan<byte> bytes, int offset = 27) =>
+        [unchecked((sbyte)bytes[offset]), unchecked((sbyte)bytes[offset + 1]), unchecked((sbyte)bytes[offset + 2])];
+
+    private static int[] ReadLevels(ReadOnlySpan<byte> bytes, int offset = 30) =>
+        [bytes[offset], bytes[offset + 1], bytes[offset + 2]];
 
     private static void ReadStats(CharacterStats stats, ReadOnlySpan<byte> values)
     {
@@ -668,5 +1057,4 @@ public sealed class GameSaveCodec
     private static bool PathsEqual(string left, string right) =>
         string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase);
 
-    private sealed record RdffBlock(int BodyOffset, int Length, int RecordIndex);
 }

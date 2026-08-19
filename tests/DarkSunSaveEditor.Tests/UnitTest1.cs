@@ -2,6 +2,7 @@
 using System.Text;
 using DarkSunSaveEditor.Models;
 using DarkSunSaveEditor.Services;
+using DarkSunSaveEditor.ViewModels;
 
 namespace DarkSunSaveEditor.Tests;
 
@@ -10,8 +11,8 @@ public sealed class SaveGameCodecTests
     [Fact]
     public void PsionicTaxonomyMovesDominationIntoTelepathy()
     {
-        Assert.Equal("Psionic · Psychometabolism", GameDataCatalog.PsionicCategory(19));
-        Assert.Equal("Psionic · Telepathy", GameDataCatalog.PsionicCategory(20));
+        Assert.Equal("Psychometabolism", GameDataCatalog.PsionicCategory(19));
+        Assert.Equal("Telepathy", GameDataCatalog.PsionicCategory(20));
     }
 
     [Fact]
@@ -66,6 +67,8 @@ public sealed class SaveGameCodecTests
             {
                 WriteUInt32(character, 4, 0x1122_3344);
                 WriteUInt16(character, 10, 0x5566);
+                character[27] = 11;
+                character[30] = 9;
                 var shortItem = new byte[21];
                 WriteInt16(shortItem, 0, -999);
                 shortItem[18] = 5;
@@ -92,9 +95,18 @@ public sealed class SaveGameCodecTests
             if (index == 0)
                 spells[4] = 1; // Spell 32: Lightning Bolt.
             characterChunks.Add(new Chunk("SPST", id, spells));
+            var psionics = new byte[34];
+            if (index == 0)
+                psionics[20] = 7; // Telepathy: Domination.
+            characterChunks.Add(new Chunk("PSST", id, psionics));
             RavagerCombat(name, 50 + index, (short)index).CopyTo(worldCombat, index * 49);
-            RavagerCharacter((uint)(10_000 + index), (ushort)(200 + index), reference)
-                .CopyTo(worldCharacters, index * 66);
+            var worldCharacter = RavagerCharacter((uint)(10_000 + index), (ushort)(200 + index), reference);
+            if (index == 0)
+            {
+                worldCharacter[27] = 11;
+                worldCharacter[30] = 9;
+            }
+            worldCharacter.CopyTo(worldCharacters, index * 66);
         }
 
         foreach (var (id, _, name) in new[]
@@ -125,7 +137,11 @@ public sealed class SaveGameCodecTests
         };
         resourceChunks.AddRange(Enumerable.Range(0, 33)
             .Select(index => new Chunk("DATA", index, RavagerSpellData(index == 32 ? "LIGHTNING BOLT" : $"Spell {index}"))));
+        resourceChunks.AddRange(Enumerable.Range(0, 34)
+            .Select(index => new Chunk("DATA", 235 + index,
+                RavagerSpellData(index == 20 ? "DOMINATION" : $"Power {index}"))));
         directory.WriteGff("RESOURCE.GFF", [.. resourceChunks]);
+        directory.WriteGff("OBJEX.GFF");
 
         GameInstall install = new RavagerInstall(directory.Path);
         var info = new SaveGameInfo("Save 01", worldPath, characterPath, DateTime.Now, false);
@@ -135,18 +151,19 @@ public sealed class SaveGameCodecTests
         Assert.Equal(["Clk'whrr", "Meggyn", "Zontorra", "Borzak"], session.PartyMembers.Select(member => member.Name));
         Assert.DoesNotContain(session.PartyMembers, member => member.Name is "Damaris" or "T'Sharr");
         var member = session.PartyMembers[0];
-        var inventory = Assert.Single(member.Inventory);
-        Assert.Equal("Helm", inventory.Name);
-        Assert.Equal("Head", inventory.Location);
-        Assert.Equal(4, inventory.Bonus);
+        Assert.Empty(member.Inventory);
         var lightningBolt = Assert.Single(member.Abilities, ability => ability.Name == "LIGHTNING BOLT");
         Assert.True(lightningBolt.Learned);
+        var domination = Assert.Single(member.Abilities, ability => ability.Name == "DOMINATION");
+        Assert.Equal("Telepathy", domination.Category);
+        Assert.Equal(7, domination.Mastery);
 
         member.CurrentHitPoints = 321;
         member.MaximumHitPoints = 432;
         member.Experience = 12_345;
-        inventory.Bonus = 9;
+        member.Stats.Strength = 18;
         lightningBolt.Learned = false;
+        domination.Learned = false;
         session.PartyMoney = 9_876;
         codec.Save(session);
 
@@ -163,13 +180,14 @@ public sealed class SaveGameCodecTests
         Assert.Equal(0x1122_3344u, ReadUInt32(savedCharacter, characterBodyOffset + 4));
         Assert.Equal((ushort)432, ReadUInt16(savedCharacter, characterBodyOffset + 8));
         Assert.Equal((ushort)0x5566, ReadUInt16(savedCharacter, characterBodyOffset + 10));
-        var itemBodyOffset = characterBodyOffset + 66 + 10 + 21 + 10;
-        Assert.Equal(7, savedCharacter[itemBodyOffset + 19]);
-        Assert.Equal(5, savedCharacter[itemBodyOffset + 18]);
-        Assert.Equal(9, savedCharacter[itemBodyOffset + 21]);
+        var embeddedItemBodyOffset = characterBodyOffset + 66 + 10 + 21 + 10;
+        Assert.Equal(7, savedCharacter[embeddedItemBodyOffset + 19]);
+        Assert.Equal(4, savedCharacter[embeddedItemBodyOffset + 21]);
+        Assert.Equal(1, savedCharacter[embeddedItemBodyOffset + 22]);
         Assert.Equal(9_876u, ReadUInt32(savedWorld.ReadChunk("SAVE", 39), 0));
-        Assert.False(codec.Load(install, info).PartyMembers[0].Abilities
-            .Single(ability => ability.Name == "LIGHTNING BOLT").Learned);
+        var reloadedAbilities = codec.Load(install, info).PartyMembers[0].Abilities;
+        Assert.False(reloadedAbilities.Single(ability => ability.Name == "LIGHTNING BOLT").Learned);
+        Assert.False(reloadedAbilities.Single(ability => ability.Name == "DOMINATION").Learned);
         Assert.Contains(Directory.EnumerateFiles(directory.Path), path => path.Contains(".bak.", StringComparison.Ordinal));
     }
 
@@ -215,6 +233,7 @@ public sealed class SaveGameCodecTests
         var itemName = new byte[25];
         WriteFixedString(itemName, "Test Sword");
         directory.WriteGff("GPLDATA.GFF", new Chunk("NAME", 1, itemName));
+        directory.WriteGff("SEGOBJEX.GFF");
         directory.WriteGff(
             "RESOURCE.GFF",
             new Chunk("SPIN", 1, Encoding.Latin1.GetBytes("Magic Missile: spell")),
@@ -259,6 +278,148 @@ public sealed class SaveGameCodecTests
         var companionCharacterOffset = 10 + combat.Length + 10;
         Assert.Equal(0x2233_4455u, ReadUInt32(savedCompanion, companionCharacterOffset + 4));
         Assert.Equal((ushort)0x6677, ReadUInt16(savedCompanion, companionCharacterOffset + 10));
+    }
+
+    [Fact]
+    public void BackpackSlotsPreserveTheGamesTwoColumnOrdering()
+    {
+        var rawSlots = Enumerable.Range(14, 12).ToArray();
+        Assert.Equal(
+            [0, 2, 4, 6, 8, 10, 1, 3, 5, 7, 9, 11],
+            rawSlots.Select(MainViewModel.BackpackVisualSlot));
+        Assert.All(rawSlots, rawSlot =>
+            Assert.Equal(rawSlot, MainViewModel.BackpackRawSlot(MainViewModel.BackpackVisualSlot(rawSlot))));
+    }
+
+    [Fact]
+    public void SpellAndPsionicGroupingFollowsClassProgressionAndSchools()
+    {
+        Assert.Equal(1, GameDataCatalog.PreserverSpellLevel(0));
+        Assert.Equal(3, GameDataCatalog.PreserverSpellLevel(38));
+        Assert.Equal(9, GameDataCatalog.PreserverSpellLevel(114));
+        Assert.Equal(1, GameDataCatalog.ClericSpellLevel(115));
+        Assert.Equal(7, GameDataCatalog.ClericSpellLevel(232));
+        Assert.Equal("Fire", GameDataCatalog.DivineSphereForClass(15));
+        Assert.Equal(3, GameDataCatalog.MaximumDivineSpellLevel(15, 12));
+        Assert.Equal(6, GameDataCatalog.MaximumDivineSpellLevel(3, 11));
+        Assert.Equal("Psychokinesis", GameDataCatalog.PsionicCategory(0));
+        Assert.Equal("Psychometabolism", GameDataCatalog.PsionicCategory(19));
+        Assert.Equal("Telepathy", GameDataCatalog.PsionicCategory(20));
+    }
+
+    [Fact]
+    public void MultiFrameSpriteDecoderReadsEveryAnimationFrame()
+    {
+        var bitmap = TwoFramePlanBitmap();
+        var palette = new byte[768];
+        palette[3] = 63;
+
+        Assert.Equal(2, GameSpriteDecoder.FrameCount(bitmap));
+        Assert.Equal(0, Assert.Single(GameSpriteDecoder.Decode(bitmap, palette, 0).ArgbPixels));
+        Assert.Equal(unchecked((int)0xfffc0000),
+            Assert.Single(GameSpriteDecoder.Decode(bitmap, palette, 1).ArgbPixels));
+    }
+
+    [Fact]
+    public void RavagerCatalogInventoryAndCharacterStatsSupportAddRemoveRoundTrips()
+    {
+        using var directory = new TempDirectory();
+        var worldCombat = new byte[4 * 49];
+        var worldCharacters = new byte[4 * 66];
+        var characterChunks = new List<Chunk>();
+        var names = new[] { "Borzak", "Meggyn", "Zontorra", "Clk'whrr" };
+        for (var index = 0; index < 4; index++)
+        {
+            var reference = checked((short)(-32744 - index));
+            var combat = RavagerCombat(names[index], 50 + index, (short)index);
+            WriteInt16(combat, 8, 9999);
+            WriteInt16(combat, 10, index == 0 ? (short)0 : (short)9999);
+            WriteInt16(combat, 12, 9999);
+            var character = RavagerCharacter((uint)(1_000 + index), (ushort)(100 + index), reference);
+            combat.CopyTo(worldCombat, index * 49);
+            character.CopyTo(worldCharacters, index * 66);
+            characterChunks.Add(new Chunk("CHAR", 36 + index, BuildRdff(combat, character)));
+            characterChunks.Add(new Chunk("CACT", 36 + index, Int16Bytes(reference)));
+        }
+        var handles = new byte[12];
+        handles[0] = 1;
+        WriteUInt16(handles, 1, 0);
+        var itemPool = new byte[23 * 4];
+        RavagerItem(-633, 1, 10, bonus: 1).CopyTo(itemPool, 0);
+
+        var worldPath = directory.WriteGff(
+            "SAVE01.SAV",
+            new Chunk("SAVE", 3, handles),
+            new Chunk("SAVE", 5, worldCombat),
+            new Chunk("SAVE", 6, worldCharacters),
+            new Chunk("SAVE", 7, itemPool),
+            new Chunk("SAVE", 39, UInt32Bytes(100)));
+        var characterPath = directory.WriteGff("CHARSAVE.GFF", [.. characterChunks]);
+        directory.WriteGff(
+            "RESOURCE.GFF",
+            new Chunk("TEXT", 1000, Encoding.Latin1.GetBytes("Longsword\r\nAxe")));
+        directory.WriteGff(
+            "OBJEX.GFF",
+            new Chunk("RDFF", 633, BuildRdffBlocks(
+                ((short)1, RavagerItem(-633, 1, 10, bonus: 1)),
+                ((short)4, RavagerDefinition(ItemWeaponKind.Melee, 4, 5, 8, 1)))),
+            new Chunk("RDFF", 651, BuildRdffBlocks(
+                ((short)1, RavagerItem(-651, 2, 10, bonus: 2)),
+                ((short)4, RavagerDefinition(ItemWeaponKind.Melee, 4, 5, 8, 1)))));
+
+        GameInstall install = new RavagerInstall(directory.Path);
+        var info = new SaveGameInfo("Save 01", worldPath, characterPath, DateTime.Now, false);
+        var codec = new GameSaveCodec(new AtomicFileWriter());
+        var session = codec.Load(install, info);
+
+        Assert.Equal(2, session.ItemCatalog.Count);
+        Assert.Equal(4, session.PartyMembers.Count);
+        var member = session.PartyMembers[0];
+        var existing = Assert.Single(member.Inventory);
+        Assert.Equal("+1 Metal Longsword", existing.Name);
+        Assert.Equal("1D8+1", existing.Damage);
+        Assert.Equal("Off hand", existing.Location);
+
+        member.Name = "Edited Borzak";
+        member.Stats.Strength = 18;
+        member.Stats.Dexterity = 17;
+        member.Stats.Constitution = 16;
+        member.Stats.Intelligence = 15;
+        member.Stats.Wisdom = 14;
+        member.Stats.Charisma = 13;
+        member.Inventory.Remove(existing);
+        var axeEntry = Assert.Single(session.ItemCatalog, entry => entry.Name.Contains("Axe", StringComparison.Ordinal));
+        var axe = new GameDataCatalog(install).CreateItem(axeEntry, 14, ItemStorageKind.RavagerWorld);
+        member.Inventory.Add(axe);
+        codec.Save(session);
+
+        var reloaded = codec.Load(install, info);
+        var edited = reloaded.PartyMembers[0];
+        Assert.Equal("Edited Borzak", edited.Name);
+        Assert.Equal([18, 17, 16, 15, 14, 13],
+            new[]
+            {
+                edited.Stats.Strength, edited.Stats.Dexterity, edited.Stats.Constitution,
+                edited.Stats.Intelligence, edited.Stats.Wisdom, edited.Stats.Charisma,
+            });
+        var added = Assert.Single(edited.Inventory);
+        Assert.Equal("+2 Metal Axe", added.Name);
+        Assert.Equal(14, added.SlotIndex);
+        Assert.Equal("1D8+2", added.Damage);
+
+        var savedWorld = GffDocument.Open(worldPath);
+        var savedHandles = savedWorld.ReadChunk("SAVE", 3);
+        var savedItems = savedWorld.ReadChunk("SAVE", 7);
+        var savedCombat = savedWorld.ReadChunk("SAVE", 5);
+        Assert.Equal(unchecked((ushort)-651), ReadUInt16(savedItems, 0));
+        Assert.Equal((short)3, BinaryPrimitives.ReadInt16LittleEndian(savedCombat[12..]));
+        Assert.Equal(1, savedHandles[9]);
+        Assert.Equal(0, ReadUInt16(savedHandles, 10));
+
+        edited.Inventory.Clear();
+        codec.Save(reloaded);
+        Assert.Empty(codec.Load(install, info).PartyMembers[0].Inventory);
+        Assert.Equal(0, GffDocument.Open(worldPath).ReadChunk("SAVE", 3)[9]);
     }
 
     [Fact]
@@ -309,6 +470,58 @@ public sealed class SaveGameCodecTests
         return bytes;
     }
 
+    private static byte[] RavagerItem(short id, ushort nameNumber, byte slot, sbyte bonus)
+    {
+        var bytes = new byte[23];
+        WriteInt16(bytes, 0, id);
+        WriteUInt16(bytes, 2, 1);
+        WriteInt16(bytes, 4, 9999);
+        WriteUInt16(bytes, 6, 100);
+        WriteInt16(bytes, 8, 9999);
+        WriteInt16(bytes, 10, checked((short)Math.Abs(id)));
+        bytes[19] = slot;
+        WriteUInt16(bytes, 20, nameNumber);
+        bytes[22] = unchecked((byte)bonus);
+        return bytes;
+    }
+
+    private static byte[] RavagerDefinition(
+        ItemWeaponKind weaponKind,
+        byte material,
+        byte placement,
+        byte damageSides,
+        byte damageDice)
+    {
+        var bytes = new byte[15];
+        bytes[0] = checked((byte)weaponKind);
+        WriteUInt16(bytes, 1, 4);
+        bytes[4] = material;
+        bytes[5] = placement;
+        bytes[8] = damageSides;
+        bytes[9] = damageDice;
+        return bytes;
+    }
+
+    private static byte[] TwoFramePlanBitmap()
+    {
+        var bytes = new byte[40];
+        WriteUInt16(bytes, 4, 2);
+        WriteUInt32(bytes, 6, 14);
+        WriteUInt32(bytes, 10, 27);
+        for (var frame = 0; frame < 2; frame++)
+        {
+            var offset = frame == 0 ? 14 : 27;
+            WriteUInt16(bytes, offset, 1);
+            WriteUInt16(bytes, offset + 2, 1);
+            "PLAN"u8.CopyTo(bytes.AsSpan(offset + 5));
+            bytes[offset + 9] = 1;
+            bytes[offset + 10] = 0;
+            bytes[offset + 11] = 1;
+            bytes[offset + 12] = frame == 0 ? (byte)0 : (byte)0x80;
+        }
+        return bytes;
+    }
+
     private static byte[] Int16Bytes(short value)
     {
         var bytes = new byte[2];
@@ -327,6 +540,22 @@ public sealed class SaveGameCodecTests
             BinaryPrimitives.WriteInt16LittleEndian(header.AsSpan(8), checked((short)bodies[index].Length));
             stream.Write(header);
             stream.Write(bodies[index]);
+        }
+        return stream.ToArray();
+    }
+
+    private static byte[] BuildRdffBlocks(params (short Type, byte[] Body)[] blocks)
+    {
+        using var stream = new MemoryStream();
+        for (short index = 0; index < blocks.Length; index++)
+        {
+            var header = new byte[10];
+            header[1] = checked((byte)blocks.Length);
+            WriteInt16(header, 2, blocks[index].Type);
+            WriteInt16(header, 4, index);
+            WriteInt16(header, 8, checked((short)blocks[index].Body.Length));
+            stream.Write(header);
+            stream.Write(blocks[index].Body);
         }
         return stream.ToArray();
     }

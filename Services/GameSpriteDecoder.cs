@@ -6,6 +6,16 @@ public sealed record DecodedSprite(int Width, int Height, int[] ArgbPixels);
 
 public static class GameSpriteDecoder
 {
+    public static int FrameCount(ReadOnlySpan<byte> bitmap)
+    {
+        if (bitmap.Length < 10)
+            throw new InvalidDataException("Bitmap chunk is truncated.");
+        var frameCount = ReadUInt16(bitmap, 4);
+        if (frameCount == 0 || bitmap.Length < 6 + frameCount * 4)
+            throw new InvalidDataException("Bitmap has no valid frame table.");
+        return frameCount;
+    }
+
     public static DecodedSprite Decode(ReadOnlySpan<byte> bitmap, ReadOnlySpan<byte> palette, int frame = 0)
     {
         if (bitmap.Length < 10)

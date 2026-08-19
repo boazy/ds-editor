@@ -37,7 +37,24 @@ public sealed class GameAssetService
             member.Portrait = await Task.Run(() => LoadPortrait(member.Name));
             member.BodyAvatar = await Task.Run(() => LoadBodyAvatar(member.BodyAvatarIndex));
             foreach (var item in member.Inventory)
-                item.Icon = await Task.Run(() => LoadItemIcon(item));
+            {
+                var frames = await Task.Run(() => LoadItemFrames(item.Id, item.SourceIconId));
+                item.IconFrames = frames;
+                item.Icon = frames.FirstOrDefault();
+            }
+            foreach (var ability in member.Abilities)
+                ability.Icon = await Task.Run(() => LoadAbilityIcon(ability.GlobalIndex));
+        }
+    }
+
+    public async Task EnrichCatalogEntriesAsync(IEnumerable<ItemCatalogEntry> entries)
+    {
+        foreach (var entry in entries.Where(entry => entry.Icon is null))
+        {
+            var sourceIconId = entry.DefaultPayload.Length >= 14
+                ? BinaryPrimitives.ReadInt16LittleEndian(entry.DefaultPayload.AsSpan(12, 2))
+                : 0;
+            entry.Icon = (await Task.Run(() => LoadItemFrames(entry.Id, sourceIconId))).FirstOrDefault();
         }
     }
 
@@ -66,27 +83,52 @@ public sealed class GameAssetService
         return LoadSprite(_resource.Value, "BMP ", 20_000 + index, $"body-{index}");
     }
 
-    private Bitmap? LoadItemIcon(InventoryItem item)
+    private IReadOnlyList<Bitmap> LoadItemFrames(int itemId, int sourceIconId)
     {
-        var id = 0;
-        if (_install.Kind() == GameKind.WakeOfTheRavager &&
-            _objects.Value.TryGetChunk("OJFF", Math.Abs(item.Id), out var objectEntry))
+        var bitmapId = ResolveItemBitmapId(itemId, sourceIconId);
+        if (bitmapId <= 0 || !_objects.Value.TryGetChunk("BMP ", bitmapId, out var chunk))
+            return [];
+        try
+        {
+            var bytes = _objects.Value.ReadChunk(chunk);
+            var frameCount = GameSpriteDecoder.FrameCount(bytes);
+            var frames = new List<Bitmap>(frameCount);
+            for (var frame = 0; frame < frameCount; frame++)
+                if (LoadSprite(_objects.Value, "BMP ", bitmapId, $"item-{bitmapId}-{frame}", frame) is { } bitmap)
+                    frames.Add(bitmap);
+            return frames;
+        }
+        catch (InvalidDataException)
+        {
+            return [];
+        }
+    }
+
+    private int ResolveItemBitmapId(int itemId, int sourceIconId)
+    {
+        if (sourceIconId > 0 && _objects.Value.TryGetChunk("BMP ", sourceIconId, out _))
+            return sourceIconId;
+        if (_objects.Value.TryGetChunk("OJFF", Math.Abs(itemId), out var objectEntry))
         {
             var bytes = _objects.Value.ReadChunk(objectEntry);
             if (bytes.Length >= 14)
             {
                 var objectBitmapId = BinaryPrimitives.ReadUInt16LittleEndian(bytes.Slice(12, 2));
                 if (_objects.Value.TryGetChunk("BMP ", objectBitmapId, out _))
-                    id = objectBitmapId;
+                    return objectBitmapId;
             }
         }
-        if (id <= 0)
-            id = item.SourceIconId;
-        if (id <= 0 && _itemIcons.Value.TryGetValue(Math.Abs(item.Id), out var candidates))
-            id = _selectedItemIcons.GetOrAdd(Math.Abs(item.Id), _ => FindBestItemIcon(candidates));
-        if (id <= 0 || !_objects.Value.TryGetChunk("BMP ", id, out _))
-            return null;
-        return LoadSprite(_objects.Value, "BMP ", id, $"item-{id}");
+        if (_itemIcons.Value.TryGetValue(Math.Abs(itemId), out var candidates))
+            return _selectedItemIcons.GetOrAdd(Math.Abs(itemId), _ => FindBestItemIcon(candidates));
+        return 0;
+    }
+
+    private Bitmap? LoadAbilityIcon(int globalIndex)
+    {
+        var id = 21_000 + globalIndex;
+        return _resource.Value.TryGetChunk("ICON", id, out _)
+            ? LoadSprite(_resource.Value, "ICON", id, $"ability-{id}")
+            : null;
     }
 
     private int FindBestItemIcon(IEnumerable<int> candidates)

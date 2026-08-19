@@ -36,6 +36,7 @@
                                     BorderBrush="{Binding Slot.SlotFrameBrush, RelativeSource={RelativeSource TemplatedParent}}">
                                 <Grid>
                                     <TextBlock Text="{Binding Label, RelativeSource={RelativeSource TemplatedParent}}"
+                                               IsVisible="{Binding Slot.IsEmpty, RelativeSource={RelativeSource TemplatedParent}}"
                                                Foreground="#778A8F90"
                                                FontSize="9"
                                                TextAlignment="Center"

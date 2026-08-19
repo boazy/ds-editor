@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DarkSunSaveEditor.Models;
@@ -19,6 +20,9 @@ public sealed partial class MainViewModel : ViewModelBase
     ];
     private EditorSession? _session;
     private GameAssetService? _assets;
+    private GameDataCatalog? _catalog;
+    private readonly DispatcherTimer _spriteTimer;
+    private int _animationFrame;
 
     [ObservableProperty] private string gameDirectory = string.Empty;
     [ObservableProperty] private string saveDirectory = string.Empty;
@@ -38,9 +42,14 @@ public sealed partial class MainViewModel : ViewModelBase
     [ObservableProperty] private ItemSlot? selectedItemSlot;
     [ObservableProperty] private bool isItemPickerOpen;
     [ObservableProperty] private string itemSearch = string.Empty;
+    [ObservableProperty] private bool isAbilityPickerOpen;
+    [ObservableProperty] private string abilitySearch = string.Empty;
 
     public MainViewModel()
     {
+        _spriteTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
+        _spriteTimer.Tick += (_, _) => AdvanceItemAnimations();
+        _spriteTimer.Start();
     }
 
     public ObservableCollection<SaveGameInfo> Saves { get; } = [];
@@ -52,6 +61,8 @@ public sealed partial class MainViewModel : ViewModelBase
     public ObservableCollection<AbilityGroup> AbilityGroups { get; } = [];
     public ObservableCollection<ItemCatalogEntry> ItemChoices { get; } = [];
     public ObservableCollection<ItemCatalogEntry> FilteredItemChoices { get; } = [];
+    public ObservableCollection<AbilityReference> AbilityChoices { get; } = [];
+    public ObservableCollection<AbilityReference> FilteredAbilityChoices { get; } = [];
 
     [RelayCommand]
     private void DetectGame()
@@ -60,6 +71,7 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             _install = _directoryService.Detect(GameDirectory);
             _assets = new GameAssetService(_install.Value);
+            _catalog = new GameDataCatalog(_install.Value);
             DetectedGame = _install.Value.DisplayName();
             HasGame = true;
             HasSession = false;
@@ -75,6 +87,7 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             _install = null;
             _assets = null;
+            _catalog = null;
             HasGame = false;
             HasSession = false;
             IsGameSelection = true;
@@ -123,6 +136,7 @@ public sealed partial class MainViewModel : ViewModelBase
         _install = null;
         _session = null;
         _assets = null;
+        _catalog = null;
         GameDirectory = string.Empty;
         SaveDirectory = string.Empty;
         DetectedGame = "No game selected";
@@ -157,19 +171,25 @@ public sealed partial class MainViewModel : ViewModelBase
         if (SelectedItemSlot is not null)
             SelectedItemSlot.IsSelected = false;
         SelectedItemSlot = slot;
-        if (slot is not null)
-        {
-            slot.IsSelected = true;
-            Status = slot.Item is null ? $"{slot.Name}: empty." : $"{slot.Name}: {slot.Item.Name}.";
-        }
+        if (slot is null)
+            return;
+        slot.IsSelected = true;
+        Status = slot.Item is null
+            ? $"{slot.Name}: empty."
+            : DescribeItem(slot.Name, slot.Item);
     }
 
     [RelayCommand]
     private void OpenItemPicker()
     {
-        if (SelectedItemSlot?.Item is null)
+        if (SelectedItemSlot is null)
         {
-            Status = "Choose an occupied item slot before replacing its item.";
+            Status = "Choose an item slot first.";
+            return;
+        }
+        if (SelectedItemSlot.Item is null && _install?.Kind() != GameKind.WakeOfTheRavager)
+        {
+            Status = "Adding a new item to an empty Shattered Lands record is not supported by this save.";
             return;
         }
         ItemSearch = string.Empty;
@@ -180,23 +200,68 @@ public sealed partial class MainViewModel : ViewModelBase
     private void SelectItemChoice(ItemCatalogEntry? choice)
     {
         var slot = SelectedItemSlot;
-        if (choice is null || slot?.Item is not { } item)
+        if (choice is null || slot is null || _catalog is null || SelectedPartyMember is null)
             return;
-        item.Id = choice.Id;
-        item.ItemIndex = choice.ItemIndex;
-        item.SourceIconId = choice.SourceIconId;
-        item.ShatteredLandsNameIndex = choice.ShatteredLandsNameIndex;
-        item.RavagerNameNumber = choice.RavagerNameNumber;
-        item.Name = choice.Name;
-        item.Icon = choice.Icon;
-        slot.Item = null;
-        slot.Item = item;
+        if (slot.Item is { } item)
+        {
+            item.Id = choice.Id;
+            item.Definition = choice.Definition;
+            item.Name = choice.Name;
+            item.Icon = choice.Icon;
+            item.IconFrames = choice.Icon is null ? [] : [choice.Icon];
+            slot.Item = null;
+            slot.Item = item;
+            Status = $"{slot.Name}: object ID changed to #{choice.ResourceId}. Other stored properties were preserved.";
+        }
+        else
+        {
+            var rawSlot = slot.IsEquipment ? slot.Index : BackpackRawSlot(slot.Index);
+            item = _catalog.CreateItem(choice, rawSlot, ItemStorageKind.RavagerWorld);
+            item.Icon = choice.Icon;
+            item.IconFrames = choice.Icon is null ? [] : [choice.Icon];
+            SelectedPartyMember.Inventory.Add(item);
+            slot.Item = item;
+            Status = $"{slot.Name}: added {item.Name}.";
+        }
         IsItemPickerOpen = false;
-        Status = $"{slot.Name}: replaced with {item.Name}.";
+    }
+
+    [RelayCommand]
+    private void RemoveSelectedItem()
+    {
+        if (SelectedItemSlot?.Item is not { } item || SelectedPartyMember is null)
+            return;
+        SelectedPartyMember.Inventory.Remove(item);
+        var slotName = SelectedItemSlot.Name;
+        SelectedItemSlot.Item = null;
+        Status = $"{slotName}: item removed.";
     }
 
     [RelayCommand]
     private void CloseItemPicker() => IsItemPickerOpen = false;
+
+    [RelayCommand]
+    private void OpenAbilityPicker()
+    {
+        if (SelectedItemSlot?.Item is null)
+            return;
+        AbilitySearch = string.Empty;
+        IsAbilityPickerOpen = true;
+    }
+
+    [RelayCommand]
+    private void SelectAbilityChoice(AbilityReference? choice)
+    {
+        if (choice is null || SelectedItemSlot?.Item is not { } item)
+            return;
+        item.Special = choice.Id;
+        item.EffectName = choice.Name;
+        IsAbilityPickerOpen = false;
+        Status = $"{SelectedItemSlot.Name}: associated ability changed to {choice.Name}.";
+    }
+
+    [RelayCommand]
+    private void CloseAbilityPicker() => IsAbilityPickerOpen = false;
 
     partial void OnSelectedPartyMemberChanged(PartyMember? value)
     {
@@ -210,35 +275,73 @@ public sealed partial class MainViewModel : ViewModelBase
         if (member is null)
             return;
         foreach (var group in member.Abilities
-                     .GroupBy(ability => ability.Category)
-                     .OrderBy(group => group.Key))
-            AbilityGroups.Add(new AbilityGroup(group.Key, group.OrderBy(ability => ability.Name).ToArray()));
+                     .GroupBy(ability => (Title: AbilityGroupTitle(ability), Sort: AbilityGroupSort(ability)))
+                     .OrderBy(group => group.Key.Sort)
+                     .ThenBy(group => group.Key.Title, StringComparer.OrdinalIgnoreCase))
+            AbilityGroups.Add(new AbilityGroup(
+                group.Key.Title,
+                group.Key.Sort,
+                group.OrderBy(ability => ability.Name, StringComparer.OrdinalIgnoreCase).ToArray()));
     }
+
+    private static string AbilityGroupTitle(CharacterAbility ability) => ability switch
+    {
+        { Kind: AbilityKind.Psionic } => $"Psionic · {ability.Category}",
+        { Storage: AbilityStorageKind.DerivedDivineSpell } =>
+            $"Cleric · {ability.Category} · Level {ability.Level}",
+        { Level: > 0 } => $"{ability.Category} · Level {ability.Level}",
+        _ => ability.Category,
+    };
+
+    private static int AbilityGroupSort(CharacterAbility ability) => ability switch
+    {
+        { Kind: AbilityKind.Psionic } => 10_000 + ability.GlobalIndex,
+        { Storage: AbilityStorageKind.DerivedDivineSpell } => 1_000 + ability.Level * 10,
+        _ => ability.Level * 10,
+    };
 
     private void BuildItemChoices(EditorSession session)
     {
         ItemChoices.Clear();
-        foreach (var item in session.PartyMembers.SelectMany(member => member.Inventory)
-                     .GroupBy(item => (item.Id, item.ItemIndex, item.SourceIconId,
-                         item.ShatteredLandsNameIndex, item.RavagerNameNumber))
-                     .Select(group => group.First())
-                     .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase))
-            ItemChoices.Add(new ItemCatalogEntry(
-                item.Id, item.ItemIndex, item.SourceIconId, item.ShatteredLandsNameIndex,
-                item.RavagerNameNumber, item.Name, item.Icon));
+        foreach (var item in session.ItemCatalog)
+            ItemChoices.Add(item);
+        AbilityChoices.Clear();
+        foreach (var ability in session.AbilityCatalog)
+            AbilityChoices.Add(ability);
         RefreshFilteredItemChoices();
+        RefreshFilteredAbilityChoices();
     }
 
     partial void OnItemSearchChanged(string value) => RefreshFilteredItemChoices();
+    partial void OnAbilitySearchChanged(string value) => RefreshFilteredAbilityChoices();
 
     private void RefreshFilteredItemChoices()
     {
         FilteredItemChoices.Clear();
         var search = ItemSearch.Trim();
         foreach (var item in ItemChoices.Where(item => search.Length == 0 ||
-                     item.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                     item.Id.ToString().Contains(search, StringComparison.Ordinal)))
+                     item.DisplayName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     item.Subtitle.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     item.ResourceId.ToString().Contains(search, StringComparison.Ordinal)))
             FilteredItemChoices.Add(item);
+        _ = EnrichVisibleItemChoicesAsync();
+    }
+
+    private async Task EnrichVisibleItemChoicesAsync()
+    {
+        if (_assets is not null)
+            await _assets.EnrichCatalogEntriesAsync(FilteredItemChoices.Take(64).ToArray());
+    }
+
+    private void RefreshFilteredAbilityChoices()
+    {
+        FilteredAbilityChoices.Clear();
+        var search = AbilitySearch.Trim();
+        foreach (var ability in AbilityChoices.Where(ability => search.Length == 0 ||
+                     ability.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     ability.Category.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     ability.Id.ToString().Contains(search, StringComparison.Ordinal)))
+            FilteredAbilityChoices.Add(ability);
     }
 
     private void BuildItemSlots(PartyMember? member)
@@ -269,10 +372,10 @@ public sealed partial class MainViewModel : ViewModelBase
         foreach (var index in new[] { 12, 9, 10, 11, 6, 13 })
             RightEquipmentSlots.Add(slots[index]);
 
-        var backpack = member.Inventory.Where(item => item.SlotIndex is < 0 or >= 14)
-            .OrderBy(item => item.Wire.RecordIndex)
-            .Take(12)
-            .ToArray();
+        var backpack = member.Inventory
+            .Where(item => item.SlotIndex is >= 14 and <= 25)
+            .GroupBy(item => BackpackVisualSlot(item.SlotIndex))
+            .ToDictionary(group => group.Key, group => group.First());
         for (var index = 0; index < 12; index++)
             BackpackSlots.Add(new ItemSlot
             {
@@ -280,10 +383,33 @@ public sealed partial class MainViewModel : ViewModelBase
                 Name = $"Pack {index + 1}",
                 IsEquipment = false,
                 PlaceholderIcon = _assets?.LoadSlotPlaceholder(false, index),
-                Item = index < backpack.Length ? backpack[index] : null,
+                Item = backpack.GetValueOrDefault(index),
             });
         SelectItemSlot(TopEquipmentSlots.Concat(LeftEquipmentSlots).Concat(RightEquipmentSlots)
             .FirstOrDefault(slot => !slot.IsEmpty) ?? BackpackSlots.FirstOrDefault(slot => !slot.IsEmpty));
+    }
+
+    public static int BackpackVisualSlot(int rawSlot) =>
+        rawSlot < 20 ? (rawSlot - 14) * 2 : (rawSlot - 20) * 2 + 1;
+
+    public static int BackpackRawSlot(int visualSlot) =>
+        visualSlot % 2 == 0 ? 14 + visualSlot / 2 : 20 + visualSlot / 2;
+
+    private static string DescribeItem(string slotName, InventoryItem item)
+    {
+        var properties = new[] { item.Material, item.Damage == "—" ? null : item.Damage,
+            item.ArmorClass == "—" ? null : $"AC {item.ArmorClass}",
+            item.EffectName == "None" ? null : item.EffectName }
+            .Where(value => !string.IsNullOrWhiteSpace(value) && value != "—");
+        return $"{slotName}: {item.Name} · {string.Join(" · ", properties)}.";
+    }
+
+    private void AdvanceItemAnimations()
+    {
+        _animationFrame++;
+        foreach (var item in PartyMembers.SelectMany(member => member.Inventory)
+                     .Where(item => item.IconFrames.Count > 1))
+            item.Icon = item.IconFrames[_animationFrame % item.IconFrames.Count];
     }
     [RelayCommand]
     private async Task LoadSelectedSaveAsync()

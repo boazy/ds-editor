@@ -214,7 +214,7 @@
                                     </ScrollViewer>
                                 </TabItem>
                                 <TabItem Header="Inventory &amp; equipment">
-                                    <Grid ColumnDefinitions="*,250" ColumnSpacing="18" Margin="8,14,8,8">
+                                    <Grid ColumnDefinitions="*,390" ColumnSpacing="18" Margin="8,14,8,8">
                                         <Grid ColumnDefinitions="82,230,82,260" RowDefinitions="76,*" ColumnSpacing="10">
                                             <ItemsControl Grid.Row="0" Grid.Column="1" ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).TopEquipmentSlots}">
                                                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -259,11 +259,11 @@
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="models:ItemSlot">
                                                             <controls:ItemSlotControl Slot="{Binding}"
-                                                                                             Label="PACK"
-                                                                                             SlotWidth="68"
-                                                                                             SlotHeight="68"
-                                                                                             SelectCommand="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemSlotCommand}"
-                                                                                             Margin="3" />
+                                                                                         Label=""
+                                                                                         SlotWidth="68"
+                                                                                         SlotHeight="68"
+                                                                                         SelectCommand="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemSlotCommand}"
+                                                                                         Margin="3" />
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
@@ -271,48 +271,58 @@
                                         </Grid>
                                         <Border Grid.Column="1" Classes="panel" Padding="14"
                                                 DataContext="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectedItemSlot}">
-                                            <StackPanel Spacing="10">
-                                                <TextBlock Classes="eyebrow" Text="SELECTED SLOT" />
-                                                <TextBlock Text="{Binding Name}" Classes="heading" FontSize="22" />
-                                                <Border BorderBrush="#55B96D32" BorderThickness="0,1,0,0" />
-                                                <TextBlock Text="{Binding Item.Name}" FontFamily="Georgia" FontSize="18" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding Item.Location}" Foreground="{StaticResource TurquoiseBrush}" />
-                                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
-                                                    <StackPanel><TextBlock Text="Quantity" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Quantity}" /></StackPanel>
-                                                    <StackPanel Grid.Column="1"><TextBlock Text="Charges" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Charges}" /></StackPanel>
-                                                    <StackPanel Grid.Row="1"><TextBlock Text="Bonus" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Bonus}" /></StackPanel>
-                                                    <StackPanel Grid.Row="1" Grid.Column="1"><TextBlock Text="Item ID" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Id}" /></StackPanel>
-                                                </Grid>
-                                                <Button Classes="accent" Content="Change item"
-                                                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenItemPickerCommand}" />
-                                                <Border IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsItemPickerOpen}"
-                                                        Background="#F2282C2E" BorderBrush="{StaticResource BronzeBrush}" BorderThickness="1" Padding="8">
-                                                    <StackPanel Spacing="6">
-                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                                            <TextBox Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ItemSearch}" />
-                                                            <Button Grid.Column="1" Content="Close"
-                                                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CloseItemPickerCommand}" />
-                                                        </Grid>
-                                                        <ScrollViewer Height="220">
-                                                            <ItemsControl ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).FilteredItemChoices}">
-                                                                <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate x:DataType="models:ItemCatalogEntry">
-                                                                        <Button Padding="6" HorizontalContentAlignment="Stretch"
-                                                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemChoiceCommand}"
-                                                                                CommandParameter="{Binding}">
-                                                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                                                                <Image Source="{Binding Icon}" Width="28" Height="28" Stretch="Uniform" />
-                                                                                <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-                                                                                <TextBlock Grid.Column="2" Text="{Binding Id}" Foreground="{StaticResource AshBrush}" VerticalAlignment="Center" />
-                                                                            </Grid>
-                                                                        </Button>
-                                                                    </DataTemplate>
-                                                                </ItemsControl.ItemTemplate>
-                                                            </ItemsControl>
-                                                        </ScrollViewer>
-                                                    </StackPanel>
-                                                </Border>
-                                            </StackPanel>
+                                            <ScrollViewer>
+                                                <StackPanel Spacing="10">
+                                                    <TextBlock Classes="eyebrow" Text="SELECTED SLOT" />
+                                                    <TextBlock Text="{Binding Name}" Classes="heading" FontSize="22" />
+                                                    <Border BorderBrush="#55B96D32" BorderThickness="0,1,0,0" />
+                                                    <Grid ColumnDefinitions="96,*" ColumnSpacing="12">
+                                                        <Border Width="92" Height="92" BorderBrush="#55B96D32" BorderThickness="1" Background="#D817130F">
+                                                            <Image Source="{Binding Item.Icon}" Stretch="Uniform" />
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                                            <TextBlock Text="{Binding Item.Name}" FontFamily="Georgia" FontSize="18" TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding Item.Location}" Foreground="{StaticResource TurquoiseBrush}" />
+                                                            <TextBlock FontSize="11" Foreground="{StaticResource AshBrush}">
+                                                                <Run Text="Object #" /><Run Text="{Binding Item.ResourceId}" />
+                                                                <Run Text=" · record " /><Run Text="{Binding Item.Wire.RecordIndex}" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <TextBlock Classes="eyebrow" Text="CALCULATED" Margin="0,5,0,0" />
+                                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="7">
+                                                        <StackPanel><TextBlock Text="Type" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.ItemType}" /></StackPanel>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="Material" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Material}" /></StackPanel>
+                                                        <StackPanel Grid.Row="1"><TextBlock Text="Damage" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Damage}" /></StackPanel>
+                                                        <StackPanel Grid.Row="1" Grid.Column="1"><TextBlock Text="Armor class" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.ArmorClass}" /></StackPanel>
+                                                        <StackPanel Grid.Row="2"><TextBlock Text="Placement" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Placement}" /></StackPanel>
+                                                        <StackPanel Grid.Row="2" Grid.Column="1"><TextBlock Text="Weight" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Weight}" /></StackPanel>
+                                                        <StackPanel Grid.Row="3" Grid.ColumnSpan="2"><TextBlock Text="Associated ability" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.EffectName}" TextWrapping="Wrap" /></StackPanel>
+                                                    </Grid>
+                                                    <Border BorderBrush="#55B96D32" BorderThickness="0,1,0,0" Margin="0,3" />
+                                                    <TextBlock Classes="eyebrow" Text="STORED PROPERTIES" />
+                                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                                                        <StackPanel><TextBlock Text="Object ID" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.Id}" Minimum="-32768" Maximum="32767" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="Definition index" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.ItemIndex}" Minimum="-32768" Maximum="32767" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Row="1"><TextBlock Text="Quantity" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.Quantity}" Minimum="0" Maximum="65535" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Row="1" Grid.Column="1"><TextBlock Text="Value (cp)" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.Value}" Minimum="0" Maximum="65535" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Row="2"><TextBlock Text="Charges" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.Charges}" Minimum="0" Maximum="65535" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Row="2" Grid.Column="1"><TextBlock Text="Bonus" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.Bonus}" Minimum="-128" Maximum="127" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Row="3"><TextBlock Text="Priority" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.Priority}" Minimum="0" Maximum="255" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Row="3" Grid.Column="1"><TextBlock Text="Name index" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.StoredNameIndex}" Minimum="0" Maximum="65535" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Row="4"><TextBlock Text="Icon override" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.SourceIconId}" Minimum="-32768" Maximum="32767" FormatString="0" /></StackPanel>
+                                                        <StackPanel Grid.Row="4" Grid.Column="1"><TextBlock Text="Special / spell ID" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.Special}" Minimum="0" Maximum="65535" FormatString="0" /></StackPanel>
+                                                    </Grid>
+                                                    <Button Content="Choose associated spell or power…"
+                                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAbilityPickerCommand}" />
+                                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                                        <Button Classes="accent" Content="Change item ID"
+                                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenItemPickerCommand}" />
+                                                        <Button Grid.Column="1" Content="Remove item"
+                                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveSelectedItemCommand}" />
+                                                    </Grid>
+                                                </StackPanel>
+                                            </ScrollViewer>
                                         </Border>
                                     </Grid>
                                 </TabItem>
@@ -321,18 +331,18 @@
                                         <ItemsControl ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).AbilityGroups}" Margin="4,14,10,10">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="models:AbilityGroup">
-                                                    <StackPanel Spacing="4" Margin="0,0,0,14">
-                                                        <TextBlock Text="{Binding Title}" Classes="eyebrow" Margin="0,0,0,2" />
+                                                    <StackPanel Spacing="4" Margin="0,0,0,18">
+                                                        <TextBlock Text="{Binding Title}" Classes="eyebrow" Margin="0,0,0,4" />
                                                         <ItemsControl ItemsSource="{Binding Abilities}">
                                                             <ItemsControl.ItemTemplate>
                                                                 <DataTemplate x:DataType="models:CharacterAbility">
-                                                                    <Border BorderBrush="#55B96D32" BorderThickness="0,0,0,1" Padding="6,7">
-                                                                        <Grid ColumnDefinitions="Auto,*,110" ColumnSpacing="10">
-                                                                            <CheckBox IsChecked="{Binding Learned}" VerticalAlignment="Center" />
-                                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                                                <TextBlock Text="{Binding Name}" FontFamily="Georgia" FontSize="15" />
-                                                                            </StackPanel>
-                                                                            <StackPanel Grid.Column="2" IsVisible="{Binding Learned}">
+                                                                    <Border BorderBrush="#55B96D32" BorderThickness="0,0,0,1" Padding="7,8">
+                                                                        <Grid ColumnDefinitions="64,Auto,*,120" ColumnSpacing="12">
+                                                                            <Image Source="{Binding Icon}" Width="56" Height="56" Stretch="Uniform" />
+                                                                            <CheckBox Grid.Column="1" IsChecked="{Binding Learned}" IsEnabled="{Binding IsEditable}" VerticalAlignment="Center" />
+                                                                            <TextBlock Grid.Column="2" Text="{Binding Name}" FontFamily="Georgia" FontSize="16"
+                                                                                       TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                                            <StackPanel Grid.Column="3" IsVisible="{Binding ShowsMastery}" VerticalAlignment="Center">
                                                                                 <TextBlock Text="Mastery" Foreground="{StaticResource AshBrush}" />
                                                                                 <NumericUpDown Value="{Binding Mastery}" Minimum="0" Maximum="255" FormatString="0" />
                                                                             </StackPanel>
@@ -357,6 +367,69 @@
                         </Grid>
                     </Border>
                 </Grid>
+                <Border IsVisible="{Binding IsItemPickerOpen}" Background="#D9000000">
+                    <Border Classes="panel" Width="920" MaxHeight="720" Padding="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="eyebrow" Text="COMPLETE GAME CATALOG" />
+                                    <TextBlock Classes="heading" Text="Choose an item ID" FontSize="26" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Close" Command="{Binding CloseItemPickerCommand}" />
+                            </Grid>
+                            <TextBox Grid.Row="1" Text="{Binding ItemSearch}" PlaceholderText="Search title, material, effect, or object ID" />
+                            <ListBox Grid.Row="2" ItemsSource="{Binding FilteredItemChoices}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ItemCatalogEntry">
+                                        <Button Padding="8" HorizontalContentAlignment="Stretch"
+                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemChoiceCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="58,*,Auto" ColumnSpacing="12">
+                                                <Image Source="{Binding Icon}" Width="52" Height="52" Stretch="Uniform" />
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" FontFamily="Georgia" FontSize="17" />
+                                                    <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{StaticResource AshBrush}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding ResourceId, StringFormat='# {0}'}" Foreground="{StaticResource AshBrush}" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Border>
+                <Border IsVisible="{Binding IsAbilityPickerOpen}" Background="#D9000000">
+                    <Border Classes="panel" Width="760" MaxHeight="700" Padding="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="eyebrow" Text="ITEM EFFECT" />
+                                    <TextBlock Classes="heading" Text="Choose a spell or psionic power" FontSize="25" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Close" Command="{Binding CloseAbilityPickerCommand}" />
+                            </Grid>
+                            <TextBox Grid.Row="1" Text="{Binding AbilitySearch}" PlaceholderText="Search ability name, category, or ID" />
+                            <ListBox Grid.Row="2" ItemsSource="{Binding FilteredAbilityChoices}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:AbilityReference">
+                                        <Button Padding="8" HorizontalContentAlignment="Stretch"
+                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectAbilityChoiceCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontFamily="Georgia" FontSize="16" />
+                                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{StaticResource AshBrush}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding Id}" Foreground="{StaticResource AshBrush}" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Border>
             </Grid>
 
             <Border Grid.Row="2" Margin="0,16,0,0" Padding="12,8"
