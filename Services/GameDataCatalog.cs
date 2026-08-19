@@ -61,9 +61,23 @@ public sealed class GameDataCatalog
     public GameKind GameKind => _install.Kind();
 
     public ItemCatalogEntry? FindItem(int id) => ItemCatalog.FirstOrDefault(item => item.Id == id);
+    public ReadableItemText? FindReadableItem(int id) => ReadableItemCatalog.Find(GameKind, id);
 
-    public string DisplayItemName(int id, int shatteredLandsNameIndex, int ravagerNameNumber, ItemDefinition? definition, int bonus) =>
-        DecorateItemName(id, ItemName(id, shatteredLandsNameIndex, ravagerNameNumber), definition, bonus);
+    public string DisplayItemName(
+        int id,
+        int shatteredLandsNameIndex,
+        int ravagerNameNumber,
+        ItemDefinition? definition,
+        int bonus)
+    {
+        var originalName = ItemName(id, shatteredLandsNameIndex, ravagerNameNumber);
+        return MapDisplayItemName(id, originalName, definition, bonus);
+    }
+
+    public string MapDisplayItemName(int id, string originalName, ItemDefinition? definition, int bonus) =>
+        _install.Kind() == GameKind.WakeOfTheRavager
+            ? MapRavagerDisplayName(id, originalName, definition, bonus)
+            : MapShatteredLandsDisplayName(id, originalName, definition, bonus);
     public InventoryItem CreateItem(ItemCatalogEntry entry, int slotIndex, ItemStorageKind storage)
     {
         var bytes = entry.DefaultPayload;
@@ -73,6 +87,7 @@ public sealed class GameDataCatalog
         var bonus = unchecked((sbyte)bytes[ravager ? 22 : 19]);
         var special = ravager ? ReadUInt16(bytes, 16) : bytes[16];
         var nameNumber = ravager ? ReadUInt16(bytes, 20) : 0;
+        var originalName = ItemName(entry.Id, ravager ? 0 : bytes[18], nameNumber);
         return new InventoryItem
         {
             Id = ReadInt16(bytes, 0),
@@ -89,11 +104,9 @@ public sealed class GameDataCatalog
             RavagerNameNumber = nameNumber,
             Bonus = bonus,
             Definition = entry.Definition,
-            Name = DecorateItemName(
-                entry.Id,
-                ItemName(entry.Id, ravager ? 0 : bytes[18], nameNumber),
-                entry.Definition,
-                bonus),
+            ReadableText = entry.ReadableText,
+            OriginalName = originalName,
+            DisplayName = MapDisplayItemName(entry.Id, originalName, entry.Definition, bonus),
             EffectName = ItemEffectName(entry.Id, special, ReadUInt16(bytes, 14)),
             Location = slotIndex < 14 && slotIndex >= 0 ? SlotNamesForCatalog[slotIndex] : "Backpack",
             Wire = new ItemWireLocation
@@ -200,8 +213,8 @@ public sealed class GameDataCatalog
     {
         if (special == 0 && charges == 0)
             return "None";
-        var name = FindItem(id)?.Name ?? string.Empty;
-        return CanHaveAbility(name, charges) ? AbilityName(special) : "None";
+        var originalName = FindItem(id)?.OriginalName ?? string.Empty;
+        return CanHaveAbility(originalName, charges) ? AbilityName(special) : "None";
     }
 
     public string ItemName(int id, int shatteredLandsNameIndex, int ravagerNameNumber)
@@ -311,7 +324,7 @@ public sealed class GameDataCatalog
         var catalog = result
             .GroupBy(item => item.Id)
             .Select(group => group.OrderByDescending(item => item.Definition is not null).First())
-            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item.OriginalName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(item => item.ResourceId)
             .ToArray();
         DisambiguateDuplicateTitles(catalog);
@@ -348,7 +361,7 @@ public sealed class GameDataCatalog
         var catalog = result
             .GroupBy(item => item.Id)
             .Select(group => group.OrderByDescending(item => item.Definition is not null).First())
-            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item.OriginalName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(item => item.ResourceId)
             .ToArray();
         DisambiguateDuplicateTitles(catalog);
@@ -362,7 +375,7 @@ public sealed class GameDataCatalog
         string baseName,
         int bonus)
     {
-        var name = DecorateItemName(id, baseName, definition, bonus);
+        var displayName = MapDisplayItemName(id, baseName, definition, bonus);
         var details = new List<string>();
         if (definition is not null)
         {
@@ -386,17 +399,18 @@ public sealed class GameDataCatalog
         return new ItemCatalogEntry
         {
             Id = id,
-            Name = name,
-            DisplayName = name,
+            OriginalName = baseName,
+            DisplayName = displayName,
             Subtitle = string.Join(" · ", details),
             DefaultPayload = payload,
             Definition = definition,
+            ReadableText = FindReadableItem(id),
         };
     }
 
     private void DisambiguateDuplicateTitles(IEnumerable<ItemCatalogEntry> entries)
     {
-        foreach (var group in entries.GroupBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+        foreach (var group in entries.GroupBy(entry => entry.DisplayName, StringComparer.OrdinalIgnoreCase)
                      .Where(group => group.Count() > 1))
         {
             foreach (var entry in group)
@@ -404,26 +418,26 @@ public sealed class GameDataCatalog
                 var distinctions = new List<string>();
                 if (entry.Definition is { } definition)
                 {
-                    if (!entry.Name.Contains(definition.MaterialName, StringComparison.OrdinalIgnoreCase))
+                    if (!entry.DisplayName.Contains(definition.MaterialName, StringComparison.OrdinalIgnoreCase))
                         distinctions.Add(definition.MaterialName);
                     if (definition.PlacementName is not ("None" or "Inventory") &&
-                        !entry.Name.Contains(definition.PlacementName, StringComparison.OrdinalIgnoreCase))
+                        !entry.DisplayName.Contains(definition.PlacementName, StringComparison.OrdinalIgnoreCase))
                         distinctions.Add(definition.PlacementName);
-                    if (!entry.Name.Contains(definition.ItemType, StringComparison.OrdinalIgnoreCase))
+                    if (!entry.DisplayName.Contains(definition.ItemType, StringComparison.OrdinalIgnoreCase))
                         distinctions.Add(definition.ItemType);
                 }
                 var charges = ReadUInt16(entry.DefaultPayload, 14);
                 var special = entry.DefaultPayload.Length == 23
                     ? ReadUInt16(entry.DefaultPayload, 16)
                     : entry.DefaultPayload[16];
-                if ((special != 0 || charges > 0) && CanHaveAbility(entry.Name, charges))
+                if ((special != 0 || charges > 0) && CanHaveAbility(entry.OriginalName, charges))
                 {
                     var effect = AbilityName(special);
                     if (effect != "None")
                         distinctions.Add(effect);
                 }
                 distinctions.Add($"#{entry.ResourceId}");
-                entry.DisplayName = $"{entry.Name} — {string.Join(" · ", distinctions.Distinct())}";
+                entry.DisplayName = $"{entry.DisplayName} — {string.Join(" · ", distinctions.Distinct())}";
             }
         }
     }
@@ -433,23 +447,42 @@ public sealed class GameDataCatalog
         new[] { "Scroll", "Spellbook", "Fruit", "Ring", "Gem", "Bracelet", "Amulet", "Medallion", "Pendant" }
             .Any(token => name.Contains(token, StringComparison.OrdinalIgnoreCase));
 
-    private string DecorateItemName(int id, string baseName, ItemDefinition? definition, int bonus)
+    private static string MapShatteredLandsDisplayName(
+        int id,
+        string originalName,
+        ItemDefinition? definition,
+        int bonus) =>
+        DecoratePhysicalItemName(originalName, definition, bonus);
+
+    private static string MapRavagerDisplayName(
+        int id,
+        string originalName,
+        ItemDefinition? definition,
+        int bonus)
     {
-        baseName = id switch
+        var mappedName = id switch
         {
             -30032 => "Red book",
             -30038 => "Brown book",
-            _ => baseName,
+            _ => originalName,
         };
+        return DecoratePhysicalItemName(mappedName, definition, bonus);
+    }
+
+    private static string DecoratePhysicalItemName(
+        string displayName,
+        ItemDefinition? definition,
+        int bonus)
+    {
         if (definition is null)
-            return baseName;
-        if (baseName.EndsWith(" Armor", StringComparison.OrdinalIgnoreCase) &&
+            return displayName;
+        if (displayName.EndsWith(" Armor", StringComparison.OrdinalIgnoreCase) &&
             definition.PlacementName is "Chest" or "Arm" or "Legs")
-            baseName = $"{baseName} ({definition.PlacementName})";
+            displayName = $"{displayName} ({definition.PlacementName})";
 
         var physical = definition.ItemType is "Melee weapon" or "Missile weapon" or "Shield" or "Armor";
         if (!physical)
-            return baseName;
+            return displayName;
         var bonusPrefix = bonus switch
         {
             > 0 => $"+{bonus} ",
@@ -457,7 +490,7 @@ public sealed class GameDataCatalog
             _ => string.Empty,
         };
         var materialPrefix = definition.Material < 6 ? $"{definition.MaterialName} " : string.Empty;
-        return $"{bonusPrefix}{materialPrefix}{baseName}";
+        return $"{bonusPrefix}{materialPrefix}{displayName}";
     }
 
     private static ItemDefinition ParseRavagerDefinition(ReadOnlySpan<byte> bytes) => new(

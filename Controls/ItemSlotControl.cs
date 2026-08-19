@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using DarkSunSaveEditor.Models;
 
 namespace DarkSunSaveEditor.Controls;
@@ -50,5 +51,19 @@ public sealed class ItemSlotControl : TemplatedControl
     {
         get => GetValue(SlotHeightProperty);
         set => SetValue(SlotHeightProperty, value);
+    }
+
+    protected override void OnPointerEntered(PointerEventArgs e)
+    {
+        base.OnPointerEntered(e);
+        if (Slot is { } slot)
+            slot.IsPointerOver = true;
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        if (Slot is { } slot)
+            slot.IsPointerOver = false;
+        base.OnPointerExited(e);
     }
 }

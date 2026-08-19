@@ -22,7 +22,6 @@ public sealed partial class MainViewModel : ViewModelBase
     private GameAssetService? _assets;
     private GameDataCatalog? _catalog;
     private readonly DispatcherTimer _spriteTimer;
-    private int _animationFrame;
 
     [ObservableProperty] private string gameDirectory = string.Empty;
     [ObservableProperty] private string saveDirectory = string.Empty;
@@ -44,6 +43,10 @@ public sealed partial class MainViewModel : ViewModelBase
     [ObservableProperty] private string itemSearch = string.Empty;
     [ObservableProperty] private bool isAbilityPickerOpen;
     [ObservableProperty] private string abilitySearch = string.Empty;
+    [ObservableProperty] private bool isReaderOpen;
+    [ObservableProperty] private ReadableItemText? readerText;
+    [ObservableProperty] private int readerPageIndex;
+    [ObservableProperty] private string readerTitle = string.Empty;
 
     public MainViewModel()
     {
@@ -63,6 +66,18 @@ public sealed partial class MainViewModel : ViewModelBase
     public ObservableCollection<ItemCatalogEntry> FilteredItemChoices { get; } = [];
     public ObservableCollection<AbilityReference> AbilityChoices { get; } = [];
     public ObservableCollection<AbilityReference> FilteredAbilityChoices { get; } = [];
+
+    public string ReaderPageText =>
+        ReaderText is { Pages.Count: > 0 } && ReaderPageIndex >= 0 && ReaderPageIndex < ReaderText.Pages.Count
+            ? ReaderText.Pages[ReaderPageIndex]
+            : string.Empty;
+    public string ReaderPageIndicator =>
+        ReaderText is { Pages.Count: > 0 } ? $"Page {ReaderPageIndex + 1} of {ReaderText.Pages.Count}" : string.Empty;
+    public string ReaderObjectLabel =>
+        ReaderText is null ? string.Empty : $"{ReaderText.Category} · object #{ReaderText.ObjectId}";
+    public bool CanReaderPreviousPage => ReaderText is not null && ReaderPageIndex > 0;
+    public bool CanReaderNextPage =>
+        ReaderText is not null && ReaderPageIndex + 1 < ReaderText.Pages.Count;
 
     [RelayCommand]
     private void DetectGame()
@@ -150,6 +165,7 @@ public sealed partial class MainViewModel : ViewModelBase
         PartyMembers.Clear();
         SelectedSave = null;
         SelectedPartyMember = null;
+        IsReaderOpen = false;
         Status = "Choose a game directory to begin.";
     }
 
@@ -162,6 +178,7 @@ public sealed partial class MainViewModel : ViewModelBase
         IsEditing = false;
         IsSaveSelection = true;
         PartyMembers.Clear();
+        IsReaderOpen = false;
         Status = "Choose a save to load.";
     }
 
@@ -206,7 +223,9 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             item.Id = choice.Id;
             item.Definition = choice.Definition;
-            item.Name = choice.Name;
+            item.ReadableText = choice.ReadableText;
+            item.OriginalName = choice.OriginalName;
+            item.DisplayName = _catalog.MapDisplayItemName(choice.Id, choice.OriginalName, choice.Definition, item.Bonus);
             item.Icon = choice.Icon;
             item.IconFrames = choice.Icon is null ? [] : [choice.Icon];
             slot.Item = null;
@@ -221,7 +240,7 @@ public sealed partial class MainViewModel : ViewModelBase
             item.IconFrames = choice.Icon is null ? [] : [choice.Icon];
             SelectedPartyMember.Inventory.Add(item);
             slot.Item = item;
-            Status = $"{slot.Name}: added {item.Name}.";
+            Status = $"{slot.Name}: added {item.DisplayName}.";
         }
         IsItemPickerOpen = false;
     }
@@ -262,6 +281,47 @@ public sealed partial class MainViewModel : ViewModelBase
 
     [RelayCommand]
     private void CloseAbilityPicker() => IsAbilityPickerOpen = false;
+
+    [RelayCommand]
+    private void OpenReader()
+    {
+        if (SelectedItemSlot?.Item is not { ReadableText.Pages.Count: > 0 } item)
+            return;
+        ReaderText = item.ReadableText;
+        ReaderTitle = item.DisplayName;
+        ReaderPageIndex = 0;
+        IsReaderOpen = true;
+        Status = $"Reading {item.DisplayName}.";
+    }
+
+    [RelayCommand]
+    private void CloseReader() => IsReaderOpen = false;
+
+    [RelayCommand]
+    private void ReaderPreviousPage()
+    {
+        if (CanReaderPreviousPage)
+            ReaderPageIndex--;
+    }
+
+    [RelayCommand]
+    private void ReaderNextPage()
+    {
+        if (CanReaderNextPage)
+            ReaderPageIndex++;
+    }
+
+    partial void OnReaderTextChanged(ReadableItemText? value) => NotifyReaderPageChanged();
+    partial void OnReaderPageIndexChanged(int value) => NotifyReaderPageChanged();
+
+    private void NotifyReaderPageChanged()
+    {
+        OnPropertyChanged(nameof(ReaderPageText));
+        OnPropertyChanged(nameof(ReaderPageIndicator));
+        OnPropertyChanged(nameof(ReaderObjectLabel));
+        OnPropertyChanged(nameof(CanReaderPreviousPage));
+        OnPropertyChanged(nameof(CanReaderNextPage));
+    }
 
     partial void OnSelectedPartyMemberChanged(PartyMember? value)
     {
@@ -321,6 +381,7 @@ public sealed partial class MainViewModel : ViewModelBase
         var search = ItemSearch.Trim();
         foreach (var item in ItemChoices.Where(item => search.Length == 0 ||
                      item.DisplayName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     item.OriginalName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                      item.Subtitle.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                      item.ResourceId.ToString().Contains(search, StringComparison.Ordinal)))
             FilteredItemChoices.Add(item);
@@ -401,15 +462,16 @@ public sealed partial class MainViewModel : ViewModelBase
             item.ArmorClass == "—" ? null : $"AC {item.ArmorClass}",
             item.EffectName == "None" ? null : item.EffectName }
             .Where(value => !string.IsNullOrWhiteSpace(value) && value != "—");
-        return $"{slotName}: {item.Name} · {string.Join(" · ", properties)}.";
+        return $"{slotName}: {item.DisplayName} · {string.Join(" · ", properties)}.";
     }
 
     private void AdvanceItemAnimations()
     {
-        _animationFrame++;
-        foreach (var item in PartyMembers.SelectMany(member => member.Inventory)
-                     .Where(item => item.IconFrames.Count > 1))
-            item.Icon = item.IconFrames[_animationFrame % item.IconFrames.Count];
+        foreach (var slot in TopEquipmentSlots
+                     .Concat(LeftEquipmentSlots)
+                     .Concat(RightEquipmentSlots)
+                     .Concat(BackpackSlots))
+            slot.AdvanceAnimation();
     }
     [RelayCommand]
     private async Task LoadSelectedSaveAsync()

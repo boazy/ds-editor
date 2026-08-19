@@ -1,0 +1,85 @@
+{
+  "gameKind": "ShatteredLands",
+  "game": "Dark Sun: Shattered Lands",
+  "items": [
+    {
+      "objectId": 30046,
+      "category": "Book",
+      "title": "Keldar's Book",
+      "source": "GPLDATA.GFF / GPL:76",
+      "pages": [
+        "Most of the pages contain an endless list of names, scrawled haphazardly in no order that you can perceive. The final journal entries are the only ones that catch your eye.\n\n{reader}\nYou notice that your names have been crossed out. Following that, there is only one other name, or, rather part of one.\n\nKeld...."
+      ]
+    },
+    {
+      "objectId": 30048,
+      "category": "Book",
+      "title": "Book of Focuses",
+      "source": "GPLDATA.GFF / GPL:138",
+      "pages": [
+        "Opening this book, you see that it is concerned with the creation, use of, and destruction of power focuses. You flip to a passage in the book and begin reading....",
+        "...have shown that focuses have classically been amulets or staves that are invoked to grant favors. However, with more materials becoming available, the design of focuses is changing rapidly.\n\nOne great step in the evolution of focuses has been the use of common objects that one would expect to find in any house on Athas. This way, it is not obvious from where the wizard's power comes.\n\nI have even heard tales of furniture being used as focuses, but it is unlikely. How could a piece of furniture possess the polished surfaces that are required of a focus? Speculations abound. One object with....",
+        "The author begins to get into specifics, so you skip ahead.",
+        "...focuses have been known to grant their keepers powers from the darker planes. Numerous fireside tales have been spun about the defilers that could not be killed as long as their focus was intact.\n\nInterestingly enough, I have discovered proof that there may be focuses powerful enough to grant just such powers -- be it in the form of incredible regenerative powers, a magical aura that protects the defiler from harm, or immortality itself.\n\nWere a defiler able to combine these abilities with those of hiding the focus within a common object, the results would be difficult to contain, at the least.\n\nI recall a certain defiler by the name Scrimshander tha--"
+      ]
+    },
+    {
+      "objectId": 30051,
+      "category": "Book",
+      "title": "Book of Guidance",
+      "source": "GPLDATA.GFF / GPL:96",
+      "pages": [
+        "All of the pages in this book have been crossed out, save one. A single faded inscription is all that remains:",
+        "When dealing with direction:\n\nEvery Search, Not Warranted, Earns Naught. -- Nilragor"
+      ]
+    },
+    {
+      "objectId": 30055,
+      "category": "Scroll",
+      "title": "Scroll",
+      "source": "GPLDATA.GFF / GPL:51",
+      "pages": [
+        "You unroll the moldy scroll and begin reading:",
+        "My brother, please forgive me for what I have done to you. I know that you may not be able to understand this scroll, but I hope that you will be able to understand why I did this to you.",
+        "I could not bring myself to bury you, nor could I forgive myself for killing you. I wanted to hear you tell me that I was forgiven, but now I find that I cannot muster the courage to face you.",
+        "I wish that you could understand this, but I fear that you are a mindless creature now, driven by hunger and little else.",
+        "My servants will tend to your needs, and I will see if I can summon the courage to face you -- in time.\n\nYour brother, Dagolar."
+      ]
+    },
+    {
+      "objectId": 30115,
+      "category": "Scroll",
+      "title": "Scroll",
+      "source": "GPLDATA.GFF / GPL:99",
+      "pages": [
+        "The scroll, written with a meticulous hand, is worm-eaten and the edges are frayed where rats have gnawed it. However, {reader} can still read much of it.",
+        "I have found my brother's lair, fiendishly hidden beneath a pool of water. Soon, I will confront Dagolar with his evil and the abominations he creates. He cannot refuse his own brother!",
+        "I fear I must hide the Staff of Parting before I enter Dagolar's tunnels. My brother is too likely to twist its magic, so I must trust in luck that no one finds it and follows me into Dagolar's lair."
+      ]
+    },
+    {
+      "objectId": 30116,
+      "category": "Scroll",
+      "title": "Scroll",
+      "source": "GPLDATA.GFF / GPL:107",
+      "pages": [
+        "It was urgent that you received this message, so I have taken a risk and excused myself from the company of the commanders to pen this.",
+        "I have grave news. Tectuktitlay's armies are indeed massing, though not for some far away campaign -- they are massing against us!",
+        "I have learned that soon now, the armies will march into the wastes to wipe our village and others like it from the face of Athas. We are in grave danger, and I felt that you must know immediately.",
+        "I beg of you, take what you can and leave the village to the winds! It seems that the visionary's prophecy looks more like the ravings of a madman and less like the true gift for foresight. I see no band of 'heroes' that will come and save us from the might of Draj's army, nor can we rely on it any longer.",
+        "I will send this message by my most trusted servant -- I pray he reaches you before the armies do.",
+        "I will try and report to you again if I can, but I fear that I am already under suspicion, so this may well be the last you hear from me. May fortune protect us all.\nRajak"
+      ]
+    },
+    {
+      "objectId": 30117,
+      "category": "Scroll",
+      "title": "Scroll",
+      "source": "GPLDATA.GFF / GPL:126",
+      "pages": [
+        "Most of the parchement is illegible. However, {reader} is able to make out a few lines through the stains and scrawled handwriting.",
+        "Those filthy ratmen! I discovered their secret. A magical staff, which I will take from those disgusting skulls they worship. Then I can prove my worth to Tectuktitlay by exposing the blasphemer, Dagolar, who lurks beneath the very sewers of Draj. I will kill Dagolar myself for such an outrage!"
+      ]
+    }
+  ]
+}

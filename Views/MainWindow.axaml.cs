@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using DarkSunSaveEditor.ViewModels;
@@ -10,6 +11,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AddHandler(KeyDownEvent, HandleKeyDown, RoutingStrategies.Tunnel);
         BrowseGameApplicationButton.IsVisible = OperatingSystem.IsMacOS();
     }
 
@@ -61,5 +63,29 @@ public partial class MainWindow : Window
         viewModel.RefreshSavesCommand.Execute(null);
     }
 
+
+    private void HandleKeyDown(object? sender, KeyEventArgs eventArgs)
+    {
+        if (DataContext is not MainViewModel { IsReaderOpen: true } viewModel)
+            return;
+
+        switch (eventArgs.Key)
+        {
+            case Key.Escape:
+                viewModel.CloseReaderCommand.Execute(null);
+                break;
+            case Key.Left:
+            case Key.PageUp:
+                viewModel.ReaderPreviousPageCommand.Execute(null);
+                break;
+            case Key.Right:
+            case Key.PageDown:
+                viewModel.ReaderNextPageCommand.Execute(null);
+                break;
+            default:
+                return;
+        }
+        eventArgs.Handled = true;
+    }
 
 }

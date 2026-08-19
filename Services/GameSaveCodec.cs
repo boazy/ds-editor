@@ -305,6 +305,7 @@ public sealed class GameSaveCodec
             var bonus = unchecked((sbyte)itemBytes[bonusOffset]);
             var catalogItem = catalog.FindItem(id);
             var definition = catalogItem?.Definition;
+            var originalName = catalog.ItemName(id, itemBytes[18], 0);
             member.Inventory.Add(new InventoryItem
             {
                 Id = id,
@@ -315,7 +316,8 @@ public sealed class GameSaveCodec
                 Special = itemBytes[16],
                 Priority = itemBytes[20],
                 Bonus = bonus,
-                Name = catalog.DisplayItemName(id, itemBytes[18], 0, definition, bonus),
+                OriginalName = originalName,
+                DisplayName = catalog.MapDisplayItemName(id, originalName, definition, bonus),
                 EffectName = catalog.ItemEffectName(id, itemBytes[16], ReadUInt16(itemBytes, 14)),
                 Location = slot < SlotNames.Length ? SlotNames[slot] : "Backpack",
                 SourceIconId = ReadInt16(itemBytes, 12),
@@ -323,6 +325,7 @@ public sealed class GameSaveCodec
                 ItemIndex = ReadInt16(itemBytes, 10),
                 ShatteredLandsNameIndex = itemBytes[18],
                 Definition = definition,
+                ReadableText = catalogItem?.ReadableText,
                 Wire = new ItemWireLocation
                 {
                     Storage = ItemStorageKind.CharacterRdff,
@@ -405,8 +408,10 @@ public sealed class GameSaveCodec
         var bonus = unchecked((sbyte)bytes[22]);
         var slot = bytes[19];
         var nameNumber = ReadUInt16(bytes, 20);
-        var definition = catalog.FindItem(id)?.Definition;
+        var catalogItem = catalog.FindItem(id);
+        var definition = catalogItem?.Definition;
         var special = ReadUInt16(bytes, 16);
+        var originalName = catalog.ItemName(id, 0, nameNumber);
         return new InventoryItem
         {
             Id = id,
@@ -417,7 +422,8 @@ public sealed class GameSaveCodec
             Special = special,
             Priority = bytes[18],
             Bonus = bonus,
-            Name = catalog.DisplayItemName(id, 0, nameNumber, definition, bonus),
+            OriginalName = originalName,
+            DisplayName = catalog.MapDisplayItemName(id, originalName, definition, bonus),
             EffectName = catalog.ItemEffectName(id, special, ReadUInt16(bytes, 14)),
             Location = slot < SlotNames.Length ? SlotNames[slot] : "Backpack",
             SourceIconId = ReadInt16(bytes, 12),
@@ -425,6 +431,7 @@ public sealed class GameSaveCodec
             ItemIndex = ReadInt16(bytes, 10),
             RavagerNameNumber = nameNumber,
             Definition = definition,
+            ReadableText = catalogItem?.ReadableText,
             Wire = new ItemWireLocation
             {
                 Storage = ItemStorageKind.RavagerWorld,

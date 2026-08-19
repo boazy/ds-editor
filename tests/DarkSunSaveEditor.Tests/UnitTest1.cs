@@ -16,6 +16,46 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
+    public void ItemDisplayMappingsAreGameSpecificAndPreserveOriginalNames()
+    {
+        using var directory = new TempDirectory();
+        var shattered = new GameDataCatalog(new ShatteredLandsInstall(directory.Path));
+        var ravager = new GameDataCatalog(new RavagerInstall(directory.Path));
+
+        Assert.Equal(
+            "Slavepen key",
+            shattered.MapDisplayItemName(-30032, "Slavepen key", null, 0));
+        Assert.Equal(
+            "Red book",
+            ravager.MapDisplayItemName(-30032, "Book", null, 0));
+    }
+
+    [Fact]
+    public void ReadableItemCataloguesAreGameSpecificAndPreserveScriptPagination()
+    {
+        var shattered = ReadableItemCatalog.For(GameKind.ShatteredLands);
+        var ravager = ReadableItemCatalog.For(GameKind.WakeOfTheRavager);
+
+        Assert.Equal(7, shattered.Count);
+        Assert.Equal(18, ravager.Count);
+        Assert.Equal(5, shattered[30055].Pages.Count);
+        Assert.StartsWith("You unroll the moldy scroll", shattered[30055].Pages[0]);
+        Assert.False(shattered.ContainsKey(30032));
+
+        var redBook = ravager[30032];
+        Assert.Equal("Red book", redBook.Title);
+        Assert.Equal(3, redBook.Pages.Count);
+        Assert.EndsWith("they would realize King Kalak is", redBook.Pages[0]);
+        Assert.StartsWith("using the ziggurat", redBook.Pages[1]);
+
+        var routeScroll = ravager[30028];
+        Assert.Equal(24, routeScroll.Pages.Count);
+        Assert.Contains("\n\nTake the ore car", routeScroll.Pages[0], StringComparison.Ordinal);
+        Assert.False(ravager.ContainsKey(3120));
+        Assert.False(ravager.ContainsKey(3250));
+    }
+
+    [Fact]
     public void RavagerDiscoveryUsesCompanionCharacterStateFromSelectedSaveDirectory()
     {
         using var game = new TempDirectory();
@@ -245,7 +285,8 @@ public sealed class SaveGameCodecTests
         var session = codec.Load(install, info);
         var member = Assert.Single(session.PartyMembers);
         var inventory = Assert.Single(member.Inventory);
-        Assert.Equal("Test Sword", inventory.Name);
+        Assert.Equal("Test Sword", inventory.OriginalName);
+        Assert.Equal("Test Sword", inventory.DisplayName);
         Assert.Equal(2, member.Abilities.Count);
 
         member.MaximumHitPoints = 432;
@@ -321,6 +362,44 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
+    public void ItemAnimationAdvancesOnlyWhileSlotIsHoveredAndResetsOnExit()
+    {
+        var item = new InventoryItem
+        {
+            IconFrames = [null!, null!],
+            Wire = new ItemWireLocation
+            {
+                Storage = ItemStorageKind.RavagerWorld,
+                BodyOffset = 0,
+                BodyLength = 23,
+                OriginalRecordIndex = 0,
+                RecordIndex = 0,
+                BonusOffset = 22,
+                Chain = InventoryChainKind.Backpack,
+            },
+        };
+        var slot = new ItemSlot
+        {
+            Index = 0,
+            Name = "Pack 1",
+            IsEquipment = false,
+            Item = item,
+        };
+
+        slot.AdvanceAnimation();
+        Assert.Equal(0, slot.AnimationFrame);
+
+        slot.IsPointerOver = true;
+        slot.AdvanceAnimation();
+        Assert.Equal(1, slot.AnimationFrame);
+
+        slot.IsPointerOver = false;
+        Assert.Equal(0, slot.AnimationFrame);
+        slot.AdvanceAnimation();
+        Assert.Equal(0, slot.AnimationFrame);
+    }
+
+    [Fact]
     public void RavagerCatalogInventoryAndCharacterStatsSupportAddRemoveRoundTrips()
     {
         using var directory = new TempDirectory();
@@ -376,7 +455,8 @@ public sealed class SaveGameCodecTests
         Assert.Equal(4, session.PartyMembers.Count);
         var member = session.PartyMembers[0];
         var existing = Assert.Single(member.Inventory);
-        Assert.Equal("+1 Metal Longsword", existing.Name);
+        Assert.Equal("Longsword", existing.OriginalName);
+        Assert.Equal("+1 Metal Longsword", existing.DisplayName);
         Assert.Equal("1D8+1", existing.Damage);
         Assert.Equal("Off hand", existing.Location);
 
@@ -388,7 +468,7 @@ public sealed class SaveGameCodecTests
         member.Stats.Wisdom = 14;
         member.Stats.Charisma = 13;
         member.Inventory.Remove(existing);
-        var axeEntry = Assert.Single(session.ItemCatalog, entry => entry.Name.Contains("Axe", StringComparison.Ordinal));
+        var axeEntry = Assert.Single(session.ItemCatalog, entry => entry.OriginalName.Contains("Axe", StringComparison.Ordinal));
         var axe = new GameDataCatalog(install).CreateItem(axeEntry, 14, ItemStorageKind.RavagerWorld);
         member.Inventory.Add(axe);
         codec.Save(session);
@@ -403,7 +483,8 @@ public sealed class SaveGameCodecTests
                 edited.Stats.Intelligence, edited.Stats.Wisdom, edited.Stats.Charisma,
             });
         var added = Assert.Single(edited.Inventory);
-        Assert.Equal("+2 Metal Axe", added.Name);
+        Assert.Equal("Axe", added.OriginalName);
+        Assert.Equal("+2 Metal Axe", added.DisplayName);
         Assert.Equal(14, added.SlotIndex);
         Assert.Equal("1D8+2", added.Damage);
 

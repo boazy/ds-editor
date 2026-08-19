@@ -88,6 +88,13 @@ public sealed record ItemDefinition(
         HasArmorClass ? (BaseArmorClass - Math.Max(0, itemBonus)).ToString() : "—";
 }
 
+public sealed record ReadableItemText(
+    int ObjectId,
+    string Category,
+    string Title,
+    string Source,
+    IReadOnlyList<string> Pages);
+
 public sealed partial class InventoryItem : ObservableObject
 {
     [ObservableProperty] private int id;
@@ -97,11 +104,13 @@ public sealed partial class InventoryItem : ObservableObject
     [ObservableProperty] private int special;
     [ObservableProperty] private int priority;
     [ObservableProperty] private int bonus;
-    [ObservableProperty] private string name = "Unknown item";
+    [ObservableProperty] private string originalName = "Unknown item";
+    [ObservableProperty] private string displayName = "Unknown item";
     [ObservableProperty] private string location = "Inventory";
     [ObservableProperty] private Bitmap? icon;
     [ObservableProperty] private ItemDefinition? definition;
     [ObservableProperty] private string effectName = "None";
+    [ObservableProperty] private ReadableItemText? readableText;
 
     public int SourceIconId { get; set; }
     public int ItemIndex { get; set; }
@@ -131,6 +140,9 @@ public sealed partial class InventoryItem : ObservableObject
     public string Placement => Definition?.PlacementName ?? "—";
     public string ItemType => Definition?.ItemType ?? "Item";
     public string Weight => Definition?.Weight?.ToString() ?? "—";
+    public bool HasMappedDisplayName =>
+        !string.Equals(OriginalName, DisplayName, StringComparison.Ordinal);
+    public bool IsReadable => ReadableText is { Pages.Count: > 0 };
 
     public required ItemWireLocation Wire { get; set; }
 
@@ -148,6 +160,9 @@ public sealed partial class InventoryItem : ObservableObject
         OnPropertyChanged(nameof(ItemType));
         OnPropertyChanged(nameof(Weight));
     }
+    partial void OnOriginalNameChanged(string value) => OnPropertyChanged(nameof(HasMappedDisplayName));
+    partial void OnDisplayNameChanged(string value) => OnPropertyChanged(nameof(HasMappedDisplayName));
+    partial void OnReadableTextChanged(ReadableItemText? value) => OnPropertyChanged(nameof(IsReadable));
 
 
     partial void OnIdChanged(int value) => OnPropertyChanged(nameof(ResourceId));
@@ -158,9 +173,11 @@ public sealed partial class ItemSlot : ObservableObject
     private static readonly IBrush BlackFrame = new SolidColorBrush(Color.Parse("#FF000000"));
     private static readonly IBrush SandFrame = new SolidColorBrush(Color.Parse("#FFE2C79A"));
     [ObservableProperty] private bool isSelected;
+    [ObservableProperty] private bool isPointerOver;
     [ObservableProperty] private InventoryItem? item;
     [ObservableProperty] private Bitmap? placeholderIcon;
     private InventoryItem? _observedItem;
+    public int AnimationFrame { get; private set; }
 
     public required int Index { get; init; }
     public required string Name { get; init; }
@@ -170,6 +187,27 @@ public sealed partial class ItemSlot : ObservableObject
     public IBrush SlotFrameBrush => IsSelected ? SandFrame : BlackFrame;
 
     partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(SlotFrameBrush));
+    partial void OnIsPointerOverChanged(bool value)
+    {
+        if (!value)
+            ResetAnimation();
+    }
+
+    public void AdvanceAnimation()
+    {
+        if (!IsPointerOver || Item is not { IconFrames.Count: > 1 } item)
+            return;
+        AnimationFrame = (AnimationFrame + 1) % item.IconFrames.Count;
+        item.Icon = item.IconFrames[AnimationFrame];
+    }
+
+    public void ResetAnimation()
+    {
+        AnimationFrame = 0;
+        if (Item is { IconFrames.Count: > 0 } item)
+            item.Icon = item.IconFrames[0];
+    }
+
 
     partial void OnItemChanged(InventoryItem? oldValue, InventoryItem? newValue)
     {
@@ -180,6 +218,7 @@ public sealed partial class ItemSlot : ObservableObject
             _observedItem.PropertyChanged += OnItemPropertyChanged;
         OnPropertyChanged(nameof(DisplayIcon));
         OnPropertyChanged(nameof(IsEmpty));
+        ResetAnimation();
     }
 
     private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs args)
@@ -236,11 +275,16 @@ public sealed partial class ItemCatalogEntry : ObservableObject
     [ObservableProperty] private string displayName = string.Empty;
 
     public required int Id { get; init; }
-    public required string Name { get; init; }
+    public required string OriginalName { get; init; }
     public required string Subtitle { get; init; }
     public required byte[] DefaultPayload { get; init; }
     public required ItemDefinition? Definition { get; init; }
+    public required ReadableItemText? ReadableText { get; init; }
     public int ResourceId => Math.Abs(Id);
+    public bool HasMappedDisplayName =>
+        !string.Equals(OriginalName, DisplayName, StringComparison.Ordinal);
+    public bool IsReadable => ReadableText is { Pages.Count: > 0 };
+    partial void OnDisplayNameChanged(string value) => OnPropertyChanged(nameof(HasMappedDisplayName));
 }
 
 public sealed partial class PartyMember : ObservableObject

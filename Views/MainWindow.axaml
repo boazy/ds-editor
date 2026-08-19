@@ -19,6 +19,7 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
+    <Grid>
     <DockPanel>
         <Menu DockPanel.Dock="Top" Background="#E617130F">
             <MenuItem Header="_Advanced">
@@ -281,7 +282,11 @@
                                                             <Image Source="{Binding Item.Icon}" Stretch="Uniform" />
                                                         </Border>
                                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                                                            <TextBlock Text="{Binding Item.Name}" FontFamily="Georgia" FontSize="18" TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding Item.DisplayName}" FontFamily="Georgia" FontSize="18" TextWrapping="Wrap" />
+                                                            <TextBlock IsVisible="{Binding Item.HasMappedDisplayName}" FontSize="11"
+                                                                       Foreground="{StaticResource AshBrush}" TextWrapping="Wrap">
+                                                                <Run Text="Game label: " /><Run Text="{Binding Item.OriginalName}" />
+                                                            </TextBlock>
                                                             <TextBlock Text="{Binding Item.Location}" Foreground="{StaticResource TurquoiseBrush}" />
                                                             <TextBlock FontSize="11" Foreground="{StaticResource AshBrush}">
                                                                 <Run Text="Object #" /><Run Text="{Binding Item.ResourceId}" />
@@ -313,6 +318,9 @@
                                                         <StackPanel Grid.Row="4"><TextBlock Text="Icon override" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.SourceIconId}" Minimum="-32768" Maximum="32767" FormatString="0" /></StackPanel>
                                                         <StackPanel Grid.Row="4" Grid.Column="1"><TextBlock Text="Special / spell ID" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Item.Special}" Minimum="0" Maximum="65535" FormatString="0" /></StackPanel>
                                                     </Grid>
+                                                    <Button Classes="accent" Content="Read item…"
+                                                            IsVisible="{Binding Item.IsReadable}"
+                                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenReaderCommand}" />
                                                     <Button Content="Choose associated spell or power…"
                                                             Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAbilityPickerCommand}" />
                                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
@@ -388,6 +396,10 @@
                                                 <Image Source="{Binding Icon}" Width="52" Height="52" Stretch="Uniform" />
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding DisplayName}" FontFamily="Georgia" FontSize="17" />
+                                                    <TextBlock IsVisible="{Binding HasMappedDisplayName}" FontSize="11"
+                                                               Foreground="{StaticResource AshBrush}" TextWrapping="Wrap">
+                                                        <Run Text="Game label: " /><Run Text="{Binding OriginalName}" />
+                                                    </TextBlock>
                                                     <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{StaticResource AshBrush}" TextWrapping="Wrap" />
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="2" Text="{Binding ResourceId, StringFormat='# {0}'}" Foreground="{StaticResource AshBrush}" VerticalAlignment="Center" />
@@ -441,4 +453,79 @@
             </Border>
         </Grid>
     </DockPanel>
+        <Border IsVisible="{Binding IsReaderOpen}"
+                Background="#C9000000"
+                ZIndex="100">
+            <Border Width="900" Height="720"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="{StaticResource ReaderParchmentGround}"
+                    BorderBrush="#6B4527" BorderThickness="4"
+                    CornerRadius="3" BoxShadow="0 18 42 8 #B0000000"
+                    Padding="58,42,58,34">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="22">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{Binding ReaderTitle}"
+                                       FontFamily="Georgia" FontSize="30" FontWeight="Bold"
+                                       Foreground="#3A281A" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ReaderObjectLabel}"
+                                       FontSize="12" FontWeight="SemiBold" LetterSpacing="1"
+                                       Foreground="#765334" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="X"
+                                Width="44" Height="40" Padding="0"
+                                FontFamily="Inter" FontSize="18" FontWeight="Bold"
+                                VerticalAlignment="Top"
+                                ToolTip.Tip="Close reader"
+                                AutomationProperties.Name="Close reader"
+                                Command="{Binding CloseReaderCommand}"
+                                Background="#50FFF7E4" Foreground="#3A281A"
+                                BorderBrush="#805E3C24" />
+                    </Grid>
+
+                    <Border Grid.Row="1" Padding="22,18"
+                            Background="#18FFF8DF"
+                            BorderBrush="#4D765334" BorderThickness="1,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <TextBlock Text="{Binding ReaderPageText}"
+                                       FontFamily="Inter" FontSize="20" FontWeight="Medium"
+                                       LineHeight="30"
+                                       Foreground="#302219"
+                                       TextWrapping="Wrap" />
+                        </ScrollViewer>
+                    </Border>
+
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="20">
+                        <Button Content="←"
+                                Width="56" Height="44" Padding="0"
+                                FontFamily="Inter" FontSize="26" FontWeight="Bold"
+                                ToolTip.Tip="Previous page"
+                                AutomationProperties.Name="Previous page"
+                                Command="{Binding ReaderPreviousPageCommand}"
+                                IsEnabled="{Binding CanReaderPreviousPage}"
+                                Background="#70553525" Foreground="#FFF7E4"
+                                BorderBrush="#805E3C24" />
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Center" Spacing="4">
+                            <TextBlock Text="{Binding ReaderPageIndicator}"
+                                       HorizontalAlignment="Center"
+                                       FontSize="14" FontWeight="Bold"
+                                       Foreground="#3A281A" />
+                            <TextBlock Text="Left / Right or Page Up / Page Down"
+                                       HorizontalAlignment="Center"
+                                       FontSize="11" Foreground="#765334" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="→"
+                                Width="56" Height="44" Padding="0"
+                                FontFamily="Inter" FontSize="26" FontWeight="Bold"
+                                ToolTip.Tip="Next page"
+                                AutomationProperties.Name="Next page"
+                                Command="{Binding ReaderNextPageCommand}"
+                                IsEnabled="{Binding CanReaderNextPage}"
+                                Background="#70553525" Foreground="#FFF7E4"
+                                BorderBrush="#805E3C24" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Border>
+    </Grid>
 </Window>
