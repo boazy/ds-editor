@@ -283,23 +283,65 @@
                                                     <StackPanel Grid.Row="1"><TextBlock Text="Bonus" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Bonus}" /></StackPanel>
                                                     <StackPanel Grid.Row="1" Grid.Column="1"><TextBlock Text="Item ID" Foreground="{StaticResource AshBrush}" /><TextBlock Text="{Binding Item.Id}" /></StackPanel>
                                                 </Grid>
-                                                <Button Classes="accent" Content="Change item" />
+                                                <Button Classes="accent" Content="Change item"
+                                                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenItemPickerCommand}" />
+                                                <Border IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsItemPickerOpen}"
+                                                        Background="#F2282C2E" BorderBrush="{StaticResource BronzeBrush}" BorderThickness="1" Padding="8">
+                                                    <StackPanel Spacing="6">
+                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                            <TextBox Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ItemSearch}" />
+                                                            <Button Grid.Column="1" Content="Close"
+                                                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CloseItemPickerCommand}" />
+                                                        </Grid>
+                                                        <ScrollViewer Height="220">
+                                                            <ItemsControl ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).FilteredItemChoices}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="models:ItemCatalogEntry">
+                                                                        <Button Padding="6" HorizontalContentAlignment="Stretch"
+                                                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectItemChoiceCommand}"
+                                                                                CommandParameter="{Binding}">
+                                                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                                                <Image Source="{Binding Icon}" Width="28" Height="28" Stretch="Uniform" />
+                                                                                <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
+                                                                                <TextBlock Grid.Column="2" Text="{Binding Id}" Foreground="{StaticResource AshBrush}" VerticalAlignment="Center" />
+                                                                            </Grid>
+                                                                        </Button>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+                                                    </StackPanel>
+                                                </Border>
                                             </StackPanel>
                                         </Border>
                                     </Grid>
                                 </TabItem>
                                 <TabItem Header="Spells &amp; psionics">
                                     <ScrollViewer>
-                                        <ItemsControl ItemsSource="{Binding Abilities}" Margin="4,14,10,10">
+                                        <ItemsControl ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).AbilityGroups}" Margin="4,14,10,10">
                                             <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="models:CharacterAbility">
-                                                    <Border BorderBrush="#55B96D32" BorderThickness="0,0,0,1" Padding="6,7">
-                                                        <Grid ColumnDefinitions="Auto,*,110" ColumnSpacing="10">
-                                                            <CheckBox IsChecked="{Binding Learned}" VerticalAlignment="Center" />
-                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontFamily="Georgia" FontSize="15" /><TextBlock Text="{Binding Category}" Foreground="{StaticResource TurquoiseBrush}" FontSize="11" /></StackPanel>
-                                                            <StackPanel Grid.Column="2" IsVisible="{Binding Learned}"><TextBlock Text="Mastery" Foreground="{StaticResource AshBrush}" /><NumericUpDown Value="{Binding Mastery}" Minimum="0" Maximum="255" FormatString="0" /></StackPanel>
-                                                        </Grid>
-                                                    </Border>
+                                                <DataTemplate x:DataType="models:AbilityGroup">
+                                                    <StackPanel Spacing="4" Margin="0,0,0,14">
+                                                        <TextBlock Text="{Binding Title}" Classes="eyebrow" Margin="0,0,0,2" />
+                                                        <ItemsControl ItemsSource="{Binding Abilities}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="models:CharacterAbility">
+                                                                    <Border BorderBrush="#55B96D32" BorderThickness="0,0,0,1" Padding="6,7">
+                                                                        <Grid ColumnDefinitions="Auto,*,110" ColumnSpacing="10">
+                                                                            <CheckBox IsChecked="{Binding Learned}" VerticalAlignment="Center" />
+                                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                                <TextBlock Text="{Binding Name}" FontFamily="Georgia" FontSize="15" />
+                                                                            </StackPanel>
+                                                                            <StackPanel Grid.Column="2" IsVisible="{Binding Learned}">
+                                                                                <TextBlock Text="Mastery" Foreground="{StaticResource AshBrush}" />
+                                                                                <NumericUpDown Value="{Binding Mastery}" Minimum="0" Maximum="255" FormatString="0" />
+                                                                            </StackPanel>
+                                                                        </Grid>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>

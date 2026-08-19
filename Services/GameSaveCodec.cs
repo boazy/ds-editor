@@ -312,6 +312,8 @@ public sealed class GameSaveCodec
                 SourceIconId = ReadInt16(itemBytes, 12),
                 SlotIndex = itemBytes[slotOffset],
                 ItemIndex = ReadInt16(itemBytes, 10),
+                ShatteredLandsNameIndex = itemBytes[18],
+                RavagerNameNumber = itemBytes[20],
                 Wire = new ItemWireLocation(block.BodyOffset, block.Length, recordIndex, bonusOffset),
             });
         }
@@ -334,7 +336,8 @@ public sealed class GameSaveCodec
             {
                 Index = index,
                 Name = catalog.PsionicNames[index],
-                Category = "Psionic",
+                Kind = AbilityKind.Psionic,
+                Category = GameDataCatalog.PsionicCategory(index),
                 Learned = payload[index] != 0,
                 Mastery = payload[index],
             });
@@ -359,7 +362,8 @@ public sealed class GameSaveCodec
             {
                 Index = index,
                 Name = catalog.PsionicNames[index],
-                Category = "Psionic",
+                Kind = AbilityKind.Psionic,
+                Category = GameDataCatalog.PsionicCategory(index),
                 Learned = learned,
                 Mastery = learned ? 1 : 0,
             });
@@ -382,7 +386,8 @@ public sealed class GameSaveCodec
             {
                 Index = index,
                 Name = catalog.SpellNames[index],
-                Category = "Spell",
+                Kind = AbilityKind.Spell,
+                Category = catalog.SpellCategory(index),
                 Learned = (payload[index / 8] & (1 << (index % 8))) != 0,
                 Mastery = 0,
             });
@@ -492,7 +497,13 @@ public sealed class GameSaveCodec
             var body = payload.AsSpan(item.Wire.BodyOffset, item.Wire.BodyLength);
             WriteInt16(body, 0, item.Id);
             WriteUInt16(body, 2, item.Quantity);
+            WriteInt16(body, 10, item.ItemIndex);
+            WriteInt16(body, 12, item.SourceIconId);
             WriteUInt16(body, 14, item.Charges);
+            if (body.Length == 21)
+                body[18] = item.ShatteredLandsNameIndex;
+            else if (body.Length == 23)
+                body[20] = item.RavagerNameNumber;
             body[item.Wire.BonusOffset] = unchecked((byte)(sbyte)item.Bonus);
         }
     }
@@ -500,7 +511,7 @@ public sealed class GameSaveCodec
     private static void WriteRavagerAbilities(GffDocument document, PartyMember member)
     {
         WriteSpellAbilities(document, member);
-        var psionics = member.Abilities.Where(ability => ability.Category == "Psionic").ToArray();
+        var psionics = member.Abilities.Where(ability => ability.Kind == AbilityKind.Psionic).ToArray();
         if (psionics.Length == 0 ||
             !document.TryGetChunk("PSST", member.Wire.CharacterChunkId, out var psionicChunk))
             return;
@@ -514,7 +525,7 @@ public sealed class GameSaveCodec
     private static void WriteShatteredLandsAbilities(GffDocument document, PartyMember member)
     {
         WriteSpellAbilities(document, member);
-        var psionics = member.Abilities.Where(ability => ability.Category == "Psionic").ToArray();
+        var psionics = member.Abilities.Where(ability => ability.Kind == AbilityKind.Psionic).ToArray();
         if (psionics.Length == 0 ||
             !document.TryGetChunk("PSIN", member.Wire.CharacterChunkId, out var psionicChunk))
             return;
@@ -533,7 +544,7 @@ public sealed class GameSaveCodec
 
     private static void WriteSpellAbilities(GffDocument document, PartyMember member)
     {
-        var spells = member.Abilities.Where(ability => ability.Category == "Spell").ToArray();
+        var spells = member.Abilities.Where(ability => ability.Kind == AbilityKind.Spell).ToArray();
         if (spells.Length == 0 ||
             !document.TryGetChunk("SPST", member.Wire.CharacterChunkId, out var spellChunk))
             return;

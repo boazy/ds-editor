@@ -41,7 +41,7 @@
                                                TextAlignment="Center"
                                                TextWrapping="Wrap"
                                                VerticalAlignment="Center" />
-                                    <Image Source="{Binding Slot.Item.Icon, RelativeSource={RelativeSource TemplatedParent}}"
+                                    <Image Source="{Binding Slot.DisplayIcon, RelativeSource={RelativeSource TemplatedParent}}"
                                            Stretch="Uniform" />
                                 </Grid>
                             </Border>

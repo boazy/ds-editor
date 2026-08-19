@@ -36,6 +36,8 @@ public sealed partial class MainViewModel : ViewModelBase
     [ObservableProperty] private bool isEditing;
     [ObservableProperty] private bool rebuildCache;
     [ObservableProperty] private ItemSlot? selectedItemSlot;
+    [ObservableProperty] private bool isItemPickerOpen;
+    [ObservableProperty] private string itemSearch = string.Empty;
 
     public MainViewModel()
     {
@@ -47,6 +49,9 @@ public sealed partial class MainViewModel : ViewModelBase
     public ObservableCollection<ItemSlot> LeftEquipmentSlots { get; } = [];
     public ObservableCollection<ItemSlot> RightEquipmentSlots { get; } = [];
     public ObservableCollection<ItemSlot> BackpackSlots { get; } = [];
+    public ObservableCollection<AbilityGroup> AbilityGroups { get; } = [];
+    public ObservableCollection<ItemCatalogEntry> ItemChoices { get; } = [];
+    public ObservableCollection<ItemCatalogEntry> FilteredItemChoices { get; } = [];
 
     [RelayCommand]
     private void DetectGame()
@@ -159,7 +164,82 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
 
-    partial void OnSelectedPartyMemberChanged(PartyMember? value) => BuildItemSlots(value);
+    [RelayCommand]
+    private void OpenItemPicker()
+    {
+        if (SelectedItemSlot?.Item is null)
+        {
+            Status = "Choose an occupied item slot before replacing its item.";
+            return;
+        }
+        ItemSearch = string.Empty;
+        IsItemPickerOpen = true;
+    }
+
+    [RelayCommand]
+    private void SelectItemChoice(ItemCatalogEntry? choice)
+    {
+        var slot = SelectedItemSlot;
+        if (choice is null || slot?.Item is not { } item)
+            return;
+        item.Id = choice.Id;
+        item.ItemIndex = choice.ItemIndex;
+        item.SourceIconId = choice.SourceIconId;
+        item.ShatteredLandsNameIndex = choice.ShatteredLandsNameIndex;
+        item.RavagerNameNumber = choice.RavagerNameNumber;
+        item.Name = choice.Name;
+        item.Icon = choice.Icon;
+        slot.Item = null;
+        slot.Item = item;
+        IsItemPickerOpen = false;
+        Status = $"{slot.Name}: replaced with {item.Name}.";
+    }
+
+    [RelayCommand]
+    private void CloseItemPicker() => IsItemPickerOpen = false;
+
+    partial void OnSelectedPartyMemberChanged(PartyMember? value)
+    {
+        BuildItemSlots(value);
+        BuildAbilityGroups(value);
+    }
+
+    private void BuildAbilityGroups(PartyMember? member)
+    {
+        AbilityGroups.Clear();
+        if (member is null)
+            return;
+        foreach (var group in member.Abilities
+                     .GroupBy(ability => ability.Category)
+                     .OrderBy(group => group.Key))
+            AbilityGroups.Add(new AbilityGroup(group.Key, group.OrderBy(ability => ability.Name).ToArray()));
+    }
+
+    private void BuildItemChoices(EditorSession session)
+    {
+        ItemChoices.Clear();
+        foreach (var item in session.PartyMembers.SelectMany(member => member.Inventory)
+                     .GroupBy(item => (item.Id, item.ItemIndex, item.SourceIconId,
+                         item.ShatteredLandsNameIndex, item.RavagerNameNumber))
+                     .Select(group => group.First())
+                     .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase))
+            ItemChoices.Add(new ItemCatalogEntry(
+                item.Id, item.ItemIndex, item.SourceIconId, item.ShatteredLandsNameIndex,
+                item.RavagerNameNumber, item.Name, item.Icon));
+        RefreshFilteredItemChoices();
+    }
+
+    partial void OnItemSearchChanged(string value) => RefreshFilteredItemChoices();
+
+    private void RefreshFilteredItemChoices()
+    {
+        FilteredItemChoices.Clear();
+        var search = ItemSearch.Trim();
+        foreach (var item in ItemChoices.Where(item => search.Length == 0 ||
+                     item.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     item.Id.ToString().Contains(search, StringComparison.Ordinal)))
+            FilteredItemChoices.Add(item);
+    }
 
     private void BuildItemSlots(PartyMember? member)
     {
@@ -179,6 +259,7 @@ public sealed partial class MainViewModel : ViewModelBase
             Index = index,
             Name = name,
             IsEquipment = true,
+            PlaceholderIcon = _assets?.LoadSlotPlaceholder(true, index),
             Item = equipped.GetValueOrDefault(index),
         }).ToArray();
         foreach (var index in new[] { 1, 7, 8 })
@@ -198,6 +279,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 Index = index,
                 Name = $"Pack {index + 1}",
                 IsEquipment = false,
+                PlaceholderIcon = _assets?.LoadSlotPlaceholder(false, index),
                 Item = index < backpack.Length ? backpack[index] : null,
             });
         SelectItemSlot(TopEquipmentSlots.Concat(LeftEquipmentSlots).Concat(RightEquipmentSlots)
@@ -228,6 +310,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 ? "This state has no decoded active-party records. A new Shattered Lands game does not contain SAVE/5 and SAVE/6 yet."
                 : $"Loaded {SelectedSave.DisplayName}. Extracting game artwork…";
             await _assets.EnrichAsync(_session);
+            BuildItemChoices(_session);
             BuildItemSlots(SelectedPartyMember);
             if (PartyMembers.Count != 0)
                 Status = $"Loaded {PartyMembers.Count} party members from {SelectedSave.DisplayName}.";

@@ -6,7 +6,7 @@ public sealed record DecodedSprite(int Width, int Height, int[] ArgbPixels);
 
 public static class GameSpriteDecoder
 {
-    public static DecodedSprite Decode(ReadOnlySpan<byte> bitmap, ReadOnlySpan<byte> palette)
+    public static DecodedSprite Decode(ReadOnlySpan<byte> bitmap, ReadOnlySpan<byte> palette, int frame = 0)
     {
         if (bitmap.Length < 10)
             throw new InvalidDataException("Bitmap chunk is truncated.");
@@ -14,9 +14,9 @@ public static class GameSpriteDecoder
             throw new InvalidDataException("Palette chunk must contain 256 RGB entries.");
 
         var frameCount = ReadUInt16(bitmap, 4);
-        if (frameCount == 0 || bitmap.Length < 6 + frameCount * 4)
+        if (frame < 0 || frame >= frameCount || bitmap.Length < 6 + frameCount * 4)
             throw new InvalidDataException("Bitmap has no valid frame table.");
-        var frameOffset = checked((int)ReadUInt32(bitmap, 6));
+        var frameOffset = checked((int)ReadUInt32(bitmap, 6 + frame * 4));
         if (frameOffset < 0 || frameOffset + 9 > bitmap.Length)
             throw new InvalidDataException("Bitmap frame points outside its chunk.");
 

@@ -8,6 +8,13 @@ namespace DarkSunSaveEditor.Tests;
 public sealed class SaveGameCodecTests
 {
     [Fact]
+    public void PsionicTaxonomyMovesDominationIntoTelepathy()
+    {
+        Assert.Equal("Psionic · Psychometabolism", GameDataCatalog.PsionicCategory(19));
+        Assert.Equal("Psionic · Telepathy", GameDataCatalog.PsionicCategory(20));
+    }
+
+    [Fact]
     public void RavagerDiscoveryUsesCompanionCharacterStateFromSelectedSaveDirectory()
     {
         using var game = new TempDirectory();
@@ -81,6 +88,10 @@ public sealed class SaveGameCodecTests
                 characterChunks.Add(new Chunk("CHAR", id, BuildRdff(combat, character)));
             }
             characterChunks.Add(new Chunk("CACT", id, Int16Bytes(reference)));
+            var spells = new byte[5];
+            if (index == 0)
+                spells[4] = 1; // Spell 32: Lightning Bolt.
+            characterChunks.Add(new Chunk("SPST", id, spells));
             RavagerCombat(name, 50 + index, (short)index).CopyTo(worldCombat, index * 49);
             RavagerCharacter((uint)(10_000 + index), (ushort)(200 + index), reference)
                 .CopyTo(worldCharacters, index * 66);
@@ -108,9 +119,13 @@ public sealed class SaveGameCodecTests
             new Chunk("SAVE", 39, UInt32Bytes(250)));
         var itemNames = Enumerable.Range(0, 36)
             .Select(index => index == 35 ? "Helm" : $"Item {index}");
-        directory.WriteGff(
-            "RESOURCE.GFF",
-            new Chunk("TEXT", 1000, Encoding.Latin1.GetBytes(string.Join("\r\n", itemNames))));
+        var resourceChunks = new List<Chunk>
+        {
+            new("TEXT", 1000, Encoding.Latin1.GetBytes(string.Join("\r\n", itemNames))),
+        };
+        resourceChunks.AddRange(Enumerable.Range(0, 33)
+            .Select(index => new Chunk("DATA", index, RavagerSpellData(index == 32 ? "LIGHTNING BOLT" : $"Spell {index}"))));
+        directory.WriteGff("RESOURCE.GFF", [.. resourceChunks]);
 
         GameInstall install = new RavagerInstall(directory.Path);
         var info = new SaveGameInfo("Save 01", worldPath, characterPath, DateTime.Now, false);
@@ -124,11 +139,14 @@ public sealed class SaveGameCodecTests
         Assert.Equal("Helm", inventory.Name);
         Assert.Equal("Head", inventory.Location);
         Assert.Equal(4, inventory.Bonus);
+        var lightningBolt = Assert.Single(member.Abilities, ability => ability.Name == "LIGHTNING BOLT");
+        Assert.True(lightningBolt.Learned);
 
         member.CurrentHitPoints = 321;
         member.MaximumHitPoints = 432;
         member.Experience = 12_345;
         inventory.Bonus = 9;
+        lightningBolt.Learned = false;
         session.PartyMoney = 9_876;
         codec.Save(session);
 
@@ -147,8 +165,11 @@ public sealed class SaveGameCodecTests
         Assert.Equal((ushort)0x5566, ReadUInt16(savedCharacter, characterBodyOffset + 10));
         var itemBodyOffset = characterBodyOffset + 66 + 10 + 21 + 10;
         Assert.Equal(7, savedCharacter[itemBodyOffset + 19]);
+        Assert.Equal(5, savedCharacter[itemBodyOffset + 18]);
         Assert.Equal(9, savedCharacter[itemBodyOffset + 21]);
         Assert.Equal(9_876u, ReadUInt32(savedWorld.ReadChunk("SAVE", 39), 0));
+        Assert.False(codec.Load(install, info).PartyMembers[0].Abilities
+            .Single(ability => ability.Name == "LIGHTNING BOLT").Learned);
         Assert.Contains(Directory.EnumerateFiles(directory.Path), path => path.Contains(".bak.", StringComparison.Ordinal));
     }
 
@@ -273,12 +294,19 @@ public sealed class SaveGameCodecTests
     private static byte[] RavagerCharacter(uint experience, ushort maximumHitPoints, short reference)
     {
         var character = new byte[66];
+
         WriteUInt32(character, 0, experience);
         WriteUInt16(character, 8, maximumHitPoints);
         WriteUInt16(character, 12, 20);
         WriteInt16(character, 14, reference);
         character.AsSpan(21, 6).Fill(10);
         return character;
+    }
+    private static byte[] RavagerSpellData(string name)
+    {
+        var bytes = new byte[64];
+        WriteFixedString(bytes.AsSpan(32, 32), name);
+        return bytes;
     }
 
     private static byte[] Int16Bytes(short value)

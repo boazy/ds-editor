@@ -43,6 +43,14 @@ public sealed class GameAssetService
 
     public void ClearCache() => _cache.Clear();
 
+    public Bitmap? LoadSlotPlaceholder(bool equipment, int slotIndex)
+    {
+        if (_install.Kind() != GameKind.WakeOfTheRavager)
+            return null;
+        var frame = equipment ? 9 + slotIndex : 5;
+        return LoadSprite(_resource.Value, "BMP ", 13_007, $"slot-{frame}", frame);
+    }
+
     private Bitmap? LoadPortrait(string name)
     {
         if (!_portraitIds.Value.TryGetValue(NormalizeName(name), out var id) ||
@@ -118,7 +126,7 @@ public sealed class GameAssetService
     }
 
 
-    private Bitmap? LoadSprite(GffDocument source, string kind, int id, string cacheKey)
+    private Bitmap? LoadSprite(GffDocument source, string kind, int id, string cacheKey, int frame = 0)
     {
         try
         {
@@ -127,7 +135,7 @@ public sealed class GameAssetService
                 return new Bitmap(cachePath);
 
             var palette = FindPalette(source);
-            var decoded = GameSpriteDecoder.Decode(source.ReadChunk(kind, id), palette);
+            var decoded = GameSpriteDecoder.Decode(source.ReadChunk(kind, id), palette, frame);
             var scaler = new XbrzScaler(4, withAlpha: true);
             var target = new int[checked(decoded.Width * decoded.Height * 16)];
             var pixels = scaler.ScaleImage(decoded.ArgbPixels, target, decoded.Width, decoded.Height);

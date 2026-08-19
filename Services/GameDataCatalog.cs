@@ -30,6 +30,16 @@ public sealed class GameDataCatalog
     public IReadOnlyList<string> SpellNames => _spellNames.Value;
     public IReadOnlyList<string> PsionicNames => _psionicNames.Value;
 
+    public string SpellCategory(int index) =>
+        _install.Kind() == GameKind.WakeOfTheRavager && index >= 115 ? "Cleric" : "Preserver";
+
+    public static string PsionicCategory(int index) => index switch
+    {
+        < 6 => "Psionic · Psychokinesis",
+        < 20 => "Psionic · Psychometabolism",
+        _ => "Psionic · Telepathy",
+    };
+
     public string ItemName(int id, int shatteredLandsNameIndex, int ravagerNameNumber)
     {
         if (_install.Kind() == GameKind.ShatteredLands &&
