@@ -8,16 +8,16 @@
       "title": "Book",
       "source": "GPLDATA.GFF / GPL:184",
       "pages": [
-        "...prepared for the Lord Warrior's visit. He will be inspecting the garden and other projects in the ziggurat. Also, be sure a map of the traps is drawn for him. You do not want to lose your head because of an oversight...",
-        "Romila has been pushing for Divulgence ever since Kalak was killed, and for once I am at a loss over what to do. I do not want to alienate her -- she is all too valuable a member of the Veil -- but Divulgence! I cannot see anything but harm coming from that pursuit. Some days, I just feel old.",
-        "Cults have begun springing up which worship El, the infamous defiler who even templars deem 'unsavory.' There seems no rhyme or reason to this cult, though evil never can explain itself. The cult seems most prevalent in the forests beyond Tyr, and travellers should beware.",
-        "The Ringing Mountains are, aside from the Sea of Silt, the most dominant feature of Athasian geography, and also the home of many of Athas' most intriguing legends.\nOne such myth concerns Promere, a blacksmith so gifted it was said he could shape ordinary iron into weapons of finer quality than meteor metal produces. The source of his greatness was the mighty hammer he weilded, and many a poor soul has disappeared in search of it.",
-        "...a treasured object sought by many, it is reputed to have healing powers beyond any other. Even so, it is limited and must refill itself after use -- a process which can only occur under special conditions...",
-        "The lyre music calls to {reader} like the distant crying of a child; and soon, a whispering voice issues from the tome with the words, 'In the clouds above the dusty sea, the Lyre of the Winds blows a plaintive air.'",
-        "It is speculated in some circles that Athas was not always the wasteland it is today, but that forests once stretched across the continents, separated by unimaginably large bodies of water. It is impossible to say if this is truth or not, for so little survives long on Athas and that is certainly true of its history.\nWas it the appearance of the sorcerer-kings which plunged Athas into chaos? We may never know, though some writings have mentioned a great fire storm which swept over the whole of Athas.\nThe fire, said to be the anger of an elemental fire prince, was quelled only after a hero imprisoned it in a gem called the Fire Ruby.",
-        "with a drawing of a curious statue: four figures are gathered around a jar in a guarded posture, as if waiting for something to emerge.",
+        "{reader} turns the pages of the tome until {he/she} comes to one where the writing appears on a page as {he/she} is reading it.\n\n...prepared for the Lord Warrior's visit. He will be inspecting the garden and other projects in the ziggurat. Also, be sure a map of the traps is drawn for him. You do not want to lose your head because of an oversight...",
+        "{reader} turns the pages of the tome until {he/she} comes to one which is a personal entry by Matthias.\n\nRomila has been pushing for Divulgence ever since Kalak was killed, and for once I am at a loss over what to do. I do not want to alienate her -- she is all too valuable a member of the Veil -- but Divulgence! I cannot see anything but harm coming from that pursuit. Some days, I just feel old.",
+        "{reader} turns the pages of the tome until {he/she} comes to one that {he/she} can read.\n\nCults have begun springing up which worship El, the infamous defiler who even templars deem 'unsavory.' There seems no rhyme or reason to this cult, though evil never can explain itself. The cult seems most prevalent in the forests beyond Tyr, and travellers should beware.",
+        "{reader} turns the pages of the tome until {he/she} comes to one that fills {his/her} vision to where {he/she} can see nothing else.\n\nThe Ringing Mountains are, aside from the Sea of Silt, the most dominant feature of Athasian geography, and also the home of many of Athas' most intriguing legends.\nOne such myth concerns Promere, a blacksmith so gifted it was said he could shape ordinary iron into weapons of finer quality than meteor metal produces. The source of his greatness was the mighty hammer he weilded, and many a poor soul has disappeared in search of it.",
+        "{reader} turns the pages of the tome until {he/she} comes to one which describes the Cup of Life.\n\n...a treasured object sought by many, it is reputed to have healing powers beyond any other. Even so, it is limited and must refill itself after use -- a process which can only occur under special conditions...",
+        "{reader} turns the pages of the tome until {he/she} comes to one that is filled with musical notes.\n\nThe lyre music calls to {reader} like the distant crying of a child; and soon, a whispering voice issues from the tome with the words, 'In the clouds above the dusty sea, the Lyre of the Winds blows a plaintive air.'",
+        "{reader} turns the pages of the tome until {he/she} comes to one that emits a faint glow.\n\nIt is speculated in some circles that Athas was not always the wasteland it is today, but that forests once stretched across the continents, separated by unimaginably large bodies of water. It is impossible to say if this is truth or not, for so little survives long on Athas and that is certainly true of its history.\nWas it the appearance of the sorcerer-kings which plunged Athas into chaos? We may never know, though some writings have mentioned a great fire storm which swept over the whole of Athas.\nThe fire, said to be the anger of an elemental fire prince, was quelled only after a hero imprisoned it in a gem called the Fire Ruby.",
+        "{reader} turns the pages of the tome until {he/she} comes to one with a drawing of a curious statue: four figures are gathered around a jar in a guarded posture, as if waiting for something to emerge.",
         "The only text reads, 'We are one in the Temple of the Cosmos.'",
-        "with the face of a horrific beast staring back at {him/her}. Its eyes glow with ferocious hatred and its grim mouth opens with a heart-stopping roar."
+        "{reader} turns the pages of the tome until {he/she} comes to one with the face of a horrific beast staring back at {him/her}. Its eyes glow with ferocious hatred and its grim mouth opens with a heart-stopping roar."
       ]
     },
     {
@@ -27,7 +27,7 @@
       "source": "GPLDATA.GFF / GPL:217",
       "pages": [
         "The book is filled with hundreds of recipes. You flip through a couple of them, but once you see some of the required ingredients, you promptly close the book.",
-        "...key ingredients in this dish is the elusive groza root. Any cook worth his weight has an ample supply of these shy roots on hand at all times. The dish cannot be properly prepared without..."
+        "You turn to page 37.\n\n...key ingredients in this dish is the elusive groza root. Any cook worth his weight has an ample supply of these shy roots on hand at all times. The dish cannot be properly prepared without..."
       ]
     },
     {
@@ -36,7 +36,7 @@
       "title": "Book",
       "source": "GPLDATA.GFF / GPL:241",
       "pages": [
-        "I know El has designs on my life, too. I will trick him though. I will be his summoner and controller.",
+        "Solurnis's spellbook.\n\nI know El has designs on my life, too. I will trick him though. I will be his summoner and controller.",
         "Through him I will defeat Tantris and Jestris and lead all the yuan-ti to my personal glory!",
         "I fear, though, that any major battle nearby may trigger his return, in this case he will be uncontrolled.",
         "El seems to feel that he can free himself only by possessing his old artifacts -- El's Drinker and El's Armor."
@@ -57,24 +57,24 @@
       "title": "Scroll",
       "source": "GPLDATA.GFF / GPL:289",
       "pages": [
-        "'directions to Black Furrow.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the switch to 'up' and board the ore car again.",
+        "The scroll reads, 'directions to Black Furrow.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the switch to 'up' and board the ore car again.",
         "Now the ore car will take you to Spiderleg. Set this switch also to 'up' and board the ore car again. It will take you to Black Furrow.",
-        "'directions to The Gaunt.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the switch to 'up' and board the ore car again to go to Spiderleg.",
+        "The scroll reads, 'directions to The Gaunt.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the switch to 'up' and board the ore car again to go to Spiderleg.",
         "Hike from the north railhead of Spiderleg to the south one. Set this switch to 'down' and board the ore car. It will take you to The Gaunt.",
-        "'directions to Hourglass.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Flip the switch up and board the ore car again to go to Spiderleg.",
+        "The scroll reads, 'directions to Hourglass.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Flip the switch up and board the ore car again to go to Spiderleg.",
         "Hike from the north railhead of Spiderleg to the south one. Set this switch to 'up' and board the ore car. It will take you to Hourglass.",
-        "'This is how to get to the Luckout Tunnels.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre, and hike across it to the western railhead.",
+        "The scroll reads, 'This is how to get to the Luckout Tunnels.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre, and hike across it to the western railhead.",
         "Set the railhead switch here to 'down' and board the ore car. It will take you to the Luckout Tunnels.",
-        "'How to find the Old Digs.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre, and hike across it to the western railhead.",
+        "The scroll reads, 'How to find the Old Digs.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre, and hike across it to the western railhead.",
         "Set the railhead switch here to 'down' and board the ore car. It will take you to the Luckout Tunnels.",
         "In the Luckout Tunnels, set the railhead switch to 'down' and board the ore car. It will take you to the Old Digs.",
-        "'How to find Rattlenook, where the Mushroom Woman lives.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the switch to 'up' and board the ore car again for Spiderleg.",
+        "The scroll reads, 'How to find Rattlenook, where the Mushroom Woman lives.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the switch to 'up' and board the ore car again for Spiderleg.",
         "In Spiderleg, set the switch here to 'up' and board the ore car again. It will take you to Black Furrow.",
         "In Black Furrow, hike to the northern railhead and call for an ore car. It will take you to Rattlenook.",
-        "'This is how to reach the mines at Redrock.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre, and hike across it to the western railhead.",
+        "The scroll reads, 'This is how to reach the mines at Redrock.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre, and hike across it to the western railhead.",
         "Set the railhead switch here to 'up' and board the ore car. It will take you to the Redrock mines.",
-        "'How to get to Spiderleg.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the switch to 'up' and board the ore car again for Spiderleg. Good luck.",
-        "'This is how to reach the Stumbledowns.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the railhead switch here to 'up' and board the ore car. It will take you to Spiderleg.",
+        "The scroll reads, 'How to get to Spiderleg.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the switch to 'up' and board the ore car again for Spiderleg. Good luck.",
+        "The scroll reads, 'This is how to reach the Stumbledowns.' Continue reading?\n\nTake the ore car back to Hadro's Half Acre. Set the railhead switch here to 'up' and board the ore car. It will take you to Spiderleg.",
         "In Spiderleg, set the switch at the northern railhead to 'up'. Now this ore car will take you to Black Furrow.",
         "In Black Furrow, hike to the northern railhead, and ride the rails to Rattlenook.",
         "In Rattlenook, set the switch at the railhead to 'down'. Now this ore car will take you to Hourglass.",
@@ -89,7 +89,7 @@
       "title": "Red book",
       "source": "GPLDATA.GFF / GPL:161",
       "pages": [
-        "My entire life is devoted to our proud and magnificent king, and it is a life well spent. King Kalak is the embodiment of what Athas requires: a strong, direct ruler who brooks no half-measures in his subjects. After 1,000 years of efficient rule, one cannot argue with his success. I count myself privileged to serve him for my short lifetime -- as should everyone from the basest slave to the richest noble.\nYet, Kalak's greatness does not end with his strength. His wisdom is boundless, as could be seen in the construction of the ziggurat. If his detractors would look beyond the immediate hardships it causes, they would realize King Kalak is",
+        "{reader} flips to a page which catches {his/her} eye.\n\nMy entire life is devoted to our proud and magnificent king, and it is a life well spent. King Kalak is the embodiment of what Athas requires: a strong, direct ruler who brooks no half-measures in his subjects. After 1,000 years of efficient rule, one cannot argue with his success. I count myself privileged to serve him for my short lifetime -- as should everyone from the basest slave to the richest noble.\nYet, Kalak's greatness does not end with his strength. His wisdom is boundless, as could be seen in the construction of the ziggurat. If his detractors would look beyond the immediate hardships it causes, they would realize King Kalak is",
         "using the ziggurat to transform himself into the mightiest king on Athas. Soon, all will kneel before my magnificent patron.",
         "On the back page, {reader} notices what at first seems a water stain, but is actually a depiction of the statue of Kalak in front of the pyramid. Above the statue is a medallion with a curious design, and below it is a staircase.\n\nScribbled on one of the pages are the words: 'Two knocks and a rap to open the door.'"
       ]
@@ -122,7 +122,7 @@
       "title": "Brown book",
       "source": "GPLDATA.GFF / GPL:302",
       "pages": [
-        "Our spy confirms the templars of Kalak are pretentious buffoons, unsuited to worship at the feet of the Dragon. Therefore will I deceive these Tyrians into believing the Dragon will be their patron, and use them to help the Lord Warrior with his preparations. When their usefulness is past, they will all be put to the flame. Now the Lord Warrior sends our spy out to the hinterlands, to visit a tribe of jann. What the purpose may be, I do not know."
+        "The private journal of the Draxan high templar, Smid.\n\nMost of the journal is boring administrative detail.\n\nBut on one page you find evidence that the Draxans intended to betray the trust of the Tyrian templars.\n\nOur spy confirms the templars of Kalak are pretentious buffoons, unsuited to worship at the feet of the Dragon. Therefore will I deceive these Tyrians into believing the Dragon will be their patron, and use them to help the Lord Warrior with his preparations. When their usefulness is past, they will all be put to the flame. Now the Lord Warrior sends our spy out to the hinterlands, to visit a tribe of jann. What the purpose may be, I do not know."
       ]
     },
     {
@@ -131,7 +131,7 @@
       "title": "Scroll",
       "source": "GPLDATA.GFF / GPL:302",
       "pages": [
-        "First, the Lord Warrior's business with the jann.\n\nSecond, using the Tyrian templars to neutralize the Veiled Alliance.\n\nThirdly, preparing the place of Welcome Arrival for the Dragon of Ur Draxa."
+        "A scroll of the Draxan high templar, Smid, entitled 'Priorities.'\n\nFirst, the Lord Warrior's business with the jann.\n\nSecond, using the Tyrian templars to neutralize the Veiled Alliance.\n\nThirdly, preparing the place of Welcome Arrival for the Dragon of Ur Draxa."
       ]
     },
     {
@@ -140,7 +140,7 @@
       "title": "Book",
       "source": "GPLDATA.GFF / GPL:190",
       "pages": [
-        "My darling, please forgive me for my obsession. I have sought the ultimate for so long now that I can no longer tell one adventure from another, and time has little meaning.\n\nLong have I sought the ultimate, and it has been a hard journey indeed. An unseen force seems to hinder me night and day. Sometimes this force has gone so far as to slow time itself so the world moves in slow motion!",
+        "Prince of Pagnasta, By Trogari\n\nMy darling, please forgive me for my obsession. I have sought the ultimate for so long now that I can no longer tell one adventure from another, and time has little meaning.\n\nLong have I sought the ultimate, and it has been a hard journey indeed. An unseen force seems to hinder me night and day. Sometimes this force has gone so far as to slow time itself so the world moves in slow motion!",
         "On my last quest, this malicious spirit even stole some of my hard-earned items from my very hands! Never again did I see these items, and many paths were blocked because of the loss.\n\nRecently, I found myself in a new land! I must admit it was refreshing after the seeming eternity I spent in that alternate plane I often found myself. I was almost at my wits' end with that place.",
         "The citizenry of this new land seemed to be under a spell. They were very brief with me and offered almost no information as to what needed to be done. Many times their questions seemed more like statements.\n\nEven those that knew something seemed misinformed. One fellow asked that I visit Morgrath's tomb -- I looked for days and days for such a place, but I could never find it, nor did the fellow say any more about it.",
         "I became obsessed with exercise, and began to run and jump everywhere I went. I could write books on the amount of jumping I did, but I do not wish to bore anyone. Looking back on it, it was more tedium than excitement.\n\nAmidst all this running and jumping, I somehow saved this land! Had I blinked, I fear I would never have known! I swear this was the shortest quest I have ever undertaken. Even now I don't clearly know what I saved them from.",
@@ -154,7 +154,7 @@
       "title": "Book",
       "source": "GPLDATA.GFF / GPL:324",
       "pages": [
-        "...agon has come! Our... ...traitor... ...stolen the keys...\n\n...no choice... ...activate the watchers...\n\n...all will be destroyed. May... ...protect the..."
+        "There is very little left of this book. Only a fragment of text remains on one of the surviving pages.\n\n...agon has come! Our... ...traitor... ...stolen the keys...\n\n...no choice... ...activate the watchers...\n\n...all will be destroyed. May... ...protect the..."
       ]
     },
     {
@@ -198,7 +198,7 @@
       "title": "Book",
       "source": "GPLDATA.GFF / GPL:191",
       "pages": [
-        "... to the purpose of these, I can only begin to imagine. There are simple mechanical housings in all of them, and were I to carve one open, I would not be surprised to find it hollow.\n\nCould this have perhaps been some kind of fountain? Was this volcano ever filled with water instead? If they could be restored, there might be some significance found among their actions.\n\nI have become most fascinated with the beast. The most complex and unique of all of them, there is a way to access its inner workings, and I'm certain it has something to do with the eyes...."
+        "This book contains some of Sorval's notes. {reader} reads over the last entry in the book.\n\n... to the purpose of these, I can only begin to imagine. There are simple mechanical housings in all of them, and were I to carve one open, I would not be surprised to find it hollow.\n\nCould this have perhaps been some kind of fountain? Was this volcano ever filled with water instead? If they could be restored, there might be some significance found among their actions.\n\nI have become most fascinated with the beast. The most complex and unique of all of them, there is a way to access its inner workings, and I'm certain it has something to do with the eyes...."
       ]
     },
     {
@@ -207,7 +207,7 @@
       "title": "Book",
       "source": "GPLDATA.GFF / GPL:191",
       "pages": [
-        "The interior of the musician, from my tests, is hollow, with most of the space taken up by large chambers and very few gears. There is a hole for air in the back of it and what looks to be a pump within.\n\nCould it be that the musician used water to pump in air and divert it through the chambers to make music? I see no other answer. This must truly have been a spectacular creation.",
+        "This book is written in Sorval's flowing script. It outlines his research on the statues and their workings.\n\nThe interior of the musician, from my tests, is hollow, with most of the space taken up by large chambers and very few gears. There is a hole for air in the back of it and what looks to be a pump within.\n\nCould it be that the musician used water to pump in air and divert it through the chambers to make music? I see no other answer. This must truly have been a spectacular creation.",
         "Unfortunately, the musician fared badly from the magma, and many of the lower chambers are half-filled with solid rock, so I cannot go any further with it.",
         "As to what this represented, I believe it was peace, or healing. The figure is clearly connected with nature, as is observed from the branch it carries and the laurel around its brow.\n\nAs to its workings, this statue had the least amount of movement -- only the head and arms are jointed. I cannot begin to even guess at its role in the play.",
         "The beast is indeed the central one of all of them. I feel that it must represent fear, or some other idea that its creators felt embodied something terrible and feared.\n\nAll of the other statues look as if they are made to react to the beast. Whoever designed them was indeed a genius -- not only artistically, but mechanically. Sketches of its researched workings are in my journal.",
@@ -228,7 +228,7 @@
       "title": "Book",
       "source": "GPLDATA.GFF / GPL:191",
       "pages": [
-        "I could not believe it when I went to talk to Galinix, and found him mixing potions and chemicals in the meditation chamber! He immediately became angry and threatened me!\n\nGalinix has always been second in everything, and I think that he wants to be in charge so badly that he would kill even Nortemus to get it. I fear for Nortemus, but doubt he will believe me.",
+        "This journal entry is dated two days before Sorval's death.\n\nI could not believe it when I went to talk to Galinix, and found him mixing potions and chemicals in the meditation chamber! He immediately became angry and threatened me!\n\nGalinix has always been second in everything, and I think that he wants to be in charge so badly that he would kill even Nortemus to get it. I fear for Nortemus, but doubt he will believe me.",
         "I will confront Galinix and try to talk him out of this. Already I begin to fear for myself, as I doubt Galinix can trust me not to tell Nortemus. I will hide this entry in hopes that someone finds it.\n\nThat is, if I die, which seems very likely at this point. Galinix must be stopped before he can kill Nortemus -- Galinix does not have the knowledge to control the seal!",
         "Were he to become keeper, the volcano would surely erupt, and all of us would be killed in his foolish quest for power."
       ]

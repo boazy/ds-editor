@@ -47,10 +47,38 @@ public sealed class SaveGameCodecTests
         Assert.Equal(3, redBook.Pages.Count);
         Assert.EndsWith("they would realize King Kalak is", redBook.Pages[0]);
         Assert.StartsWith("using the ziggurat", redBook.Pages[1]);
+        Assert.StartsWith(
+            "{reader} flips to a page which catches {his/her} eye.",
+            redBook.Pages[0]);
 
         var routeScroll = ravager[30028];
         Assert.Equal(24, routeScroll.Pages.Count);
         Assert.Contains("\n\nTake the ore car", routeScroll.Pages[0], StringComparison.Ordinal);
+        Assert.StartsWith("The scroll reads, ", routeScroll.Pages[0]);
+        Assert.StartsWith("The scroll reads, ", routeScroll.Pages[2]);
+        Assert.StartsWith("The scroll reads, ", routeScroll.Pages[17]);
+
+        Assert.StartsWith(
+            "{reader} turns the pages of the tome until",
+            ravager[3008].Pages[0]);
+        Assert.StartsWith(
+            "{reader} turns the pages of the tome until",
+            ravager[3008].Pages[9]);
+        Assert.StartsWith("You turn to page 37.", ravager[3121].Pages[1]);
+        Assert.StartsWith("Solurnis's spellbook.", ravager[3213].Pages[0]);
+        Assert.StartsWith(
+            "The private journal of the Draxan high templar, Smid.",
+            ravager[30038].Pages[0]);
+        Assert.StartsWith(
+            "A scroll of the Draxan high templar, Smid, entitled 'Priorities.'",
+            ravager[30039].Pages[0]);
+        Assert.StartsWith("Prince of Pagnasta, By Trogari", ravager[30043].Pages[0]);
+        Assert.StartsWith("There is very little left of this book.", ravager[30058].Pages[0]);
+        Assert.StartsWith("This book contains some of Sorval's notes.", ravager[30064].Pages[0]);
+        Assert.StartsWith("This book is written in Sorval's flowing script.", ravager[30065].Pages[0]);
+        Assert.StartsWith(
+            "This journal entry is dated two days before Sorval's death.",
+            ravager[30066].Pages[0]);
         Assert.False(ravager.ContainsKey(3120));
         Assert.False(ravager.ContainsKey(3250));
     }

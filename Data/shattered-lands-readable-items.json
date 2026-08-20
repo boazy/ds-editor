@@ -6,7 +6,7 @@
       "objectId": 30046,
       "category": "Book",
       "title": "Keldar's Book",
-      "source": "GPLDATA.GFF / GPL:76",
+      "source": "GPLDATA.GFF / GPL:52",
       "pages": [
         "Most of the pages contain an endless list of names, scrawled haphazardly in no order that you can perceive. The final journal entries are the only ones that catch your eye.\n\n{reader}\nYou notice that your names have been crossed out. Following that, there is only one other name, or, rather part of one.\n\nKeld...."
       ]
@@ -15,7 +15,7 @@
       "objectId": 30048,
       "category": "Book",
       "title": "Book of Focuses",
-      "source": "GPLDATA.GFF / GPL:138",
+      "source": "GPLDATA.GFF / GPL:81",
       "pages": [
         "Opening this book, you see that it is concerned with the creation, use of, and destruction of power focuses. You flip to a passage in the book and begin reading....",
         "...have shown that focuses have classically been amulets or staves that are invoked to grant favors. However, with more materials becoming available, the design of focuses is changing rapidly.\n\nOne great step in the evolution of focuses has been the use of common objects that one would expect to find in any house on Athas. This way, it is not obvious from where the wizard's power comes.\n\nI have even heard tales of furniture being used as focuses, but it is unlikely. How could a piece of furniture possess the polished surfaces that are required of a focus? Speculations abound. One object with....",
@@ -27,7 +27,7 @@
       "objectId": 30051,
       "category": "Book",
       "title": "Book of Guidance",
-      "source": "GPLDATA.GFF / GPL:96",
+      "source": "GPLDATA.GFF / GPL:81",
       "pages": [
         "All of the pages in this book have been crossed out, save one. A single faded inscription is all that remains:",
         "When dealing with direction:\n\nEvery Search, Not Warranted, Earns Naught. -- Nilragor"
@@ -50,7 +50,7 @@
       "objectId": 30115,
       "category": "Scroll",
       "title": "Scroll",
-      "source": "GPLDATA.GFF / GPL:99",
+      "source": "GPLDATA.GFF / GPL:126",
       "pages": [
         "The scroll, written with a meticulous hand, is worm-eaten and the edges are frayed where rats have gnawed it. However, {reader} can still read much of it.",
         "I have found my brother's lair, fiendishly hidden beneath a pool of water. Soon, I will confront Dagolar with his evil and the abominations he creates. He cannot refuse his own brother!",

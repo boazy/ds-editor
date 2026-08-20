@@ -22,6 +22,8 @@
                     Stretch="UniformToFill" />
         <ImageBrush x:Key="ParchmentGround" Source="avares://DarkSunSaveEditor/Assets/parchment-background.webp"
                     Stretch="UniformToFill" />
+        <ImageBrush x:Key="ReaderParchmentGround" Source="avares://DarkSunSaveEditor/Assets/reader-parchment.webp"
+                    Stretch="UniformToFill" />
         <ControlTheme x:Key="{x:Type controls:ItemSlotControl}" TargetType="controls:ItemSlotControl">
             <Setter Property="Template">
                 <ControlTemplate>
