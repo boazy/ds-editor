@@ -11,7 +11,6 @@
   <ItemGroup>
     <Folder Include="Models\" />
     <AvaloniaResource Include="Assets\**" />
-    <EmbeddedResource Include="Data\*.json" />
     <Compile Remove="tests/**/*.cs" />
     <None Remove="tests/**" />
   </ItemGroup>

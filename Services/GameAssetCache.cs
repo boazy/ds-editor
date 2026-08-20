@@ -9,13 +9,19 @@ public sealed class GameAssetCache
     private readonly string _cacheDirectory;
 
     public GameAssetCache(GameInstall install)
+        : this(
+            install,
+            Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "DarkSunSaveEditor",
+                "cache"))
     {
-        var root = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "DarkSunSaveEditor",
-            "cache");
-        Directory.CreateDirectory(root);
-        _cacheDirectory = Path.Combine(root, Fingerprint(install));
+    }
+
+    internal GameAssetCache(GameInstall install, string cacheRoot)
+    {
+        Directory.CreateDirectory(cacheRoot);
+        _cacheDirectory = Path.Combine(cacheRoot, Fingerprint(install));
         Directory.CreateDirectory(_cacheDirectory);
     }
 

@@ -341,6 +341,7 @@ public sealed class AbilityGroup(
 public sealed partial class ItemCatalogEntry : ObservableObject
 {
     [ObservableProperty] private Bitmap? icon;
+    [ObservableProperty] private ReadableItemText? readableText;
     [ObservableProperty] private string displayName = string.Empty;
 
     public required int Id { get; init; }
@@ -348,12 +349,12 @@ public sealed partial class ItemCatalogEntry : ObservableObject
     public required string Subtitle { get; init; }
     public required byte[] DefaultPayload { get; init; }
     public required ItemDefinition? Definition { get; init; }
-    public required ReadableItemText? ReadableText { get; init; }
     public int ResourceId => Math.Abs(Id);
     public bool HasMappedDisplayName =>
         !string.Equals(OriginalName, DisplayName, StringComparison.Ordinal);
     public bool IsReadable => ReadableText is { Pages.Count: > 0 };
     partial void OnDisplayNameChanged(string value) => OnPropertyChanged(nameof(HasMappedDisplayName));
+    partial void OnReadableTextChanged(ReadableItemText? value) => OnPropertyChanged(nameof(IsReadable));
 }
 
 public sealed partial class PartyMember : ObservableObject

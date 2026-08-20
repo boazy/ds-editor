@@ -1,4 +1,5 @@
 ﻿using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 using System.Text;
 using DarkSunSaveEditor.Models;
 using DarkSunSaveEditor.Services;
@@ -31,57 +32,73 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
-    public void ReadableItemCataloguesAreGameSpecificAndPreserveDocumentOrder()
+    public void ReadableItemsAreExtractedFromRuntimeGameScriptsAndCachedByGameData()
     {
-        var shattered = ReadableItemCatalog.For(GameKind.ShatteredLands);
-        var ravager = ReadableItemCatalog.For(GameKind.WakeOfTheRavager);
+        using var directory = new TempDirectory();
+        var cacheRoot = Path.Combine(directory.Path, "cache");
+        const int readableObjectId = 30_000;
+        WriteReadableGameData(directory.Path, readableObjectId, "First runtime page.");
+        var items = new[]
+        {
+            ReadableCandidate(readableObjectId, "Book"),
+            ReadableCandidate(30_001, "Scroll"),
+            ReadableCandidate(30_002, "Key"),
+        };
+        GameInstall install = new RavagerInstall(directory.Path);
 
-        Assert.Equal(7, shattered.Count);
-        Assert.Equal(18, ravager.Count);
-        Assert.Equal(5, shattered[30055].Pages.Count);
-        Assert.StartsWith("You unroll the moldy scroll", shattered[30055].Pages[0]);
-        Assert.False(shattered.ContainsKey(30032));
+        var first = new ReadableItemCatalog(install, cacheRoot).Load(items);
 
-        var redBook = ravager[30032];
-        Assert.Equal("Red book", redBook.Title);
-        Assert.Equal(3, redBook.Pages.Count);
-        Assert.EndsWith("they would realize King Kalak is", redBook.Pages[0]);
-        Assert.StartsWith("using the ziggurat", redBook.Pages[1]);
-        Assert.StartsWith(
-            "{reader} flips to a page which catches {his/her} eye.",
-            redBook.Pages[0]);
+        var readable = Assert.Single(first);
+        Assert.Equal(readableObjectId, readable.Key);
+        Assert.Equal(["First runtime page."], readable.Value.Pages);
+        Assert.Single(Directory.GetFiles(cacheRoot, "readable-items-v22.json", SearchOption.AllDirectories));
 
-        var routeScroll = ravager[30028];
-        Assert.Equal(24, routeScroll.Pages.Count);
-        Assert.Contains("\n\nTake the ore car", routeScroll.Pages[0], StringComparison.Ordinal);
-        Assert.StartsWith("The scroll reads, ", routeScroll.Pages[0]);
-        Assert.StartsWith("The scroll reads, ", routeScroll.Pages[2]);
-        Assert.StartsWith("The scroll reads, ", routeScroll.Pages[17]);
+        WriteReadableGameData(directory.Path, readableObjectId, "Second, longer runtime page.");
+        var refreshed = new ReadableItemCatalog(install, cacheRoot).Load(items);
 
-        Assert.StartsWith(
-            "{reader} turns the pages of the tome until",
-            ravager[3008].Pages[0]);
-        Assert.StartsWith(
-            "{reader} turns the pages of the tome until",
-            ravager[3008].Pages[9]);
-        Assert.StartsWith("You turn to page 37.", ravager[3121].Pages[1]);
-        Assert.StartsWith("Solurnis's spellbook.", ravager[3213].Pages[0]);
-        Assert.StartsWith(
-            "The private journal of the Draxan high templar, Smid.",
-            ravager[30038].Pages[0]);
-        Assert.StartsWith(
-            "A scroll of the Draxan high templar, Smid, entitled 'Priorities.'",
-            ravager[30039].Pages[0]);
-        Assert.StartsWith("Prince of Pagnasta, By Trogari", ravager[30043].Pages[0]);
-        Assert.StartsWith("There is very little left of this book.", ravager[30058].Pages[0]);
-        Assert.StartsWith("This book contains some of Sorval's notes.", ravager[30064].Pages[0]);
-        Assert.StartsWith("This book is written in Sorval's flowing script.", ravager[30065].Pages[0]);
-        Assert.StartsWith(
-            "This journal entry is dated two days before Sorval's death.",
-            ravager[30066].Pages[0]);
-        Assert.False(ravager.ContainsKey(3120));
-        Assert.False(ravager.ContainsKey(3250));
+        Assert.Equal(["Second, longer runtime page."], refreshed[readableObjectId].Pages);
+        Assert.Equal(2, Directory.GetFiles(cacheRoot, "readable-items-v22.json", SearchOption.AllDirectories).Length);
     }
+
+    [Fact]
+    public void MultiPartNarrativeIsRecognizedWithoutDocumentKeywords()
+    {
+        using var directory = new TempDirectory();
+        const int readableObjectId = 30_003;
+        var expected = new[]
+        {
+            new string('A', 180),
+            new string('B', 180),
+            new string('C', 180),
+        };
+        WriteReadableGameData(directory.Path, readableObjectId, expected);
+        var items = new[] { ReadableCandidate(readableObjectId, "Scroll") };
+
+        var result = new ReadableItemCatalog(
+            new RavagerInstall(directory.Path),
+            Path.Combine(directory.Path, "cache")).Load(items);
+
+        Assert.Equal(expected, result[readableObjectId].Pages);
+    }
+
+
+    [Fact]
+    public void ReadableMenuBranchIsSelectedWithoutExecutingTheScript()
+    {
+        using var directory = new TempDirectory();
+        const int readableObjectId = 30_004;
+        WriteMenuReadableGameData(directory.Path, readableObjectId, "Installed runtime secret.");
+        var items = new[] { ReadableCandidate(readableObjectId, "Book") };
+
+        var result = new ReadableItemCatalog(
+            new RavagerInstall(directory.Path),
+            Path.Combine(directory.Path, "cache")).Load(items);
+
+        Assert.Equal(
+            ["Installed runtime secret."],
+            result[readableObjectId].Pages);
+    }
+
 
     [Fact]
     public void RavagerDiscoveryUsesCompanionCharacterStateFromSelectedSaveDirectory()
@@ -814,6 +831,99 @@ public sealed class SaveGameCodecTests
 
     private static uint ReadUInt32(ReadOnlySpan<byte> bytes, int offset) =>
         BinaryPrimitives.ReadUInt32LittleEndian(bytes[offset..]);
+
+    private static ItemCatalogEntry ReadableCandidate(int objectId, string name) => new()
+    {
+        Id = -objectId,
+        OriginalName = name,
+        DisplayName = name,
+        Subtitle = string.Empty,
+        DefaultPayload = [],
+        Definition = null,
+    };
+
+    private static void WriteReadableGameData(string root, int objectId, params string[] pages)
+    {
+        var master = new byte[]
+        {
+            0x6d,
+            0x00, 0x01,
+            0x00, 0x07,
+            0x91, checked((byte)(objectId >> 8)), (byte)(objectId & 0xff),
+        };
+        var script = new List<byte> { 0x19 };
+        foreach (var page in pages)
+        {
+            script.AddRange([0x4f, 0x00, 0x62, 0x92, 0x05]);
+            script.AddRange(CompressGplString(page));
+            script.AddRange([0x4f, 0x00, 0x62, 0x86, 0x02]);
+        }
+        script.Add(0x31);
+        File.WriteAllBytes(
+            Path.Combine(root, "GPLDATA.GFF"),
+            BuildGff(new Chunk("MAS ", 1, master), new Chunk("GPL ", 7, script.ToArray())));
+    }
+
+    private static void WriteMenuReadableGameData(string root, int objectId, string page)
+    {
+        var master = new byte[]
+        {
+            0x6d,
+            0x00, 0x01,
+            0x00, 0x07,
+            0x91, checked((byte)(objectId >> 8)), (byte)(objectId & 0xff),
+        };
+        var script = new List<byte> { 0x19 };
+        script.AddRange([0x4f, 0x00, 0x62, 0x92, 0x05]);
+        script.AddRange(CompressGplString("Journal."));
+        script.Add(0x48);
+        AddMenuText(script, "Choose an action.");
+        AddMenuText(script, "Open it.");
+        var openTargetOffset = script.Count;
+        script.AddRange([0x00, 0x00, 0x00, 0x01]);
+        AddMenuText(script, "Leave it.");
+        var leaveTargetOffset = script.Count;
+        script.AddRange([0x00, 0x00, 0x00, 0x01]);
+        script.AddRange([0x4f, 0x00, 0x62, 0x86, 0x03, 0x31]);
+
+        var openTarget = script.Count;
+        script.AddRange([0x4f, 0x00, 0x62, 0x92, 0x05]);
+        script.AddRange(CompressGplString(page));
+        script.AddRange([0x4f, 0x00, 0x62, 0x86, 0x02, 0x15]);
+        var leaveTarget = script.Count;
+        script.Add(0x15);
+        BinaryPrimitives.WriteUInt16BigEndian(
+            CollectionsMarshal.AsSpan(script).Slice(openTargetOffset, 2),
+            checked((ushort)openTarget));
+        BinaryPrimitives.WriteUInt16BigEndian(
+            CollectionsMarshal.AsSpan(script).Slice(leaveTargetOffset, 2),
+            checked((ushort)leaveTarget));
+        File.WriteAllBytes(
+            Path.Combine(root, "GPLDATA.GFF"),
+            BuildGff(new Chunk("MAS ", 1, master), new Chunk("GPL ", 7, script.ToArray())));
+    }
+
+    private static void AddMenuText(List<byte> script, string value)
+    {
+        script.AddRange([0x92, 0x05]);
+        script.AddRange(CompressGplString(value));
+    }
+
+    private static byte[] CompressGplString(string value)
+    {
+        var bits = new List<byte>();
+        foreach (var character in Encoding.ASCII.GetBytes(value).Append((byte)0x03))
+            for (var bit = 6; bit >= 0; bit--)
+                bits.Add((byte)((character >> bit) & 1));
+        while (bits.Count % 8 != 0)
+            bits.Add(0);
+        return bits
+            .Chunk(8)
+            .Select(chunk => chunk
+                .Select((bit, index) => (byte)(bit << (7 - index)))
+                .Aggregate((byte)0, (result, bit) => (byte)(result | bit)))
+            .ToArray();
+    }
 
     private static void CreateDetectedGameFiles(string root, GameKind kind)
     {

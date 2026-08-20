@@ -33,6 +33,8 @@ public sealed class GameDataCatalog
     private readonly Lazy<string[]> _spellNames;
     private readonly Lazy<string[]> _psionicNames;
     private readonly Lazy<IReadOnlyList<ItemCatalogEntry>> _itemCatalog;
+    private IReadOnlyDictionary<int, ReadableItemText> _readableItems =
+        new Dictionary<int, ReadableItemText>();
 
     public GameDataCatalog(GameInstall install)
     {
@@ -68,7 +70,11 @@ public sealed class GameDataCatalog
     public GameKind GameKind => _install.Kind();
 
     public ItemCatalogEntry? FindItem(int id) => ItemCatalog.FirstOrDefault(item => item.Id == id);
-    public ReadableItemText? FindReadableItem(int id) => ReadableItemCatalog.Find(GameKind, id);
+    public ReadableItemText? FindReadableItem(int id)
+    {
+        _ = ItemCatalog;
+        return _readableItems.GetValueOrDefault(Math.Abs(id));
+    }
 
     public string DisplayItemName(
         int id,
@@ -300,10 +306,16 @@ public sealed class GameDataCatalog
             .ToArray();
     }
 
-    private IReadOnlyList<ItemCatalogEntry> LoadItemCatalog() =>
-        _install.Kind() == GameKind.WakeOfTheRavager
+    private IReadOnlyList<ItemCatalogEntry> LoadItemCatalog()
+    {
+        var catalog = _install.Kind() == GameKind.WakeOfTheRavager
             ? LoadRavagerItemCatalog()
             : LoadShatteredLandsItemCatalog();
+        _readableItems = new ReadableItemCatalog(_install, _cache).Load(catalog);
+        foreach (var item in catalog)
+            item.ReadableText = _readableItems.GetValueOrDefault(item.ResourceId);
+        return catalog;
+    }
 
     private IReadOnlyList<ItemCatalogEntry> LoadRavagerItemCatalog()
     {
@@ -411,7 +423,6 @@ public sealed class GameDataCatalog
             Subtitle = string.Join(" · ", details),
             DefaultPayload = payload,
             Definition = definition,
-            ReadableText = FindReadableItem(id),
         };
     }
 

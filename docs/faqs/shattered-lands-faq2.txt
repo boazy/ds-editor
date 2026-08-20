@@ -1,0 +1,3648 @@
+***************************************
+*  DARK SUN: SHATTERED LANDS (V1.07)  *
+***************************************
+
+=======================
+=  TABLE OF CONTENTS  =
+=======================
+
+1. INTRODUCTION AND VERSION HISTORY
+2. GAMEPLAY MECHANICS
+    2.1 FUNDAMENTALS
+    2.2 RACES
+    2.3 CLASSES
+    2.4 WEAPONS AND ARMOUR
+    2.5 MAGIC
+        2.5.1 GENERAL RULES
+        2.5.2 PRESERVER MAGIC
+        2.5.3 CLERICAL MAGIC
+    2.6 PSIONICS
+    2.7 BUILDING A PARTY
+    2.8 DIFFICULTY SETTINGS
+    2.9 MAGIC SCROLLS AND PSIONIC BRACELET LIST
+    2.10 GENERAL TIPS
+    2.11 CHEATS
+3. WALKTHROUGH
+    3.0 QUICK NOTES
+    3.1 ARENA + SLAVE PENS
+    3.2 ESCAPE
+    3.3 SEWERS
+    3.4 DAGOLAR'S TUNNELS
+    3.5 FIELDS
+    3.6 WHITE SANDS
+    3.7 TEAQUETZL VILLAGE
+    3.8 RED SANDS PLATEAU
+    3.9 WAGON TRAIN
+    3.10 SAND OASIS
+    3.11 ELVEN SLAVERS
+    3.12 ELVEN CARAVAN
+    3.13 MESSENGER ROUTE
+    3.14 HOT SPRINGS
+    3.15 GEDRON VILLAGE
+    3.16 SILT SEA SSURANS
+    3.17 SILT SEA SUMMONING
+    3.18 SALT OASIS
+    3.19 NAZCA LINES
+    3.20 CEDRILTE VILLAGE
+    3.21 UNDERMOUNTAIN
+    3.22 LOWER CASTLE
+    3.23 UPPER CASTLE
+    3.24 SUBTERRANEAN TEMPLE
+    3.25 SSURAN RUINS
+    3.26 WYRM BELLY
+    3.27 WYRM TEMPLE
+    3.28 WYRM SCHOOL
+    3.29 LAVA RIFTS
+    3.30 GEMFIELDS
+    3.31 CAPTURED GLADIATORS
+    3.32 PALACE RUINS
+    3.33 THE FINAL BATTLE
+4. ITEM IMPORT LIST
+
+
+
+
+=========================================
+=  1. INTRODUCTION AND VERSION HISTORY  =
+=========================================
+
+Dark Sun: Shattered Lands is special, as one of the few ways you can experience
+Dark Sun in a video game. While the start is linear, it doesn't take too long
+before the world opens up, allowing you to explore freely. I did beat this back
+in the day, but I felt like revisiting this again after chatting about this
+with a friend. I also realized that I've never really used Psionics or thought
+much about the mechanics, so I figured I'd put up my thoughts and experiences
+with this. This was played on GOG's version with BALANCED difficulty.
+
+Some of the information here is taken from the manual for Wake of the Ravager,
+which is the sequel to Shattered Lands. Some of the other information is what
+I've found from the AD&D 2nd Edition's Player's Handbook and the Dark Sun
+Campaign guide, as well as The Complete Psionicist's Handbook.
+
+EDIT: This is probably the closest to the final version, since I've just beaten
+Wake of the Ravager and am done with everything I can think of that I wanted to
+check on for Shattered Lands.
+
+I strongly recommend reading section 2.3 CLASSES if you're looking to import
+your party over to the sequel, Wake of the Ravager. There's a few points on how
+that game is built which may affect your characters' level limits.
+
+I didn't initially track the updates for this, but there have been more and
+more things added over time as I've learned more about Shattered Lands and
+Wake of the Ravager, so I figured I'd at least start now. If this is not your
+first time checking out the FAQ, I suggest reading the version history
+immediately below so you can quickly determine what's changed. It's not precise
+for the entries earlier than the 18th of April 2024 as I'm just going off
+memory, but it's the best I can provide.
+
+1.09 [18th November 2024]
+    * 3.12 ELVEN CARAVAN
+      - clarified instructions on how to find the chest near Kel's wagon
+1.08 [6th November 2024]
+    * 2.9 MAGIC SCROLLS AND PSIONIC BRACELET LIST
+      - updated a spell that was found in Wake of the Ravager recently (credit
+        to UndeadHalfOrc)
+1.07 [30th April 2024]
+    * 2.5.2 PRESERVER MAGIC
+      - added an observation regarding Mirror Image
+    * 2.9 MAGIC SCROLLS AND PSIONIC BRACELET LIST
+      - updated a spell I missed in the list from Wake of the Ravager
+1.06 [28th April 2024]
+    * 2.5.2 PRESERVER MAGIC
+      - discovered that Minor Globe of Invulnerability also prevents friendly
+        low level magic from affecting the target
+1.05 [26th April 2024]
+    * 3.6 WHITE SANDS
+      - Additional information regarding a bug that affects the final battle
+        (credit to Neroon)
+    * 3.33 THE FINAL BATTLE
+      - Additional information regarding bugs during the final battle (credit
+        to Neroon)    
+1.04 [18th April 2024]
+    * 3.2 ESCAPE
+      - Escaping without raising the alarm grants 8,000 experience instead of
+        5,000 (credit to Neroon)
+1.03 [15th April 2024]
+    * 2.5.3 CLERICAL MAGIC
+      - Water of Life does not work as described but instead works like Heal
+        (credit to GHostLPs)
+    * 2.10 GENERAL TIPS
+      - added details on the effects of Hold Person/Monster
+1.02 [1st April 2024]
+    * 2.5.2 PRESERVER MAGIC
+      - Added the effects of Enlarge (credit to GHostLPs)
+    * 2.5.3 CLERICAL MAGIC      
+      - Added the effects of Blood Flow when used offensively (credit to
+        GHostLPs)
+1.01 [25th March 2024]
+    - Discovered that Blood Flow has to target a fellow party member on the map
+      as opposed to Cure spells that can just heal within the menu
+1.00 [?? December 2023 to ?? March 2024]
+    - Initial FAQ + some minor updates
+
+GHostLPs' YouTube channel can be found at https://www.youtube.com/@GHostLPs
+
+
+
+
+===========================
+=  2. GAMEPLAY MECHANICS  =
+===========================
+
+----------------------
+|  2.1 FUNDAMENTALS  |
+----------------------
+
+The PDFs of the rulebooks are all over the internet so you should read those
+for more detail. I'll cover some of it here where convenient. This game is
+based off AD&D 2nd Edition's Dark Sun setting, with some slight.
+
+There are six Ability Scores. The maximum is generally 20, adjusted by racial
+modifiers. STRENGTH (STR) increases melee damage and melee attack accuracy.
+You'll want this as high as possible on your melee characters (which just might
+be everyone). There's a mention of it affecting encumbrance in the manual.
+However, there's nothing that tracks it in game, so it's likely this doesn't
+matter. This may, of course, be due to the high Strength scores available to
+your party.
+
+DEXTERITY (DEX) affects your ranged hit bonus as well as Armor Class. Normally,
+it affects combat initiative but it's not mentioned in the manual either.
+
+CONSTITUTION (CON) increases your Hit Points (HP) but you only get up to +2 HP
+per character level for non-Fighters. An CON of 16 and higher grants (CON-15)
+bonus Psionic Strength Points (PSP).
+
+INTELLIGENCE (INT) doesn't seem to matter for spellcasters here, but an INT of
+16 and higher also grants (INT-15) bonus Psionic Strength Points (PSP). WISDOM
+(WIS) gets Clerics and Druids bonus spells while also dramatically increasing
+your PSP . Going from a Wisdom of 14 to 15 gives you +20 PSP, with another +2
+PSP per extra point of Wisdom after (+3 if you're a Psionicist).
+
+CHARISMA (CHA) is supposedly checked once? According to the cluebook. There's
+another spot where it might be checked. No way of telling for sure though.
+
+Assuming you don't intend to modify all your ability scores to maximum, the
+important breakpoints are 7 and 15. At 7, you start seeing penalties and at
+15, you start seeing bonuses. However, I don't think you can get a score lower
+than 8 here.
+
+You are supposed to have a To Hit Armor Class 0 (THAC0) score and Armor Class
+(AC). THAC0 reflects the accuracy of your attacks and is based off your
+character level and class. When attacking, you take the THAC0 of the attacker
+and subtract the AC of the target from it. You will need to roll 1d20 and add
+all applicable bonuses to hit and subtract any applicable penalties as well,
+if you score a total higher than that target number, you hit.
+
+This means the odds of hitting a target is equal to
+
+5 x (21 - attacker's THAC0 + target's AC + bonuses - penalties) %
+
+For example, a character with a THAC0 of 17 shoots a target with an AC
+of 5 and has a +2 bonus for high DEX, so the odds of hitting are:
+
+5 x (21 - 17 + 5 + 2) = 55%
+
+I'm not sure if the game has automatic hits from rolling a 20 and automatic
+misses from rolling a 1.
+
+I'm also not sure if weapons have range penalties for distance, though they
+do have effective max ranges. However, unlike the other AD&D games, this game
+doesn't display your THAC0 score, so you can only guess at what it is.
+
+As the manual doesn't provide detailed information on Strength, Dexterity and
+Constitution bonuses, I've included what I found from the AD&D 2nd Edition
+Player's Handbook below. The values do line up for the obvious ones we can see
+from our character sheets (damage bonus from Strength, AC bonus from Dexterity
+and HP bonus from Constitution), so I've added the other information as well. I
+don't know if those are correct, but hopefully they are. Based on these tables,
+19 is the best breakpoint for stats, with only Strength being valuable enough
+to go higher reliably. Dexterity and Constitution only matter again at 21.
+
+I've also included the Cleric bonus spells from Wisdom table that was included
+in the manual for Ravager. Every point of Wisdom you can get for your Cleric
+(or Druid) is great.
+
+-----------------------------------------------
+    STRENGTH      DAMAGE BONUS    MELEE BONUS
+-----------------------------------------------
+       17               1              1
+       18               4              2
+       19               7              3
+       20               8              3
+       21               9              4
+       22              10              4
+       23              11              5
+       24              12              6
+       25              14              7
+-----------------------------------------------
+
+You can't roll lower than 17 for Strength apparently. A Strength of 18 here is
+the equivalent of 18/76-90 Strength. The damage bonus values are correct. I
+have no way of verifying the hit bonus.
+
+----------------------------------------------------------
+    DEXTERITY      AC BONUS    RANGED+INITIATIVE BONUS
+----------------------------------------------------------
+       15              1                  0
+       16              2                  1
+       17              3                  2
+       18              4                  2
+       19              4                  3
+       20              4                  3
+       21              5                  4
+       22              5                  4
+       23              5                  4
+       24              6                  5
+       25              6                  5
+----------------------------------------------------------
+
+I can confirm the AC bonuses for Dexterity, but I can't confirm the bonuses to
+ranged attack and initiative.
+
+--------------------------------------------
+    WISDOM        CLERIC BONUS SPELLS
+              L1  L2  L3  L4  L5  L6  L7
+--------------------------------------------
+      13       1   -   -   -   -   -   -
+      14       2   -   -   -   -   -   -
+      15       2   1   -   -   -   -   -
+      16       2   2   -   -   -   -   -
+      17       2   2   1   -   -   -   -
+      18       2   2   1   1   -   -   -
+      19       3   2   1   2   -   -   -
+      20       3   3   1   3   -   -   -
+      21       3   3   2   3   1   -   -
+      22       3   3   2   4   2   -   -
+      23       3   3   2   4   4   -   -
+      24       3   3   2   4   4   2   -
+      25       3   3   2   4   4   3   1
+--------------------------------------------
+
+Interesting that they really don't give you many bonus spell slots for level 3
+magic, I wonder why.
+
+-------------------------------------------------
+    CONSTITUTION      HP BONUS    POISON SAVE
+-------------------------------------------------
+         15               1            0
+         16               2            0
+         17               3            0
+         18               4            0
+         19               5            1
+         20               5            1
+         21               6            2
+         22               6            2
+         23               6            3
+         24               7            3
+         25               7            4
+-------------------------------------------------
+
+I can't confirm the HP bonuses past a Constitution of 22, nor the Poison saves.
+
+
+
+---------------
+|  2.2 RACES  |
+---------------
+
+There are eight races in total, which are as follows:
+
+(1) Human - No class restrictions, no ability score adjustments.
+(2) Dwarf - Can't be Druids, Preservers or Rangers. +1 STR -1 DEX +2 CON -2 CHA
+(3) Elves - Can't be Druids. +1 INT +2 DEX -1 WIS -2 CON
+(4) Half-Elves - Basically Humans but can multi-class (but can't dual class).
+    +1 DEX -1 CON
+(5) Half Giants - Can't be Druid, Preservers or Thieves. They also get double
+    the amount of HP on their HP rolls. +4 STR -2 IN -2 WIS +2 CON -2 CHA
+(6) Halflings - Can't be Preservers. -2 STR +2 DEX +2 WIS -1 CON -1 CHA
+(7) Muls - Can't be Preservers or Rangers. +2 STR -1 INT +1 CON -2 CHA
+(8) Thri-Kreen - Can't be Preservers or Thieves. Cannot wear any armour or use
+    any accessories, though they get a base AC of 5 to make up for that. They
+    have an additional bite attack in melee that does 1d4+1 + strength bonus.
+    This bite can inflict paralysis. According to pen-and-paper rules, this
+    comes in at level 5, and this seems to be correct here too. This paralysis
+    works even on targets that don't take actual damage from the bite as long
+    as they fail their saving throw, which is pretty nice.
+
+    Unarmed Thri-Kreen actually do 4 attacks per round at 1d4 each (other races
+    do only 1 attack at 1d2, modified by Fighter multiple attack bonuses). I
+    suspect that these attacks are not treated as dual wielding, though I have
+    no way to tell for sure. These attacks are, however, not increased by
+    Fighter multiple attacks bonuses.
+
+    In pen-and-paper, they get an ability to dodge missile attacks at level 7,
+    with a success rate of 85% (-5% for every enchanted +1 from the attack). I
+    don't know if that is present here as well. -1 INT +2 DEX +1 WIS -2 CHA
+
+All races except humans can multi-class. This means that they advance in all
+their classes at the same time, with any experience gained divided equally
+among the classes. A Fighter/Cleric that earns 3,000 experience would get 1,500
+for each class while a Fighter/Cleric/Thief earning the same amount would get
+1,000 towards each class instead. Upon leveling up, they gain half of their
+usual HP gains (or one third for that class if triple-classed) but have full
+abilities.
+
+This generally results in lower HP pools and a weaker character (due to slower
+advancement in comparison to a single classed character), but one with far more
+versatility.
+
+Multi-classing here is very generous. Multi-classing any class with a Ranger or
+Fighter will allow them to freely equip any weapon or armour. This is the usual
+way of getting around your equipment issues. If one of your classes is Fighter
+or Ranger, you get the bonus Constitution to your HP for your other classes as
+well. A level 1 Fighter with 18 Constitution would have a maximum of 10+4=14 HP
+while a level 1 Thief with the same Constitution would would have 6+2=8.
+However, a Level 1/1 Fighter/Thief would not have a maximum of (14+8)/2 = 11 HP
+but instead, (10+4 + 6+4)/2 = 12 HP instead.
+
+Dual classing seems reasonable, but it's not something I've bothered testing
+as it's a very inconvenient mechanic. The way it works is as follows:
+
+(1) you need 16 or more in the Prime Requisites of the class you intend to dual
+    class to.
+(2) you can only dual class twice, so you can have levels in a total of 3
+    classes.
+(3) you cannot dual class to Ranger. I'm not sure why it is the sole exception
+    from all the different classes possible, but you can verify this from
+    character creation.
+(4) Clerics cannot dual class to Druids, nor Druids to Clerics.
+(5) Rangers cannot dual class to Fighters or Gladiators, and Gladiators and
+    Fighters cannot dual class to each other.
+(6) you keep the HP you have at the point of dual classing and only gain more
+    HP once your current class exceeds the level of your previous class. If you
+    have 80 HP at level 8, you will continue with 80 HP after dual classing but
+    you won't not gain any HP until you hit level 9.
+(7) you lose all the abilities of your previous class until your current level
+    exceeds the level of your previous class. This also applies to the types of
+    weapons and armour you can equip. As such, dual classing from a level 8
+    Fighter to a Preserver means you can't wear any actual armour or use swords
+    until you hit level 9. However, once you hit level 9 Preserver, you can
+    freely use all weapons and armour and your Preserver abilities normally.
+    This also lets you bypass Cleric weapon restrictions and Druid armour
+    restrictions. You will also get the extra spell slots from high level
+    Rangers added to your Cleric or Druid spell slots as well.
+
+This basically means you have to live with feeding a low level character for
+each cycle of dual classing you want to do. There is plenty of experience so it
+won't take that long, but it does require the rest of your party to work harder
+until your dual classer is ready.
+
+
+
+-----------------
+|  2.3 CLASSES  |
+-----------------
+
+Fighters are the basic combat class. They can use all weapons and armour and
+they get additional attacks. You start with +0.5 attacks per round per hand
+compared to any non-Fighter class. This increases by another +0.5 at Level 7,
+and caps out caps out with another +0.5 at level 13 for a grand total of 2.5
+attacks per hand. As the level cap is 9 in Shattered Lands, your total attacks
+per hand will cap out at 2 instead once you hit level 7. They also get bonus
+HP from a Constitution of 17 and higher. Other classes will only get up to +2.
+
+Gladiators are Fighters with three differences:
+(1) they need more experience for their level gains, clocking in at 300,000
+    for level 9 compared to the Fighter's 250,000.
+(2) they get 1 AC bonus at level 5. This is supposed to be only when they're
+    wearing armour, according to the manual and in pen-and-paper, but you'll get
+    the bonus even without anything equipped.
+(3) they can't be multi-classed.
+
+Rangers are the other Fighter variant here with the following differences:
+(1) they cost as much to level up as Gladiators.
+(2) they can cast a few Cleric spells at high levels, starting with 1 Level 1
+    slot at level 8, and up to 2 slots by Level 9. These are not boosted by
+    high Wisdom either. They do stack with your existing Cleric spells,
+    so a 9th level Ranger/Cleric will have an extra 2 level 1 spells from the
+    Ranger side.
+(3) they are listed as being able to dual wield weapons with no attack
+    penalties, as long as they're in light armour. I'm not sure what counts as
+    light armour. Leather, sure, but does Padded Armor count? I assume not.
+    This is somewhat of a downside as there's only one piece of enchanted
+    leather armour in both Shattered Lands and Ravager. You can't even bring
+    your enchanted leather from Shattered Lands over to Ravager either, so it's
+    just one suit in both games.
+
+Preservers are your only playable version of Wizards here. They can't wear any
+armour and they can only use daggers, staves, darts, knives or slings.
+
+Clerics are different from those in your regular AD&D settings. There are no
+gods in Athas. Clerics (and Druids) devote themselves to one of the four
+elements (fire, water, earth and air). This affects their weapon choice and
+spell choices, though they can wear any armour and they can still Turn Undead.
+
+Those weapon options are as follows:
+* Air - bow, blowgun, sling, spear, and throwing spear
+* Earth - any weapon made of stone, metal, or wood
+* Fire - any magically fired, obsidian, or fire-heated weapons
+* Water - bone or wooden weapons
+
+I'll discuss the specifics around their magic later, but the most important
+point is that they're no longer the party healers they used to be as their
+magical healing now is EXTREMELY limited.
+
+Healing is now the Druid's specialty. However, Druids cannot wear any armour
+and they don't have Turn Undead, though they can use any weapons freely.
+
+Thieves may not be really necessary here. There are sections where you can use
+their skills, but they're mostly unnecessary as there will be ways to solve the
+problem without one. Backstabbing is pretty powerful (x2 damage at levels 1-4,
+x3 at 5-8, x4 at 9-12, and finally x5 at 13+). You will need to put in a little
+bit of work to set it up, so it is hard to use it in very busy battles. Their
+abilities seem to function normally in even heavier armour when multi-classed
+with Fighter.
+
+Psionicists have access to Psionics, which operate very differently from
+Preserver and Cleric magic. I'll cover the specifics of their abilities under
+2.6 PSIONICS, but their abilities are weaker than actual spellcasting. They
+can't use armour better than leather and their weapon selection is pretty
+limited as well:
+
+short bow, hand & light crossbow, dagger, dirk, knife, club, hand axe, throwing
+axe, horseman mace & pick, scimitar, spear, short sword, and warhammer
+
+Most of these weapons don't exist here in Dark Sun. Ultimately, you can avoid
+all of these limitations by simply multi-classing your Psionicist with Fighter
+or Ranger. This goes for the Druid's limitation on wearing armour as well.
+
+Demihumans have level limits and can only reach a specific level in any class.
+This is not stated in either the Shattered Lands manual, nor Ravager's.
+However, there is a README.TXT document in Ravager which provides the following
+table:
+
+-------------------------------------------------------------------------------
+  CLASS      HUMAN   DWARF   ELF     H-ELF   H-GIANT HALFLING  MUL   THRI-KRN
+-------------------------------------------------------------------------------
+  Cleric       U      12      15      16       12       12      10      12
+  Druid        U       -       -      14        -       12      12      16
+  Fighter      U      16      14       U       16       12       U      16
+  Gladiator    U       U      10       U       14       12       U      15
+  Preserver    U       -      15      12        -        -       -       -
+  Psionicist   U       U       U       U        U        U       U       U
+  Ranger       U       -      16      14        8       16       -      12
+  Thief        U      12      12      12        -       16      12       -
+-------------------------------------------------------------------------------
+
+U: The character has unlimited advancement potential in that class
+#: A player character can advance to that level in that class
+-: A player character cannot belong to the listed class.
+
+Ravager limits you to level 15, so anything that is listed as 16 is effectively
+15. Given that Shattered Lands caps you at level 9, this is inconsequential if
+you don't plan to export your party to Ravager.
+
+The one exception here is the Half-Giant as their cap for Ranger is 8. I'm not
+interested in running a Half Giant Ranger long enough to see if this is actually
+implemented in Shattered Lands, but you should take note of this if you intend
+on using one.
+
+The README.TXT also provides information on exceeding your class limits. It
+requires sufficiently high scores in your Prime Requisites at the following
+rates:
+
+-------------------------------------
+  ABILITY SCORE   ADDITIONAL LEVELS
+-------------------------------------
+      14-15              +1
+      16-17              +2
+        18               +3
+        19               +4
+-------------------------------------
+
+The Prime Requisites for each class are as follows:
+
+-------------------------------------------------
+  CLASS         PRIME REQUISITE(S)
+-------------------------------------------------
+  Fighter       Strength
+  Gladiator     Strength
+  Ranger        Strength, Dexterity, Wisdom
+  Preserver     Intelligence
+  Cleric        Wisdom
+  Druid         Wisdom, Charisma
+  Thief         Dexterity
+  Psionicist    Constitution
+-------------------------------------------------
+
+A Half-Giant Ranger would need 15 or higher in Strength, Dexterity and Wisdom
+to reach level 9.
+
+If you do intend to bring your party over to Ravager, you will want to take
+your ability scores and class combinations into account for best effect.
+
+Shattered Lands starts you at enough experience for level 3, or level 2 on your
+multi-classes. As such, the most experience you can start with on a triple
+multi-class is 2,500 from multiclassing Preserver, followed by 2,200 from
+Psionicist.
+
+Assuming a full party of 4 with 0 deaths and doing all the sections, you should
+have about 540,000 experience per character by endgame, with one final short
+dungeon and a final battle which provides another 150,000 total.
+
+If you're multi-classing in 2 classes, this means 270,000 experience per class
+which will allow you to hit max levels in both classes, unless one of them is
+Ranger, which would need another 30,000. You will then hit max level with them
+at some point in the dungeon or during the final battle.
+
+Triple-classing gives you 180,000 by endgame, with another 50,000 after for a
+total of 230,000. Druids, Preservers and Thieves will hit Level 9 by endgame
+and thus have access to their full abilities. Everyone else will be at level 8.
+Your Clerics and Psionicists may hit level 9 during the last dungeon, just in
+time for the final battle.
+
+However, you cannot rest in the last dungeon, and you cannot leave to rest
+once you enter. You can rest after, but there is a cost to pay for that which
+you may not want to. It might not matter as much for your Psionicists but your
+Clerics won't have access to your Level 5 Cleric spells in this situation. You
+may only have 1 spell slot for them (unless you have Halflings or Thri-Kreen
+which have high enough Wisdom to get bonus Level 5 Cleric spell slots, or high
+Wisdom and a specific item later), they can help immensely in the final battle.
+
+You can, of course, grind random encounters for experience. If you don't want
+to do any grinding, I'd recommend just taking 2 classes instead. Fighter
++ Cleric or Druid or Preservers are probably the best.
+
+If you're playing with dual classing, you may want to do it this way:
+
+(1) start with a Fighter, Gladiator or Ranger for maximum HP growth. If you
+    aren't interested in having those classes, then at least pick the one that
+    has the highest HP growth first, which means Clerics & Druids > Psionicist
+    & Thieves > Preservers.
+(2) If you're starting with a Fighter type, decide if you want to stop at level
+    7 or 8. Level 7 earns you the multiple attack bonus. The only points of
+    level 8 are more HP and +1 to hit, and a Level 1 Cleric spell slot if
+    you're a Ranger. Otherwise, stop at whatever level you want as long as it's
+    not 9.
+(3) switch to your second class. If you don't intend to dual class any further,
+    then you're done. Otherwise, make sure that switch to your final class at
+    no higher than level 8. If you hit level 9 by mistake, you won't be able to
+    regain your former class abilities once you switch to your third class
+    (unless you're importing to Ravager, then you can just level up there
+    instead to fix this).
+
+If you are importing your party into Ravager, you won't be able to hit level 13
+in a Fighter class dual classing this way. You could just make your last class
+a Fighter type, but this loses you a better HP pool.
+
+There is sort of a solution to this, which is keep your dual classed character
+a pure Fighter, Gladiator or Ranger through Shattered Lands. Once you bring
+your character over to Ravager, you will keep your experience as is and level
+up after you win your next battle (which is almost immediately upon starting
+Ravager).
+
+There does seem to be a cap in terms of how many levels you can get. If you
+exceed this amount, they will then set your experience value to the amount
+needed to reach that level, which means you might not get full value. This is
+not likely to be the case practically, but you might not get full value.
+
+The other issue with doing this is that it requires you to stick with a level 9
+plain Fighter, Gladiator or Ranger, which is a lot of experience sitting around
+unused until Ravager. This is a choice you'll have to make for yourself.
+
+There's also some problems with certain class combinations due to how the
+experience system is implemented in Ravager. Every class has a different
+maximum experience limit. The limits by classes are as follows:
+
+Cleric - 2,475,000
+Druid  - 2,475,000
+Fighter    - 2,750,000
+Gladiator  - 2,750,000
+Preserver  - 3,375,000
+Psionicist - 1,400,000 (!)
+Ranger - 3,300,000
+Thief  - 1,980,000
+
+These limits means that once you have that amount of experience, you won't gain
+anymore and your experience will be reset to that limit. For example, if you
+have a Thief with 1,980,000 and you kill something worth 500 experience in
+battle, you will see its experience update to 1,980,500 correctly during the
+battle using View. However, if you check after the battle, the experience value
+will be reset back to 1,980,000. I have no idea why they need this measure in
+the game. A friend suggested it's probably to prevent some overflow from
+happening, but that raises other questions instead. Oh well.
+
+If you're multi-classed, you are subject to the lowest experience limit among
+your classes. This means a Fighter/Thief will never have more than 1,980,000
+experience. This creates two specific problems.
+
+Firstly, Psionicists have a stupidly low experience cap of 1,400,000. This
+prevents it from naturally reaching level 15. This also means that anything you
+multi-class with Psionicist will also never be able to hit level 15, and maybe
+14 in some cases (in the Ranger's case, it's 12). It's not a huge deal, but it
+certainly isn't nice.
+
+Secondly, this means that making a Ranger/Thief will also prevent you from
+reaching level 15 in Ranger as a Ranger needs 2,100,000 experience for that,
+which is higher than the Thief's maximum experience.
+
+You can bypass these issues by using cheats using the -K911 level up cheat as
+it increases your character levels directly without modifying your experience
+values.
+
+This would normally be an issue for Druids as well as that their requirement
+for level 15 is a whopping 3,000,000 experience. However, their experience
+table seems to be implemented incorrectly (or SSI chose to be really generous)
+as Druids here hit level 15 at 1,575,000 experience just like Clerics. This
+means you can get your Druids to level 15 in Ravager without any issue, and
+with any class combination (outside of Psionicists, of course).
+
+You probably don't need to worry about class composition too much if you're
+just playing on BALANCED difficulty or easier and build a decent party. These
+are just my thoughts on getting the most out of Shattered Lands, and later,
+Ravager.
+
+
+
+----------------------------
+|  2.4 WEAPONS AND ARMOUR  |
+----------------------------
+
+Weapon choices are pretty straightforward. Due to the high Strength most of
+your characters can have, you should dual wield as much as possible. Two-handed
+weapons generally don't provide enough damage to be worth using. You can also
+equip missile weapons on all characters and your characters will automatically
+use the right weapon for the right attack. With regards to weapon types, the
+monster list seems to have only resistance or immunities to blunt weapons,
+which takes away the only real reason to use blunt weapons here.
+
+Bone and Obsidian weapons have a -1 penalty to damage, but in tabletop, they
+also inflict a penalty to hit. Bone weapons have a -1 to hit while Obsidian has
+a -2. There's a chance they will break in combat as well. In tabletop, this is
+a 5% every time you inflict maximum damage with your weapon. I assume magical
+weapons don't break, regardless of material. I certainly haven't had seen my
+weapons break after I got magical ones. And of course, I have no idea if we
+suffer the penalties to hit here as well based on weapon material.
+
+Some weapons are tagged as HEAVY in their item description. You cannot wield
+two weapons with the HEAVY tag. Most of these will be metal weapons.
+
+Armour is pretty straightforward as well. You should wear whatever that gives
+you the lowest AC value. The only consideration is the need to wear leather
+armour for Rangers and Thieves to avoid issues with their abilities. However,
+this is just going off the description in the manual. I do not know for sure if
+they are in effect, but from observation, it hasn't impeded my Thief's ability
+to climb, pick locks or backstab.
+
+Do note that spells or psionic abilities that give you a base AC value (Flesh
+Armor, Barkskin, Magical Vestment) don't stack with worn armour, only with
+shields (and maybe helms).
+
+
+
+---------------
+|  2.5 MAGIC  |
+---------------
+
+>> 2.5.1 GENERAL
+
+Magic is very different here in Shattered Lands. Unlike regular AD&D from this
+era, there is no need to memorize any spells. Any character with spellcasting
+ability can cast any spell from their list freely. Doing so will use up 1 slot
+from that spell level, and you can't cast any more spells of that level once
+you're out. You can rest at any rest point to regain all your spells. This is
+similar to how Sorcerers work in D&D 3.x and later.
+
+There is also no casting time as well, so all your spells fire immediately when
+cast. Furthermore, you can still cast a spell after attacking as long as you
+haven't used up all your attacks, which is pretty nice. You can't cast spells
+in a round after you take damage, so you'll have to wait till the next round
+(hopefully you don't get damaged again before you get to cast what you want).
+
+Ultimately, the best spells in the game are Haste and Hold Person. You'll get
+a lot of mileage out of both, even going into Ravager. Damage spells are
+generally pointless as you don't do quite enough damage compared to a Hasted
+dual wielding Fighter with high Strength. It gets even worse in the final
+battle in Ravager where offensive magic is almost entirely ineffective.
+
+
+
+>> 2.5.2 PRESERVER MAGIC
+
+Preservers gain a choice of a new spell upon reaching a new level. They can
+still learn spells from scrolls just like regular Wizards. For the record,
+level 2 Preservers start with Grease, Magic Missile, Shield and Wall of Fog.
+Level 3 ones get Fog Cloud and Stinking Cloud as well, which means they got 2
+picks for spells instead of 1.
+
+Monster Summoning I, II or III isn't in Wake of the Ravager, so you shouldn't
+waste picks learning them on level up if you plan to import your party over.
+
+With regards to spell picks, I would personally recommend the following:
+Level 3: Haste
+Level 4: Improved Invisibility, Stoneskin (you get one Stoneskin scroll here)
+Level 5: Cone of Cold, Hold Monster
+
+Haste definitely is the best overall spell in Dark Sun, especially since you
+don't need to worry about its side effects. I picked Fireball as my other Level
+3 spell. I had one specific important use for it in Ravager, but otherwise, it
+was unnecessary.
+
+At level 9, your Preservers will only have 4 spell slots for Level 4 spells so
+even with two of them in your party, you'll be only able to cover your party
+fully with either Improved Invisibility OR Stoneskin. I prefer the former since
+it means you can't be shot at, on top of having another 4 AC bonus. That said,
+I didn't need to use it until the final battle.
+
+Cone of Cold and Hold Monster ended up being decent picks for Ravager. I didn't
+use either too much. I experimented with Lower Resistance to Magic (Lower
+Resistance in the manual) but it proved to be a waste of time. Lower Resistance
+to Magic needs to succeed at beating the enemy's Magic Resistance first before
+it can lower it, and there isn't too many enemies where this becomes valuable.
+
+If you're playing a cheeseball party with lots of melee characters, Enlarge
+(Level 1) is great. There is ONE scroll of it around. I didn't try this spell
+out at all in my playthrough here, but it does work well once you have access to
+Haste as well. It gives you +10% damage for every level of your Preserver, so a
+Level 9 Preserver can boost your damage output by +90% a swing, which is nearly
+double. This probably stacks with Backstabs AND the x2 bonus damage on targets
+afflicted by Paralysis. It definitely does in the sequel.
+
+Also, for anyone using Minor Globe of Invulnerability, make sure you cast all
+lower level buffs on yourself first before activating them. They block ALL
+lower level magic, INCLUDING buffs and heals from your party.
+
+
+
+>> 2.5.3 CLERICAL MAGIC
+
+Clerics and Druids are a little more complicated. Their spells are classified
+by their elemental sphere, so there are Fire, Earth, Air and Water, as well as
+a Cosmos type. Clerics have access to all spells of their element, but they
+only have access to Cosmos spells of Levels 1-3.
+
+This unfortunately means that Clerics don't have any HP recovery outside of
+Cure Light Wounds and Aid. Yes, you can actually use Aid to heal 1-8 HP just
+like Cure Light Wounds, and you won't lose the HP when Aid wears off or is
+cancelled.
+
+There is one other healing spell I've found that isn't Cosmos. That's which
+is Blood Flow (Level 4 Water). It restores a measly 2-12 HP compared to Cure
+Serious Wounds (Level 4 Cosmos) which is 3-17. It's something, I guess. There
+is Water of Life (Level 6 Water) come Wake of the Ravager. It's effectively
+Heal from my tests, despite its description. If you are intending to import
+your party over to Ravager, and if you don't want to run a Druid for some
+reason, AND if you don't care that the spell is not functioning as it should
+be, then it is worth a consideration for a Cleric.
+
+Also, this means that Clerics don't have access to Neutralize Poison (Level 4
+Cosmos) or Raise Dead. Poison is not a common issue so you will at best use
+this in one area, and you can just spend money on consumables for it. Raise
+Dead is not something you need unless you're doing a self-imposed ironman (no
+loading old saves) run, and you won't see this for a while anyway.
+
+Druids on the other hand, have full access to Cosmos and their element of
+choice, so they'll be your real healers, if you need one. In Shattered Lands,
+you can get as far as Cure Critical Wounds (L5 Cosmos) for 6-27 HP. Of course,
+the price for this is not being able to wear armour.
+
+There aren't any magical bracers around, so you'll need to resort to other
+workarounds if you want to melee with your Druid. The easiest solution is to
+multi-class them with Fighter or Ranger. Otherwise, you'll need to rely on
+either the Flesh Armor psionic ability or some of the other armour spells
+(Magic Vestment, for example).
+
+That said, healing isn't as essential as it is in the other AD&D games due to
+how it's implemented here. As long as you have access to a rest point, you can
+recover to full HP easily. There aren't too many places which either don't have
+a rest point or prevent you from leaving to use one, so it's not an issue if
+you're not running any special self-imposed challenges.
+
+As to which Spheres are good to take purely for their spells, let's break down
+their spells by Sphere and Level. Spells marked with an asterisk * are only in
+Wake of the Ravager, but it may be something to plan for if you intend on
+importing your party over. I've omitted the many variants of Conjure Elemental
+as everyone has access to those. The Level 7 spells are all large AOEs with
+either poor damage or are a persistent AOE which is likely worse for your party
+to have in battle, so I recommend that you not bother with them.
+
+
+(1) Fire
+L2 - Flame Blade, Resist Cold, Resist Fire
+L3 - Create Smoke*, Heat Exhaustion*, Protection from Fire
+L4 - Focus Heat, Magma Blade*, Produce Fire, Quench Fire*
+L5 - Flame Strike, Wall of Fire
+L6 - Fire Seeds*
+L7 - Fire Storm*
+
+Fire has 8 spells here in Shattered Lands covering spell levels 4-5, with an
+additional 6 in Ravager for a total of 14.
+
+Resist Cold and Resist Fire seem nice, but I've not used it at all the whole
+game. Should have used them in the final battle. Oops. Flame Blade is a decent
+weapon replacement for early game when Hold Person doesn't work. It creates a
+1d4+4 Metal Flame Blade in your right hand, so you need to have that slot empty
+when casting it. Casting it has a Graft Weapon effect where all equipped weapons
+are grafted to your character and irremovable for the duration of the spell.
+This includes your missile weapon.
+
+Incidentally, the manual claims this weapon does 7-10, 1d4+4 is just 5-8. The
+pen-and-paper rules explain that you get a additional +2 damage against undead
+or enemies vulnerable to fire, and -2 against enemies resistant to fire. I'm
+not sure how faithfully this is modeled. However, you can dual wield this with
+another weapon, which is nice.
+
+Protection from Fire is described as similar to Resist Fire. In pen-and-paper,
+this is true ONLY when cast on another party member. If this is cast on
+yourself, it is supposed to provide a buffer of HP (like the level 2 spell Aid)
+which protects specifically against fire damage for 12 damage per level. This
+is unfortunately not the case, so it's just Resist Fire in your Level 3 slot
+should you run out of Resist Fire. It (and Resist Fire) seem worse in Ravager
+as it doesn't seem to work at all. Oh well.
+
+Focus Heat is 2-12 + caster level in damage with a saving throw for half, which
+seems like a terrible use for a 4th level spell, but you don't have anything
+else as Cleric besides Produce Fire, which is worse at 2-5 damage. Though
+according to the description in pen-and-paper, Produce Fire is supposed to do
+1-4 + caster level in damage, but unfortunately it is just 2-5 here. Flame
+Strike at least does 6-48 damage as a Level 5 spell. Many people recommend Wall
+of Fire for the final battle, but I find it pretty awkward to use and it didn't
+do much in my fight.
+
+Looking at the Wake of the Ravager additions, Create Smoke could be useful for
+blocking line of sight.  Never used it myself. Heat Exhaustion seems like an
+okay debuff as it causes the target to take -2 penalties to attack rolls and
+saving throws without allowing a save to resist, but I never found an enemy I
+wanted to debuff in particular.
+
+Magma Blade makes a 1D8+3 blade that probably does the extra 2-12 damage as per
+the spell description. However, it breaks after a single attack, so this spell
+is worthless. I'm not sure what Quench Fire is for since it's supposed to just
+snuff out normal fires? It definitely didn't work on magical fire the one time
+I really needed it, and I ended up using Dispel Magic instead.
+
+Fire Seeds is decent when you have to attack from ranged. It lets you do 4 shots
+of 2-16 damage, save for half, so that's 4-32 to 8-64.
+
+
+(2) Earth
+L1 - Magical Stone
+L2 - Dust Devil
+L3 - Bramblestaff*, Sand Spray*, Stone Shape*
+L4 - Condense, Dust Cloud, Return to Earth*, Thorns of Binding*
+L5 - Crumble*, Ironskin, Quicksand, Spiked Stones*
+L6 - Heartseeker*
+L7 - Glass Storm*
+
+Earth has 6 spells available in Shattered Lands, with another 9 more in Ravager
+for a total of 15.
+
+Magical Stone is a very nice starter spell. You get 3 shots of 1-4 damage for a
+total of 3-12 damage, with double damage on undead and no chance of missing.
+This is even better in Ravager thanks to an exploit you can use.
+
+Dust Devils seem okay as well as a distraction when Hold Person isn't useful.
+Condense does 3-18 damage, but its description makes it sound like it's quite
+possible to miss with it, so it's just a substitute for your bow. Dust Cloud
+may be situationally useful to block line of sight and prevent missile fire.
+
+Ironskin reads pretty great as it gives immunity to physical damage, but
+there's no specifics on how it works. I've found Iron Skins in the Icewind Dale
+which has identical effects. Assuming it is the same spell, it is basically a
+weaker Stoneskin as it only soaks 1 hit for every 2 full caster levels.
+Stoneskin by comparison gives you an extra 1-4 hits blocked. Still great to
+have as a buff.
+
+Quicksand is nice. It's an AOE which creates a zone that restricts movement.
+The manual says that this doesn't allow a saving throw, but I've definitely had
+enemies move a short distance in it, so it probably does allow a saving throw
+or at least a minimum movement per round. You don't get this till the end of
+Shattered Lands but it was fantastic in the final battle.
+
+For Ravager's offerings, Bramblestaff is worthless. It creates a 2-handed
+Bramble Staff item that is +2 to hit and 2-12 damage. It's grafted to your
+character's hands so you can't remove it until you disable the Bramblestaff
+spell or until the spell expires. It can't damage enemies that require magical
+weapons, so it's a waste of time.
+
+Sand Spray has a small area, but it can blind enemies for 1-6 rounds and do a
+bit of damage. This, like most spells, are not worth spending a round for.
+Stone Shape creates an ordinary Obsidian Great Axe in your inventory. There's
+no reason to use this as a weapon so it's at best a way to mint money as you
+can sell these for 500 cp each (not that you need to given how easy it is to
+make money here).
+
+Return to Earth might be useful on certain undead, but if you're a Cleric, you
+already have Turn Undead. I guess it's for Druids who don't have Turn Undead?
+Thorns of Binding sounds useless, you do 1-4 + target AC damage per round,
+which is slow, and your enemies by Ravager will probably have low AC scores.
+It also allows a saving throw to resist completely as well.
+
+Crumble does 1-6 damage per 3 caster levels to mindless undead, which is
+probably about 3-18 damage when you get it and 5-30 at maximum level. You might
+as well spend it on Ironskin and melee the undead? Spiked Stones looks even
+worse. 1-4 damage per round in a fairly limited area doesn't seem useful.
+
+Heartseeker creates an arrow that you can fire at a target for a save-or-die.
+You can't stack the arrows, so it's a very roundabout and mostly worse version
+of Slay Living, that also requires you to land the hit on the target. Maybe
+it's not affected by Magic Resistance? That's the only upside I can think of,
+but I didn't find any targets with Magic Resistance worth using it on.
+
+
+(3) Air
+L2 - Channel Stench*, Dust Devil, Steal Breath*
+L3 - Air Lens*, Create Smoke*
+L4 - Dust Cloud, Intensification of Weather*, Protection from Lightning,
+    Protection from Weather*
+L5 - Deflection, Sandstorm*
+L7 - Scirocco*
+
+Air has 4 spells in Shattered Lands. Ravager adds another 8 for a total of 12.
+
+I've discussed Dust Devil and Dust Cloud under Earth. Protection from Lightning
+covers another damage type, which is nice. It's supposed to work in the same
+way as Protection from Fire (lightning damage absorption shield, 10 damage per
+caster level), but given how Protection from Fire didn't work as a damage
+shield, I don't expect Protection from Lightning to work that way either.
+
+Deflection seems decent as there are enemy archers to deal in certain fights,
+especially in the final battle. It only works on the caster though, so it is
+more limited than Ironskin.
+
+In Ravager, Channel Stench might be useless due to a small radius (20' cone)
+and only affecting targets of 5 HD or less. Steal Breath might be mildly useful
+for disabling a spellcaster as it has long range, lasts 3 rounds and offers no
+save.
+
+Air Lens does 2-6 damage twice per round for 3 + caster level in rounds. If
+this can be used in addition to your regular actions, this is great. Otherwise,
+it would depend heavily on how your Cleric is built.
+
+I've discussed Create Smoke earlier, so refer to the section on Fire above.
+I'm not quite sure what to use Intensification and Protection from Weather for,
+and it doesn't help that there's no explanation of what a weather effect is
+considered to be.
+
+Sandstorm supposedly summons a more powerful Dust Devil. I'm not sure if it's
+actually better than Conjure Elemental.
+
+Air is also missing any spells for Level 6 slots, so that's a total waste of
+them for your Cleric.
+
+
+(4) Water
+L3 - Bramblestaff*
+L4 - Blood Flow, Dehydrate, Intensification of Weather*, Lungs of Water*,
+    Protection from Weather*, Soothe*, Thorns of Binding*
+L5 - Crumble*, Quicksand
+L6 - Heartseeker*, Water of Life*
+
+Water has 3 spells in Shattered Lands with an extra 9 in Ravager for a total of
+12. They don't even have a 7th level spell of their own. Man, their spell list
+looks horrible in both games.
+
+Blood Flow heals 2-12 HP. It's the best HP heal you have access to as a Cleric,
+which is pretty sad since Cure Serious Wounds uses the same spell slots for
+3-17. However, if you don't want to deal with a Druid's inability to equip
+armour, this is the best you'll have from a Cleric. Blood Flow can also be used
+against enemies to Paralyze them for 1-4 rounds. However, it targets only one
+and has a range of Touch. The one single advantage it has over Hold Person is
+that it's probably not limited to humanoids. Not the best upside, but if you're
+somehow roleplaying a Cleric of Water, it's an option, I guess.
+
+Dehydrate does 2-12 + caster level damage. It has no save, but it's only Touch,
+so it's seems like a waste of time. Quicksand I've discussed earlier. And
+that's all they have in Shattered Lands.
+
+For Ravager, they have Bramblestaff, Intensification of Weather, Protection
+from Weather, Thorns of Binding, Crumble and Heartseeker. All of these have
+been discussed earlier.
+
+Lungs of Water inflicts the Suffocating status on the enemy if it lands. I
+don't know what this honestly does. I cast it on a Draxan Warrior type enemy
+that I had held earlier with Hold Person and it faded after several rounds of
+waiting. Apparently I didn't bother to read the ingame description, but it says
+it lowers their CON by 1 per round, and they die if their CON is reduced to 0.
+Wow, what a waste of time.
+
+Soothe creates healing rain that lasts 1 round for every 2 caster
+levels and heals 1 HP per round. So at best, it lasts 7 rounds and heals the
+party for 7x4 (28) HP total. Meh.
+
+And finally, Water of Life. The spell description states that it transfers the
+damage taken by another party member to you. However, in practice, it actually 
+seems to be Heal (the 6th level Cleric Cosmos spell that restores all but 1-4
+HP and cures all statuses). I can't conveniently verify the status cures but I
+can confirm the HP restored. You can cast it on yourself too.
+
+After playing through both Shattered Lands and Ravager, I would say Earth is
+overall the best Sphere. If you're not intending to field a Druid, Water has
+some value purely for Water of Life if you intend to bring your party to Wake
+of the Ravager. Fire seems okay in Shattered Lands at least because Resist Fire
+and Cold still seem to work, which should help with a few battles, especially
+the final battle. However, the Resist and Protects seem like they're bugged in
+Ravager and I didn't find much use for most of the the other spells.
+
+
+
+------------------
+|  2.6 PSIONICS  |
+------------------
+
+Psionics works differently from regular spellcasting. The specifics are covered
+in the manual, but just to recap them here:
+
+(1) Every Psionic ability is given a Power Score based on a specific ability
+    score, modified by a certain value. For example, Displacement is CON-3.
+    If your Constitution is 20, your Displacement Power Score is 20-3 = 17.
+(2) When you use the ability, a Power Check is made to see if it works. This is
+    basically rolling a D20 to score equal to or lower than your Power Score.
+    In simpler terms, the chance of your ability working when used is equal to
+    5 x Power Score %. Using the example above, you would have an 85% chance of
+    succeeding with a Power Score of 17.
+(3) If you fail your Power Check, you still pay half the initial cost of the
+    power.
+(4) It's mentioned that there's a chance your ability will still fail even with
+    a score of 20+. In tabletop rules, rolling 20 will always cause your
+    ability to backfire and usually harm yourself. I'm not sure if the backfire
+    is implemented, but this at least means that there's always a 5% chance of
+    failure even with a score of 20.
+
+PSP is recovered fully upon resting. Everyone gets to pick one category at
+character creation, which gives them the following abilities:
+
+* Psychokinesis - Detonate, Ballistic Attack, Control Body, Inertial Barrier
+* Psychometabolism - Life Draining, Biofeedback, Flesh Armor, Graft Weapon
+* Telepathy - Superior Invisibility, Ego Whip, Intellect Fortress, Mind Blank,
+    Psionic Blast
+
+A level 2 Psionicist starts with the following:
+* Psychokinesis - Detonate, Ballistic Attack, Inertial Barrier
+* Psychometabolism - Life Draining
+* Telepathy - Superior Invisibility, Mind Blank, Psionic Blast
+
+and a level 3 Psionicist gets these as well:
+* Psychokinesis - Control Body
+* Psychometabolism - Biofeedback, Graft Weapon
+* Telepathy - Ego Whip
+
+Upon leveling up, Psionicists get to pick a new Psionic ability, or can spend
+that pick to improve the power score of an existing ability by 1. It doesn't
+seem like there's a maximum, though the manual doesn't offer a reason to raise
+your Power Score past 19. I have taken a look at the Psionicist's Handbook and
+the only ability in this game which has a use for a high Power Score is Control
+Body. Apparently it's checked against the target's Strength, so you'll need a
+high Power Score for this to work reliably on most targets.
+
+Psionicists seem to get 1 pick on even levels and 2 picks on odd, so as you
+can see from above, you actually ended up with 4 picks instead of just 2 by
+starting with a pure Psionicist. However, as with the Preserver, the game is
+really not built for pure classing, so the advantages from the extra two
+picks are minimal IMO, especially since one of them is wasted on Graft
+Weapon, which looks pretty mediocre (CON-5 for a +1 to hit in melee doesn't
+sound good on a pure Psionicist).
+
+Their damage dealing abilities are pretty bad and are not worth your time
+outside of the very start of the game. Their debuffs and instant death
+abilities are better, and it's nice to already have an instant death in the
+form of Disintegrate very early on. However, all of these are only going to get
+worse as enemy saving throws improve, so ultimately it's a source of some
+combat bonuses, notably Inertial Barrier, Energy Containment, Biofeedback,
+Displacement and Enhanced Strength (and Flesh Armor for your Thri-Kreen at
+sufficiently high levels).
+
+Psionicists can learn new abilities from Psionic Bracelets. If they already
+
+have the ability, using the Bracelet will improve the Power Score by 1.
+
+As an aside, there's a rule in tabletop where the effects are generally doubled
+or better in some way if you manage to roll the same value as your Power Score,
+which is a 5% chance. I'm not sure if this is replicated here, and I don't know
+how it would work either when your Power Score is raised above 19.
+
+Some notes on abilities:
+(1) Cell Adjustment - heals a mere 2 HP for 5 PSP. And you need a Power Check
+    every single cast. In theory, it'd be at least good for curing disease, but
+    there's no disease to cure here. In tabletop, this doesn't work on magical
+    diseases either like Mummy Rot and lycanthropy.
+
+(2) Detonate - for anyone importing your party over to Ravager, you cannot
+    select Detonate on level up for some odd reason. I can't imagine why you'd
+    still be using this by Ravager, but I figured I should document this ahead
+    of time if you want to roleplay and have your Detonate Power score set up
+    appropriately.
+
+(3) Energy Containment - the way this seems to work ingame is that it prevents
+    spells from taking effect on the character. This means that while Energy
+    Containment is active, they cannot be healed, hurt, buffed or debuffed with
+    magic. This includes most items I've tested, as those operate as spells.
+    The only exceptions are Vampiric Touch (you can gain HP using this and you
+    can also be hurt by this, though no enemy casts Vampiric Touch), Slay
+    Living (no enemy casts this either), Ice Storm and Turn Pebble to Boulder
+    (they do physical damage). No enemy uses Energy Containment either so this
+    is mostly just something to keep in mind for your own use.
+
+(4) Flesh Armor - here, it gives you 1 AC bonus per caster level, up to
+    an AC of 1 at Level 9. This actually goes all the way up to -5 AC at level
+    15 in Ravager. This is way more powerful than the tabletop version, where
+    the quality of your armour buff is based on how well your Power Check goes,
+    and it caps out at best at an AC of 2 (3 for Plate Mail, then +1 bonus for
+    rolling your Power Score).
+
+(5) Psionic Blast - As per the description, it's only supposed to trick the
+    target into thinking that it has lost 80% of its HP. The target hasn't
+    actually lost that much. Here, it's an actual loss, probably because it's
+    more work to code in extra mechanics for recovering after being knocked out
+    when your actual damage + the lost HP exceeds your maximum. The problem is
+    landing it on targets that matter since there's a saving throw involved. In
+    tabletop, this is Save vs Death.
+
+
+
+--------------------------
+|  2.7 BUILDING A PARTY  |
+--------------------------
+
+My playthrough was done with the following party on BALANCED difficulty:
+
+(1) Mul Fighter/Psionicist/Thief
+    PR: Strength, Constitution, Wisdom, Dexterity
+
+The Thief part of this is highly unnecessary, but I'm just keeping him in line
+with the other party members (ie, also triple classed). He seemed fine even in
+heavy armour. Backstabs are really nice when you have the opportunity to pull
+one off.
+
+Ballistic Attack is handy at the very start. Later on, I mostly just used stuff
+from Psychometabolism to give myself a few attack buffs, and Inertial Barrier
+as anti-bow measures. I did take Dominate but I didn't really try it. The Power
+Score feels low enough to the point where I never felt comfortable spending a
+round to use it when I could just attack and kill things with damage.
+
+In the end, the Psionicist part of this character was under-utilized. It mostly
+provides a 3 AC bonus from Displacement and Biofeedback, 24 Strength from
+Enhanced Strength and some protection in a few fights from Inertial Barrier.
+
+Going into Ravager, the Thief side of my character became even better as the
+backstabs really help cut through the higher enemy HP totals. The Psionicist
+was annoying as it prevented my character from reaching his maximum level in
+Fighter. However, it turned out to be a life-saver for the final battle there
+as Energy Containment solved an annoying problem very easily.
+
+(2) Half-Elf Fighter/Druid (Fire)/Psionicist
+    PR: Strength, Wisdom, Charisma, Constitution
+
+I took Fire for Flame Strike, Wall of Fire and in Ravager, Fire Seeds. The
+spells I cast the most are probably Bless, Prayer and Hold Person. I did
+mess with Flame Blade early on, it was pretty fun to use before I got better
+weapons. Could have easily taken Earth instead for Quicksand later or Ironskin
+in the future.
+
+Going into Ravager, the Fire angle really didn't matter, so it would have been
+better to take Earth instead.
+
+(3) Elf Ranger/Preserver/Cleric (Earth) -> Psychometabolism x2
+    PR: Strength, Dexterity, Wisdom, Intelligence
+
+Earth helped a lot early game with Magic Stone spam and in the final battle
+with Quicksand. I had plans to Ironskin my party, but you only end up with 1
+Level 5 spell slot, so I only had 1 Ironskin per cleric. It also shares the
+slot with Quicksand. I took Psychometabolism for Biofeedback. If you're willing
+to cheese a certain item later, perhaps Psychokinesis is better for Inertial
+Barrier?
+
+I picked Elves simply for cosmetic reasons (I like their look the best in Wake
+of the Ravager) and a tiny bit of roleplaying. Half-Elves have better CON and
+WIS for more HP and Cleric spells, so you'd be better off taking them over
+Elves if you were building more optimally.
+
+They didn't hit their full potential by endgame naturally, so I had to grind
+to get my Rangers to level 9. Their lack of healing isn't a huge deal due to
+how easy it is to just leave most dungeons for a rest spot, and you can always
+supplement it by buying healing supplies.
+
+I don't feel that Ranger is worth the experience cost compared to Fighters. I'm
+not sure if their ability to ignore dual wielding penalties matter in the big
+scheme of things. Their extra spells at higher levels certainly doesn't. This
+continues into Ravager as well, as the amount of experience needed per level
+gets so much higher, compared to Fighters.
+
+If I were to do this all over, I'd probably switch the Ranger portion of my
+Elves with Fighters. Keeping Psionicists are okay even without using the level
+cheats to cheat myself to Level 15 to bypass the 1,400,000 experience limit as
+it really makes your life a lot easier in the final battle. If I weren't using
+Psionicists, my Mul would probably swap that for Druid while my Half-Elf would
+take either Preserver or Thief. Otherwise, I'm pretty satisfied with my picks.
+
+Overall, Shattered Lands is mostly a game of Hasted dual-wielding fighters,
+backed by Hold Person, Prayer and Bless. This is mostly due to how the game is
+built. Firstly, there's too few fights where you're fighting enough enemies
+where AOE spells are better than Hasting your party. And even in those fights,
+it is usually better to use your Hasted character to kill off a few enemies per
+round instead of wounding many with an AOE.
+
+Haste also lasts outside of combat too, so you could potentially get several
+fights done with Haste, while a Fireball just kills things in one encounter
+at best. Haste has no penalty here either without an age system, so there's
+little reason to not have it on as much as possible.
+
+This holds true going into Ravager, and is especially bad near the endgame
+where most things either are immune or resistant to offensive magic. This is,
+however, just for BALANCED difficulty. You might need something better for HARD
+or HIDEOUS. I'll leave that for you to discover yourself.
+
+
+
+-----------------------------
+|  2.8 DIFFICULTY SETTINGS  |
+-----------------------------
+
+You start the game on BALANCED. You can lower it to EASY or raise it to HARD or
+even HIDEOUS. This seems to only affect HP values. EASY seems like half of
+BALANCED while HIDEOUS might be double.
+
+This seems to take effect only before the creature in question is spawned on
+the map. Once they've spawned, their HP values are fixed and switching the
+difficulty won't affect their HP totals.
+
+To give an example of how this works, you start the game in the Arena at
+BALANCED difficulty. After the initial scene, you'll be told to leave the
+holding pen you're in and enter the Arena. Once you do so, monsters will spawn
+in.
+
+If you change the difficulty to EASY before triggering the monster spawn, they
+will have less HP as they were spawned on EASY difficulty. If you walk in first
+and trigger the spawn, then switch the difficulty to EASY, they will still have
+BALANCED level HP.
+
+After you win your Arena fights, you'll be told to go to the slave pens. If you
+enter it with HIDEOUS, all the NPCs will have increased HP forever. Leaving and
+reentering the slave pens with a different difficulty won't change their HP
+anymore.
+
+As such, if you do intend to adjust difficulties during your playthrough, you
+should keep saves before entering any area for the first time. This has some
+unfortunate implications for importing your party into Wake of the Ravager, but
+I'll discuss that later in my Ravager FAQ.
+
+
+
+-------------------------------------------------
+|  2.9 MAGIC SCROLLS AND PSIONIC BRACELET LIST  |
+-------------------------------------------------
+
+If you like being able to learn as many spells and abilities in the game, you
+would need to ensure that you don't pick a spell or ability that can be learned
+from an item. The lists of preserver scrolls and psionic bracelets available
+in both games are below. I have confirmed the scrolls and bracelets for
+Shattered Lands, Ravager's are just taken from the guidebook. I'll update the
+list again where necessary once I beat Ravager.
+
+Preserver scrolls in Shattered Lands:
+* Armor (NPC in Fields)
+* Color Spray (Chest in The Sewers)
+* Dispel Magic (Linara in Gedron)
+* Enlarge (Sewer drain in The Sewers)
+* Fire Shield (Fleeing messenger in Messenger Route)
+* Flame Arrow (Chest in Nazca Lines)
+* Hold Undead (Subterranean Temple)
+* Minor Globe of Invulnerability (Jasmine at Silt Sea Summoning)
+* Minute Meteors (Chest in Undermountain)
+* Mirror Image (Chest in Dagolar's Tunnels)
+* Monster Summoning III (Wyrm Temple)
+* Rainbow Pattern (Jasmine at Silt Sea Summoning)
+* Spirit Armor (Sold by Kel at Elven Caravan)
+* Stone Skin (Arena Announcer in Sand Oasis)
+* Summon Shadow (Aposs in Subterranean Temple via Cedrilte Village)
+* Turn Pebble into Boulder (Reward for alliance with Gedron Village)
+* Wall of Fog (Bag in Slave Pens)
+* Web (Sold by Kel at Elven Caravan)
+
+The cluebook lists a Hold Monster in Undermountain and a Monster Summoning III
+in Wyrm School. I did not find either.
+
+Psionicist Bracelets in Shattered Lands:
+* Animal Affinity
+* Ego Whip (Sold by Maris at Nazca Lines)
+* Energy Containment (Ranger at Lava Rifts)
+* Graft Weapon (Buried Chest in Elven Caravan)
+* Intellect Fortress (Sold by Maris at Nazca Lines)
+* Life Draining (Safe in Gedron Village)
+* Mind Bar (Nest in Silt Sea Ssurans, when hunting the special Mastyrial)
+* Project Force (Chest in Dagolar's Tunnels)
+* Psionic Blast (Sold by Maris at Nazca Lines)
+* Share Strength (Reward for alliance with Cedrilte Village)
+* Synaptic Static (Sold by Maris at Nazca Lines)
+
+Preserver scrolls in Wake of the Ravager:
+* Blur (Zydeko at Volcano Temple - North Wing)
+* Chaos (Zydeko at Volcano Temple - North Wing)
+* Cloudkill (Solurnis in Yuan-Ti Tunnels)
+* Delayed Blast Fireball (Chef's Chest in The Underdark)
+* Feeblemind (Old Man Fermin? in the north part of City of Tyr)
+* Flame Arrow (Zydeko at Volcano Temple - North Wing)
+* Fire Shield (Zydeko at Volcano Temple - North Wing)
+* Grease (Templar Offices in Tyr)
+* Lightning Bolt (Templar Offices Storeroom in Tyr)
+* Mass Invisibility (Zydeko at Volcano Temple - North Wing, sold incorrectly as
+    a scroll of Mind Blank from the list)
+* Minor Globe of Invulnerability (Veiled Alliance HQ)
+* Melf's Minute Meteors (Zydeko at Volcano Temple - North Wing)
+* Mordenkainen's Sword (Raenika in Kalak's Pyramid)
+* Otiluke's Resilient Sphere (Solurnis in Yuan-Ti Tunnels)
+* Pebble to Boulder (Kalaobuta in Tyr)
+* Scare (Kalak's Pyramid)
+* Slow (Sold by Notaku in Tyr)
+* Tenser's Transformation (Yuan-Ti Tunnels)
+
+These other spells are listed in the cluebook, I couldn't find any of these:
+* Chain Lightning
+* Chill Touch
+* Color Spray
+* Fog Cloud
+* Gaze Reflection
+* Glitterdust
+* Hold Undead
+* Improved Slow
+* Mirror Image
+* Psionic Damper
+* Reincarnation
+* Shocking Grasp
+* Spirit Armor
+
+There is a specific item in the game that can generate random spellbooks. You
+have about 8 tries at it before it stops responding, and I've gotten Flame
+Arrow, Fog Cloud, Melf's Minute Meteors and Mirror Image from it before across
+several tests, so maybe those other spells can be obtained from there as well.
+I'm not sure if they can be found as random treasure elsewhere.
+
+Psionicist Bracelets in Wake of the Ravager:
+* Biofeedback (Sold by Notaku in Tyr)
+              (Under Tyr - The Sorrows, in the room with Bloodletter)
+* Detonate (Templar Offices' Storeroom)
+* Ego Whip (Yuan-Ti Tunnels)
+* Graft Weapon (Raenika in Kalak's Pyramid)
+* Inertial Barrier (Team Urik bodies in Lord Warrior's Crypt)
+* Lend Health (Sultan's treasure trove in Jann Tribe)
+* Mental Barrier (Niche in Lord Warrior's Crypt Level 1)
+* Project Force (Melanthea in The Clouds)
+* Share Strength (Quest reward from Notaku in Tyr)
+
+The following bracelets were listed in the cluebook but I couldn't find them:
+* Animal Affinity
+* Energy Containment
+* Flesh Armor
+* Intellect Fortress
+* Life Drain
+* Mind Bar
+* Psionic Blast
+* Synaptic Static
+
+The cluebook lists Mind Bar as being in a specific niche in the Lord Warrior's
+Crypt Level 1, I found the Mental Barrier one instead. As with the preserver
+Spellbooks, I'm not sure if these Bracelets can be found as random treasure
+elsewhere either.
+
+
+
+-----------------------
+|  2.10 GENERAL TIPS  |
+-----------------------
+
+(1) Be careful when using Computer Control to auto-pilot fights. The AI isn't
+    predictable and does weird things at times. I've had the AI attack enemies
+    at range with bows when there was something closer they could engage in
+    melee. The AI will equip and use stuff that's in your inventory, so merely
+    unequipping your people won't help force the AI into melee only. Also,
+    sometimes they walk away from an enemy they were already engaging in melee,
+    only to walk back to attack. Sigh.
+
+(2) Thri-Kreen Psionicists can use Animal Affinity to make their unarmed
+    attacks 4x(1-10 + strength bonus). Pretty nice for early game, but I don't
+    think it can injure enemies that require magical weapons to damage. Also a
+    mild waste of a pick as you can pick up a Bracelet of Animal Affinity later
+    in the game.
+
+(3) Time passes when you mouse or move around. If you want time to freeze while
+    you look around, right-click and switch to Look mode (the cursor with an
+    eye).
+
+(4) If you want to cheese the game a little from the start, you can get
+    everyone some extra basic gear by creating additional characters, stealing
+    their gear, then dropping them. Most characters will start with a specific
+    set of gear based on their class and/or race. For example, a Fighter will
+    start with a full set of leather arm, leg and body armour and a shield,
+    while a Ranger will start with a bow and some arrows. This is unnecessary
+    as you'll get the extra armour and weapons soon enough but the option is
+    there if you want it.
+
+(5) AOE buff spells like Bless only affect characters who are on the map, so if
+    you only have the leader character present, that's the only character which
+    gets buffed. Tap 5 to expand to the full party when using such buffs, then 6
+    once you're done to collapse the party if necessary.
+
+(6) Inspect any skeletons around, they usually carry some random loot.
+
+(7) You may only have one summon at one time, so only summon your strongest
+    creature when possible. They seem to be affected by party buffs as well.
+    You can actually force attack them, and killing them does give you
+    experience. It is a slow process though given that there's only one, and
+    their experience values aren't great until you get to the likes of Conjure
+    Elemental.
+
+(8) The game will take longer to save as you play further. This is normal.
+    My save files at the very start were about 51 KB while my endgame saves sit
+    at over 1 MB each.
+
+(9) There's a bug with gear that modifies ability scores. I've had my ability
+    scores increased permanently to those values. Sometimes it happens when
+    equipping the item, but I've also had this happen just by carrying the
+    items around. I haven't figured out exactly how this works.
+
+    This obviously opens up some crazy cheese. If this bothers you, then you'll
+    probably have to avoid them, or you need to stash them somewhere safe and
+    collect them once it's time to import your party into Ravager.
+
+(10) You can't buy back anything you sell to vendors, be careful with what you
+    sell.
+
+(11) You'll find many chests and bags around. I suggest carrying about five with
+    you, mainly for one section later.
+
+(12) You can freely access and transfer gear around during combat, which means
+    that you can cheat by giving your best weapons to your current attacking
+    character all the time if you're inclined.
+    
+(13) Hold Person and Monster may be less effective as you face stronger
+    enemies, but you still have multiple shots of it, so it may be worth
+    casting from time to time depending on your party composition. Paralyzed
+    targets take double damage from melee attacks and I believe they always
+    fail all saving throws. This makes it a nasty combo with Poison (the 4th
+    Level Cleric Cosmos spell that Druids have) as Poison will inflict enough
+    damage to kill the enemy. Of course, in most cases, you could just keep
+    hitting the enemy with melee attacks if you have a decent melee-focused
+    party, so there's never really a point to this until Wake of the Ravager...
+
+
+
+-----------------
+|  2.11 CHEATS  |
+-----------------
+
+Edit your DARKSUN.BAT and add "-k911" after each line with dsun so that:
+
+dsun %1 %2 %3 %4 %5 %6 %7 %8 %9
+
+becomes
+
+dsun %1 %2 %3 %4 %5 %6 %7 %8 %9 -k911
+
+Run your game, then use the matching inputs for the desired effect:
+
+------------------------------------------------------
+    INPUT         EFFECT
+------------------------------------------------------
+  Alt + F2      Set Strength and Dexterity to 25
+  Alt + F4      Learn all spells
+      M         Restore all spells
+      T         Raise levels
+------------------------------------------------------
+
+"Learn all spells" means that you get access to all the spells in the game for
+your class. For Clerics and Druids, this means you get all Cosmos spells and
+all spells that belong to the other elements you're not aligned with. Your
+Cleric will now have Cure Critical Wounds and your Druid of Earth can cast
+Conjure Fire Elemental. If you're a Psionicist, this also fills out your
+Psionics lists completely.
+
+"Raise levels" means that everyone in the party will get one level up for each
+of their classes. If you have a Fighter/Druid/Thief, then the character will
+get a level in all 3. This doesn't modify your experience value, and you can't
+level up past the level cap (9).
+
+"Restore all magic" just restores spell slots. It doesn't restore PSPs.
+
+
+
+
+
+====================
+=  3. WALKTHROUGH  =
+====================
+
+---------------------
+|  3.0 QUICK NOTES  |
+---------------------
+
+(1) When I say the party is awarded experience, it means each party member gets
+    the amount listed. This is also true if I don't explicitly mention it going
+    to the party leader.
+
+(2) When NPCs leave an the area, it's best to wait for them to leave the area
+    entirely before leaving it yourself, as this seems to be one of the most
+    common ways of breaking its scripting.
+
+(3) If you're planning to import your party to Wake of the Ravager, I recommend
+    keeping your Metal +1 Axes as a backup weapon instead of selling them off
+    once you don't need them. Some of your other weapons won't make it over
+    intact and some of them will be changed in other ways.
+
+
+
+----------------------------
+|  3.1 ARENA + SLAVE PENS  |
+----------------------------
+
+You'll start in the arena, and will have to watch a Defiler square off against
+two Sligs and a Rampager. Whatever the result, you're up next against 3 Sligs
+and a Screamer Beetle. You may have to fight a second wave if you do well
+enough. If you feel like fighting more, you can yell at the announcer with an
+appropriate response. Insulting responses will lead to some really tough
+fights, so choose wisely.
+
+Once you're done, you can quickly pick up some stuff in the arena:
+
+* Body in the far northeast: Wooden Club
+* Body in the northeast in front of the prisoner: Leather boots
+* Body in the southeast: 2 handed Bone Gythka
+
+None of these are terribly important, though you may want to snag the Wooden
+Club to dual wield. Head back where you came for now and take the entrance
+north. You'll be in the Slave Pens.
+
+Speak with Kurzak if you like, then follow him west and head through the door.
+Head east and south. The first corridor to the west has an Empty Water Pot near
+a broken table, inspect it and Get to add it to your inventory.
+
+Merzol is the first room to your east, you can ignore him or speak with him as
+you wish. He is one of the ways you can escape, though his methods are not the
+best. He won't speak with you till you've fought some more in the arena, which
+means you have to fight 2 more times here.
+
+The next room on the east side with a closed door has what the manual refers to
+as a fire ring. You can use the Look cursor on it to rest. It will heal the
+party to full HP and restore all your spell slots and PSP. Resting twice will
+pass enough time for Kurzak to call you out for another fight, so don't rest
+until you need to.
+
+In this same room, you can inspect the haystack to the northeast and use it.
+You can find many things:
+- a bone needle (leader gets 10 experience)
+- a gem
+- some ceramic pieces (cp)
+- some damage (leader only)
+- a pot shard
+- a Wooden Club
+- a bug. You'll see it crawl around the area, which is unnecessary but cute.
+
+Continue south and you'll see Gilal to your west. Speak with her. If you want
+to go through all her conversation, leave the bit about escaping for last. Once
+you're done, head south. There's another haystack to the east, but inspecting
+it doesn't seem to do anything.
+
+Keep heading all the way down to the south and you'll see a locked door. Wait
+there for someone in brown to walk by and speak with him. He's the Trustee.
+If you want to exhaust all the conversation, leave the question about seeing
+Dinos for last. When he opens the door for you, your leader will be awarded
+200 experience.
+
+For now, head to the southeast and open your inventory. Click on the pot and
+hit Escape to get back to the game map. Right-click until your cursor becomes
+the pot, then click on the water nearby. Yes will give your leader 200
+experience.
+
+From here, head west and speak to Dinos. Talk about Gilal and agree to lead him
+to her. Head back to Gilal. Dinos will come and heal Gilal, giving the party
+350 experience. Speak with Gilal to learn how she previously escaped. Head back
+and speak to Dinos if you would like to have more conversation.
+
+From Dinos' room, head west, then north. You'll see Scar to the west. Like
+Merzol, he won't speak with you until you have more experience in the arena,
+but he supposedly needs 5 visits in total, so another four visits for us.
+
+Further up northwest is Mirlon. Ask about escaping and he'll ask for a gem. If
+you've already found a gem from the haystack, don't offer it for now. Continue
+asking questions. He'll tell you about Semyon, who is being strung up outside
+in the Arena.
+
+Further north is a closed door. Use it, then knock on the door. Enter. The door
+will lock behind you, and you'll be attacked by a zombie. After you defeat it,
+move to the west wall where the zombie came through. You'll be directed to the
+square button on the north wall, to the left of the dusty furniture. Inspect it
+and Use to open a secret door to the west, granting your leader 250 experience.
+
+Inside is a chest with 4 Wooden Arrows +3 and a Bone Scale Chest Armor (1 AC
+better than your current leather chest pieces). Further to the north, in the
+sarcophagus, is 50 cp and a gem.
+
+There's nothing else to do here, so go back out. The door you came in will be
+locked, but you can just take it off its hinges. Head back and rest twice.
+You'll be summoned to the arena, so head out and fight your bout. It should be
+2 Halflings and 2 Muls. Take some extra weapons off them as you like, and fight
+as much as you want. Once you're done, head up to the northeast to the tied-up
+prisoner and use the pot of water in your inventory on him. This nets the party
+750 experience.
+
+Speak to Semyon now and ask him about the gem. Exhaust his conversation as you
+like, then choose to free him. Speaking to him again and ask him to meet you in
+the holding pen. Wait for him to enter first. If you enter first, the pen will
+be locked and he won't be able to get in. Incidentally, there is a way to cause
+Semyon to bug out. I don't remember how exactly, but it involves freeing him
+first before giving him water.
+
+Once you're done, you can keep going through a cycle of resting and fighting in
+the Arena until you're tired of it or if the fights get too tough to handle. My
+third fight was against four Thri-Kreen and one Tohr-Kreen. My fourth was
+against a Mountain Stalker and 3 Sligs. Mountain Stalkers are really rough at
+this point, but you can cheese it with Entangle and ranged attacks and spells.
+
+At this point, you have a decision to make. If you head out for your fifth
+arena fight, you'll face Scar and his men. This is one way of escape. You can
+join up with them and head through the west exit in the Arena. This will result
+in you fighting through the slave pens together with them.
+
+Otherwise, you'll have to kill Scar and company, after which you can continue
+Arena combat life for as long as you like. Eventually though, you'll need to
+choose one of the other methods of escaping.
+
+
+
+----------------
+|  3.2 ESCAPE  |
+----------------
+
+The way out in far in the northwest, down a sewer grate. How you're getting
+there is the question. The general methods are as follows:
+
+(i) Assuming you didn't leave for your fifth arena fight, you can speak with
+Scar at this point and he'll proposes the same plan as earlier, which will
+require you to head to the Arena and leave through the west exit. This puts
+you back in the slave pens, and from there, you just need to kill your way to
+the exit.
+
+(ii) Talk to Merzol. He proposes charging through the front door to fight
+Kurzak and his goons. Not the best idea, but it's certainly one way out.
+
+(iii) Gilal previously told us how she escaped. Go to Dinos' room and attack
+the door to the west (move next to the door, then right-click till your cursor
+is a sword icon, then click on the door). This will break down the door.
+
+Head west. You can kill the guard at the fountain without raising the alarm. He
+drops a Starfruit, in addition to his regular equipment. The guard further to
+the north can be distracted by shooting the nearby pot with a missile weapon
+and running past him once he's investigating the pot.
+
+From there, there are two pens with a Mountain Stalker in them. You'll want the
+one above. Break down the door and slay it. Inspect and use the secret button
+on the north wall to open a path westwards and granting 250 experience to your
+leader. This gives you a clear way to the grate now.
+
+(iv) Give Mirlon a gem. He will then tell you to meet the Templar Pehtucl. He's
+in the southwest corner of the map in a nice fancy room, as you'd expect a
+Templar to have.
+
+If you don't care about Pehtucl, just go meet Kurzak and say that Mirlon sent
+you. Follow Kurzak and when he opens the door to the west, you can just head
+directly west to the grate and leave the Slave Pens without further combat.
+
+If you intend to meet Pehtucl, I recommend that you demand Mirlon come along as
+I've had the guard near the pot raise the alarm when I'm nearby. That said, if
+you wanted to meet Pehtucl without paying Mirlon, you can follow the stealth
+route and head directly west to his room from the fountain.
+
+When you meet Pehtucl, accept his proposition. Take the nearby chest. It has a
+sling and 25 cp, though it's more valuable as a container. The guavas he gave
+you cause Poison, so don't use them. He's heading towards the fountain, and
+he'll ambush you with four other guards and a Half-Giant. If you don't want
+to deal with them, you can kill Pehtucl before he gets there. You may need to
+either attack deeper in the room with the fountain or kill him outright with
+your attacks. If he survives your attacks, he'll raise the alarm.
+
+Pehtucl carries the Slavepen Key, an Obsidian Bloodwrath +1, a set of Bone
+Brigandine Arm, Body and Leg armour, 4 more Guavas of Poison and Grapes of
+Neutralize Poison. From here, you can just sneak past the guard near the pot
+as per the stealth route. You may want to check the overhead map (O) to see if
+there are any guards heading towards you. I had one, followed by a pair come
+over. If you fight near the fountain, they can't raise the alarm either.
+
+I chose to kill all the guards in the slave pens so I just went back to rest.
+Kurzak will send Legcrusher to get you, and you can just preemptively kill
+Legcrusher first as he approaches you. You can run back to the rest point
+as needed.
+
+The room where they were stationed has a chest with a Leather Helm, 50 cp and
+4 Arrows +3, as well as a bag with a gem. The wardrobe can be searched for
+items, I managed to get 3 Grapes of Cure Blindness or Deafness. There are other
+rooms around here with containers and items to grab. They are as follows:
+
+North: Chest with a Wooden Shield and 10 cp, Bag with 8 Wooden Arrows +1,
+    Grapes of Bless, scroll of Wall of Fog. An adjoining room to the south has
+    a bag with 40 cp.
+North: A room with a empty wardrobe has a chest with a Leather Helm and Wooden
+    Arrows (I didn't check the quantity but it's probably 24)
+West: Near the kitchen is a room with 9 bags of grain. Grab and keep one.
+Center: An armoury has a rack with two 2 handed Bone Polearms, a 2 handed
+    Wooden Quarterstaff and a Metal Axe.
+Southwest: The room to the north of the Templar's contains an empty wardrobe
+    and a bag with Grapes of Bless and 10 cp.
+
+I also went and killed both Mountain Stalkers and opened the secret door for
+the experience.
+
+Anyway, once you're done, head to the grate in the northwest. You can either
+pick the lock or rip the grate open, and you can keep trying even if you fail.
+Use the grate to leave. The party will receive 5,000 experience (8,000 if you
+managed to escape without raising the alarm).
+
+
+
+----------------
+|  3.3 SEWERS  |
+----------------
+
+Immediately upon entry, Tari ratmen will demand payment from you for entering.
+Refuse and threaten them, then ask them all the questions you want. Note
+the sewer drains on the wall to the north, one of them doesn't have liquid
+draining from it and it can be inspected. You can inspect it for random
+treasure or encounters with slimes.
+
+Head north and speak with Churr. You can side with him if you want to, but he's
+definitely not a good guy if that matters to you. He will buy grain from you
+for either 5 cp each, or an armour piece per bag if you insist. Neither are
+worth it, so don't bother. The sewer drain in his room has a non-magical ring
+worth 500 cp. He will complain about you taking the ring, but will not do
+anything about it if you threaten him.
+
+Now that we're done, it's time for a very long linear segment. Head south, then
+west and inspect the two sewer drains if you like. Use the wheel next to the
+door to open it and head north. The nearby door to the north has a broken wheel
+which you can't use at the moment, so head west. There's a wheel nearby that
+unlocks a door, use it so you can have yourself a shortcut later. Continue
+westwards, then north. The sewer drain at the dead end in the west has a scroll
+of Enlarge.
+
+You will eventually reach a point where you can go north, south or east. Head
+east first. Use the wheel to open the door. You'll eventually find a door which
+can be opened only from inside. Approach the door and proclaim yourself a
+friend. Don't be hostile and eventually, he'll offer to take you to the chief.
+Options 1-1-1 is good enough. Ask him to lead you to him, unless you prefer to
+wander around first.
+
+Speak with the Warren Chief and offer to rescue his daughter for 500
+experience. Ask him for information, then leave and investigate the area
+further. You can't go to the east yet without angering the Tari, but there's 3
+sewer drains you can inspect to the north as well as a fire ring to rest at.
+
+The Tari here all say the same things, so once you've spoken to one, you're
+done. If you want more dialogue, head southwest and open the shortcut south.
+Return to Churr and talk to him about the kidnapping. He will point you at
+Mikquetzl.
+
+To get to Mikquetzl, head back to the Warren Chief's area, then head west
+until you reach the guard you spoke to earlier. From there, head southwest. You
+can't miss Mikquetzl as he's the only human here. If you pretend to worship
+Tectuktitlay, you can get to Mikquetzl without fighting, which will give you an
+opportunity to buff first if you want to.
+
+Eventually, you'll have to fight him. He carries a Pear of Cure Light Wounds, a
+Guava of Poison and the Chameleon Gloves. The Chameleon Gloves are treated as a
+1 handed weapon that can inflict Blindness. In the northwest is a bone crank.
+It can be used on the broken wheels in this area to open doors. There's also
+more grain here.
+
+Use the bone crank on the broken wheel nearby and enter the room. There's a
+chest with a scroll of Color Spray, a gem, a Metal Long Sword and a scroll with
+some information. Speak to the chief's daughter and untie her. Head back the
+way you came to the chief. This time, you'll have to fend off an attack on the
+Skull Temple. Depending on how your party is built, it might be best to just
+wait for the attackers to clump there around the Temple since they won't start
+fighting until you get close enough for them to turn aggressive.
+
+After you slay the attackers, you can speak to the chief for some information
+and your reward of the Helm of Contemplation (Gaze Reflection). Everyone will
+also receive 5,000 experience.
+
+You can now visit the Skull Temple. Speak to any of the Skull Guardians (if
+they survived the attack) for some information, then open the door and enter.
+Don't take any of the grain here or use the sewer drain. Speak to any of skulls
+around and be polite, subservient and appreciative. They can tell you how to
+leave this place for the overworld, and they can also give you permission to
+grab the Staff of Parting from the nearby sewer drain, which we'll need to
+enter Dagolar's Tunnels. This is completely optional, so if you do not wish to
+do it, just skip the next section.
+
+Time to clean up the sewers. Return to the door with the broken wheel earlier
+near Churr, and and open it with your bone crank. Inside is a chest with two
+gems and a scroll with more information.
+
+Head all the way into the northwest corner. There are two sewer drains here.
+Further up is a section that requires a Thief to scale. If you have one, set
+them as your party leader and move against the section in question to climb
+over. There's a Red Slaad here, as well as three sewer drains that have a large
+gem, a stone dagger and a Metal +1 Axe.
+
+Further east is an area that has two exits to the north. Entering here will
+trigger an attack from guards. You first fight 2 on each side, but there will
+be another 2 more on each side every round for a total of I think 12 or 16. You
+can leave the sewers by going north on either side. Fight them for the
+experience if you like, otherwise head further east.
+
+One of the sewer drains has a lever that opens a secret passage north. Using
+the lever grants the party leader 500 experience. You can leave the sewers
+safely from here if you want to.
+
+For now, continue east and open the room in the northeast. Head back out, then
+north. You'll see an area of the water that you can inspect. Use the Staff of
+Parting on it and the waters will disappear. Everyone will get 500 experience
+and you can head down the left side into Dagolar's Tunnels.
+
+Dagolar's Tunnels is a step harder than the Sewers. There isn't a fire ring in
+there, so you have to return to the sewer if you need to. And after a certain
+point, you are locked in until you accomplish your objective. You'll also have
+to fight Dagolar Slimes. They have a detailed entry in the game manual, but to
+summarize:
+
+(1) they're hard to hit with an AC of 2,
+(2) they have 7 Hit Dice, so they have decent hit points
+(3) they can spew the equivalent of the Web spell. The area of effect is
+    smaller, but they can completely immobilize a character
+(4) they have Psionic Blast (removes 80% of your HP if it lands) and Ego Whip
+    (your character can't attack if it lands)
+
+There are several fights where you need to fight five of them at once, or even
+up to ten. This can get really rough, depending on your luck. I'd recommend
+heading there only after you have Haste on your Preserver, and you may even
+want to go as far as to finish everything up to 3.7 TEAQUETZL VILLAGE first so
+you can get some experience and equipment to make it easier.
+
+If you're not going to Dagolar's Tunnels, take one of the two exits discussed
+earlier. You'll end up in the Fields (see 3.5 FIELDS). Upon leaving, you will
+need to answer a copy protection question. I found the following list online:
+
+--------------------------------------------------------
+    Word #    Page #    Line #    Begins w/   Answer
+--------------------------------------------------------
+     1st        03        02          H       honor
+     1st        04        13          S       slaver
+     7th        07        03          G       game
+     3rd        09        03          C       choose
+     2nd        10        06          H       humans
+     5th        12        04          B       box
+     4th        13        04          L       large
+     2nd        15        02          P       power
+     3rd        19        06          S       stronger
+     5th        21        10          C       class
+     2nd        26        04          A       armor
+     3rd        27        03          W       water
+     5th        27        08          S       share
+     1st        28        14          L       level
+     6th        29        01          E       every
+     7th        33        05          F       foes
+     8th        35        02          A       agile
+--------------------------------------------------------
+
+
+
+---------------------------
+|  3.4 DAGOLAR'S TUNNELS  |
+---------------------------
+
+There are Heavy Bones scattered through out the tunnels. Pick up 4 of them as
+you wander around.
+
+You start in the southwest, with four Dagolar slimes patrolling nearby. They
+aren't immediately hostile so perhaps you can ignore them. Naturally, I killed
+them all for the experience.
+
+There's a dark hole to the northeast. Inspecting it yields the following
+results:
+(1) you'll be bitten for 3 damage, this seems to happen only once.
+(2) you'll find a stone dagger, this also seems to happen only once.
+(3) you'll find Heavy Bones.
+(4) you'll encounter one Dagolar slime.
+(5) nothing happens.
+
+You can repeat this, but eventually you'll keep get nothing. There'll be
+another dark hole later far in the north side of the map, but if you've emptied
+out this dark hole, searching that hole will continue to yield nothing.
+
+Continue further and you'll meet Mow. He'll tag along with you regardless of
+your answer. Head on east and slay the 4 Zombies there.
+
+Continue further east to the room with the guards. Open the door and kill them.
+One chest here contains a Wooden Bow, two quivers of 24 Wooden Arrows, a Bone
+Mace, a Hound Necklace and a skull. The other is empty. Grab the Hound
+Necklaces off the dead guards and put them on each party member.
+
+Head back and cross the bridge. Use the Door of Eyes. You'll be protected by
+the necklaces. To the north is Keldar. Whatever you do will result in him
+teleporting away, leaving behind 3 Dagolar Slimes, 2 Shadows and 4 Zombies.
+If you have a Cleric, I recommend taking out the two Shadows immediately with
+Turn Undead. There is a limit on how many you can turn based on your level, so
+I'd recommend just catching 2 Shadows and 1-2 Zombies if you're around level 5.
+
+After you win, you can explore the passageways to the west and east for some
+flavour. Ultimately, you need to continue north. From here, you can go to the
+northeast to meet Keldar again. He'll teleport away again and you'll be forced
+to fight another 3 Dagolar Slimes, 2 Shadows and 4 Zombies.
+
+From here, you can head to the northwest area with three zombies. The room
+before it has caged animals which will damage you if you get too close, so just
+avoid them.
+
+The room with three zombies has 6 bottles of Dagolar Powder. They can be used
+with the vat of water to the right for some random effects. I've experienced
+the following:
+(i) a Tyrian Slime is summoned. Sometimes it's friendly, sometimes it's hostile
+(ii) a Dagolar Slime is summoned instead.
+(iii) a Zombie is summoned instead.
+(iv) a Screamer Beetle is summoned instead.
+(v) all the items in your party leader's inventory are dumped on the floor,
+including everything equipped on the character.
+(vi) you're teleported somewhere (I ended up in the room north of the Door of
+Eyes where we first encountered Keldar)
+(ii) your party leader is hit for some damage (I've been hit for as low as 16
+    and as high as 57)
+(v) nothing happens
+
+You do need to give a bit of time between uses of powder. Otherwise, you'll get
+a notice saying that the powder hasn't dissolved yet. The easy way to ensure
+that the powder is always dissolved is to walk your character from the vat to
+the bottles and back each time you use one.
+
+Head down for the room with three zombies and jars of slime. Ignore the room
+with a single zombie for now. You can put the slime in the circle and have a
+spellcaster use Dagolar's Book to create a Dagolar Slime, which you can slay
+for experience.
+
+From there, kill the 2 Shadows in the room to the west, then head south to the
+room with 5 guards and kill them all. If you want to speak with the prisoners,
+take off your Hound Necklaces. Otherwise, the prisoners will die from massive
+damage when you speak with them. They don't provide much in the way of
+information anyway.
+
+If Mow is dead, there will be another prisoner called Jake here. You can speak
+with him and he'll tag around you instead. Head northwest to the fiery gate and
+use 4 heavy bones on the pressure plate above it for 1,000 experience.
+
+From here, you have several different ways to proceed. For maximum experience:
+
+(1) go in and fight Keldar. If you didn't fight him in the northeast side,
+    he'll appear here anyway. He'll summon 6 Dagolar Slimes. The room nearby
+    has an empty wardrobe and the chest has a few normal items.
+
+(2) go out to that room with a single Zombie in it and open the door. Don't
+    attack. This is Goburnix. Agree to bring him to Dagolar. The party receives
+    1,000 experience. If you didn't use the bones to weigh down the plate,
+    Goburnix will step through the flames to activate the pressure plate for
+    you.
+
+(3) Dagolar should be waiting for you in the room where you finished off
+    Keldar. There'll be an event. After that, you'll have to fight Dagolar and
+    ten(!!!) Dagolar Slimes. This can get quite rough, so good luck with the
+    fight. Dagolar carries a Grapes of Neutralize Poison, another Lemon of
+    Restore Psionic Points, a Wooden Dagolar's Wand of Control Body, a Living
+    Cloak (provides Inertial Barrier when equipped) and a Metal Dagolar's
+    Dagger +3. You also get 12,000(!) experience for slaying him.
+
+The fight against Keldar here sometimes triggers Dagolar and his ten slimes.
+I'm not quite sure why, but I guess it's due to positioning after combat?
+
+If you find the fight against ten Dagolar Slimes too rough to deal with, you
+can just go north instead after beating Keldar and his six slimes. You'll see
+Dagolar there. He'll summon five Dagolar Slimes. If you're unfortunate to have
+someone where any of the slimes are summoned, they'll take damage. There are
+two Lemons of Restore Psionic Points on his body. Head back out you'll fight
+the real Dagolar with another five Dagolar Slimes. The only thing you'll miss
+is the event as well as the 1,000 experience from Goburnix. Also, if I'm not
+mistaken, the fake Dagolar is worth 0 experience when killed.
+
+After Dagolar is dead, a fire ring will appear in his room. Rest there and open
+the chest nearby for a Wand of Magic Missile, a scroll of Mirror Image, another
+Lemon and a Bracelet of Project Force.
+
+Head out back to the sewers, then out to the Fields.
+
+
+
+----------------
+|  3.5 FIELDS  |
+----------------
+
+The safer exit (accessed with the lever in the sewer drain) puts you in the
+southeast. The other one with guards is in the southwest. There's usually 3
+guards nearby, which you might have to fight.
+
+There are two exits out of here. To the north is a very obvious gate. You can
+use it to open a path north out towards White Sands. In the southeast, there's
+a bone wall you can knock down, which leads to Wagon Train. Both locations are
+guarded, with 6 guards at the gate and 5 at the wall. I killed both groups for
+the experience. However, before fighting any guards, visit Old One Eye first.
+
+He's the NPC right in the middle of the map. Speak to him and ask everything
+about the wilderness, then ask him for help escaping. He can help you distract
+the guards up north, which will allow you time to sneak in, open the gate and
+leave. The other just has him lead you near the bone wall, after which he'll
+leave you to deal with it himself. He will give you a scroll of Armor before
+he leaves. I recommend picking the bone wall so you'll get the scroll of Armor
+reliably. If you slay any of the guards before speaking to him, you might not
+be able to speak to him again and thus unable to get the scroll. Then again,
+it is just Armor, so it doesn't have much value outside of being sold for
+money or collecting all the spells.
+
+There's also a fruit vendor here. He's to the southwest of Old One Eye in a
+square area, with three green trees, two orange and one brown. He sells the
+following:
+
+Pear of Cure Light Wounds       - 400
+Lemon of Restore Psionic Points - 500
+Grapes of Bless                 - 175
+Corn of Barkskin                - 250
+Grapes of Neutralize Poison     - 425
+
+After you've cleared off all the guards here, look for a serf to the east of
+where Old One Eye was. He's in a square area similar to the fruit vendor, with
+one green tree, two orange and one brown. He'll ask you to talk to him once you
+are anywhere near his position. He'll give you the gem to the obelisk here if
+you take him with you. Agree. Drop by the obelisk and plant the gem first. It's
+a pillar of rock to the southwest.
+
+Once you're done, take the north entrance out. You'll end up in White Sands.
+For reference, this is the map of our play area in Shattered Lands by region:
+
+
+                CAPTURED     SILT SEA
+               GLADIATORS -- SUMMONING
+                   |            |
+      UPPER     GEDRON       SILT SEA      ELVEN
+      CASTLE    VILLAGE ---- SSURANS      CARAVAN
+
+        |          |            |            |
+      LOWER       HOT       MESSENGER      ELVEN
+      CASTLE    SPRINGS ----- ROUTE ----- SLAVERS
+        |          |                         |
+      UNDER-     SALT       TEAQUETZL      SAND       WYRM      WYRM
+     MOUNTAIN    OASIS       VILLAGE       OASIS      BELLY -- SCHOOL
+        |          |            |            |          |   \
+     CEDRILTE -- NAZCA ------ WHITE ---- RED SANDS -- SSURAN \
+     VILLAGE     LINES        SANDS       PLATEAU     RUINS   \
+                   |            |            |                 \
+    GEMFIELDS -- LAVA         FIELDS ----- WAGON              WYRM
+                 RIFT           |          TRAIN             TEMPLE
+                                |
+                              SEWERS --- DAGOLAR'S
+                                |         TUNNELS
+                                |
+                           SLAVE PENS ---- ARENA
+
+I'm using the names of the locations as given by the cluebook in case you need
+to look up the exact position of things ingame (the Gemfields will probably be
+the one you'll need the most help with).
+
+
+
+---------------------
+|  3.6 WHITE SANDS  |
+---------------------
+
+Our serf buddy will take the opportunity to say goodbye in a most wonderful
+manner. Then he'll be taken away from us permanently by a Bulette. It will then
+decide to focus on us.
+
+*** IMPORTANT ***
+After you slay the Bulette, examine the nearby body and you'll learn some
+information. You'll also get a scroll. Keep this scroll safely on your party.
+There are reports of the final battle bugging out if you do not have this
+scroll in your party. Neroon has reported encountering bugs with the final
+battle even with the scroll, so it is possible that this is unrelated, or that
+there's more than one bug involved. It only costs an inventory slot, so I don't
+feel there is a reason to not carry it around.
+*** IMPORTANT ***
+
+Egrus will come and speak with you. Once you're done, rest at his fire ring if
+you need to. Otherwise, head north and look for a Ssuran wandering around here.
+Her name is Laussa. Speak with her. If you don't mind cheesing the game some,
+go west into Nazca Lines and complete her quest. You can read about it in
+detail in 3.19 NAZCA LINES.
+
+Continue heading north and you'll end up in Teaquetzl Village.
+
+
+
+---------------------------
+|  3.7 TEAQUETZL VILLAGE  |
+---------------------------
+
+The guard will ask you to state your business. Say that you're here to speak to
+their leader. Ask him any questions you want, then head into the building to
+north. Approach the council members and Chahl will speak with you. Ask him
+whatever you want, but ultimately you need to agree to help him. Once you do,
+your party will be awarded 1500 experience. Ask him anything else you want,
+then follow Chahl to his house in the northwest.
+
+Speak with Chahl and ask him about himself. The cluebook states you need a
+character with high Charisma for this, I managed with 13 and I got 200
+experience for my leader.
+
+After you're done, head south and speak to Father Garyn. Make sure to ask about
+Chahl and agree to fetch the pith for him. There are two flasks with purple
+liquid in them here, you can use them on the container of water there to get
+Grapes of Bless. Head back north and speak with Chahl. You should be able to
+get more information on him and his adopted daughter now.
+
+Further south is an armour merchant. He sells regular armour, so he's mostly
+just someone for you to sell things to. He has Metal Chain Leg Armor for 3,000
+cp, but it still provides only 1 AC bonus just like any other leg armour you'll
+have seen so far.
+
+Head northwest to the bowyer and walk to the target. Once you're next to it,
+take 15 steps west from it, then shoot at it until you land a bullseye. The
+bowyer will give you 6 Wooden Arrows +2 as a token of appreciation for your
+archery skills.
+
+To his north is a weapon merchant. He sells a Metal Long Sword, which is an
+upgrade over Obsidian and Bone weapons. It isn't really necessary to buy one
+though.
+
+Head to the well eastwards and speak with Dominy. After you're done, use the
+crank on the side of the well to lower the water, then use the well to head
+inside. You'll end up in an area of the Subterranean Temple. The obelisk gem
+for Teaquetzl is nearby, pick it up. You'll see a shadow to the west, this is
+Tynan. Speak with him and offer to help. Once you're done, click on the rope
+on the east wall to leave. Head directly south from here and you should see
+the obelisk. Use the gem on it.
+
+Head east and speak to the Visionary for Llod's Rod. You can use this to
+teleport anywhere with an active obelisk. So far, we've activated one for the
+Fields and another for Teaquetzl.
+
+The rest of the NPCs nearby are villagers with some flavour text. Speak with
+them if you like, then head into the building with the fire ring. This is your
+house. Open the chests for 2 gems, a Bone +2 Swiftbite, 6 Wooden Arrows+2, a
+Lemon of Restore Psionic Power and Grapes of Prayer. You can, in theory, use
+these chests for storage. However, your new rewards (once you forge alliances
+with the other villages) will appear in the chest where you got Swiftbite,
+which may wipe out your existing items. Be careful.
+
+We're done with Teaquetzl for now. Leave south into White Sands, then east into
+the Red Sands Plateau.
+
+
+
+---------------------------
+|  3.8 RED SANDS PLATEAU  |
+---------------------------
+
+Head to the nearest NPC to the northeast and speak with him. He's a sage and he
+can tell you stories about any unique gear you have, though not all of them are
+particularly well written. After you're done, he'll give you a Wand of Metal
+Detection and a gem for the obelisk here.
+
+Head south into the plateau here. The obelisk is a short walk southeast.
+Place the gem here.
+
+Head south to the NPC with plenty of alchemical equipment and speak with him.
+He's Notaku, and there's plenty to do for him for fun and profit. Agree to take
+the pith to Father Garyn. We can teleport back using Llod's Rod, but we'll hold
+off on that for now. The NPC with the Mastyrial to the southeast can be ignored
+for now.
+
+Leave south for Wagon Train.
+
+
+
+---------------------
+|  3.9 WAGON TRAIN  |
+---------------------
+
+You'll see a bunch of people in the southwest, with a group of five Magera even
+further down. Head down there and speak to any of the prisoners, then rush down
+and slay the Magera. Speak with the prisoners again after you're done. Agree to
+help and head north.
+
+There's another 5 Magera here. Slay them, then speak with the prisoners. Escort
+them south to the wagon and the party will be rewarded with 3,000 experience.
+Wait a little and you'll see someone leading a group of warriors to the wagon.
+Speak with him (Kalinin), say you rescued his people and ask him to join the
+alliance. The party will receive a Bone +1 Hornblade and 1,000 experience.
+
+One last thing to do here. Head up north back to where you fought the second
+group of Magera. You'll see a bridge nearby as well as a large plant with white
+flowers. Inspecting the plant (which is named Rope-like Plant) and using it
+gets the entire party 200 experience.
+
+Put the rope in your inventory and walk onto the bridge. You'll be prompted
+about the option to descend with a rope. Open your inventory and right-click
+the rope, then click on the icon to use it. Descend.
+
+There is only one thing of interest here, and that is the Shadow you'll see
+nearby. Speak with her. She's Tristram. As you have already spoken with Tynan,
+you can actually do something with her. She repeats herself a lot, so try the
+different options until you see the following, then go for these:
+
+- Prepare you for what?
+- Yes. I'm here to take you.
+- I must tell the escort I found you.
+- Let me take something to show I found you.
+- I'll take the crystal and bring the escort.
+- Bye.
+
+This gets you Tristram-Heart and 500 experience for the party. Use the
+Tristram-Heart immediately for another 1,000 experience.
+
+Leave the area where you came in (the rope on the wall to the east) and use
+Llod's Rod. You can speak to it if you wish. Once you're done, wish to travel
+to Teaquetzl Village. After speaking with the guard, speak with Father Garyn.
+Agree to help him further. Use the Bag of Pith on the apparatus in the west.
+Pick up the resulting Pith Extract.
+
+Rest if you need to, then teleport back to the Red Sands Plateau and speak with
+Notaku. The party will receive 500 cp and 1,000 experience. You can pick up the
+next job from him. He'll point you towards a Loremaster in Cedrilte for more
+information. Ask him about other components that you can get for him and he'll
+add butterfly wings to the list. For now though, we'll take the north exit to
+the Sand Oasis.
+
+
+
+---------------------
+|  3.10 SAND OASIS  |
+---------------------
+
+You'll see a bunch of seedpods directly to the northwest. Use one of them and
+a druid will thank you for your kindness. You can ask him for some butterfly
+wings for Notaku, you'll be given 6. You'll also get 1,000 experience for this.
+You may want to consider teleporting back to Red Sands just to hand in the
+wings as they're taking up 6 item slots.
+
+You can attack the butterflies to get more wings but it'll just result in you
+having to fight the druid. Killing the druid supposedly will result in the
+oasis being overrun with Drajan Guards, so it's up to you if you want to do any
+of this.
+
+Head to the NPC in the northwest. It's our old friend, the Arena announcer!
+He'll offer you information on a treasure if you'll spare him. If you choose
+not to spare him, he'll summon 6 guards. He has a scroll of Stoneskin, two
+rings and 3 gems.
+
+Once you're done, leave north for the Elven Slavers.
+
+
+
+------------------------
+|  3.11 ELVEN SLAVERS  |
+------------------------
+
+Head for the camp in the north. When questioned, 2-2. Look around for a Templar.
+To his east is an Elven Leader. Haste your party, then initiate conversation
+with the Elven Leader from as far east as possible. Pick 1-1-1. Usually the
+Elven Leader will side with you. The Templar will blow a whistle and his guards
+(ten of them) will appear right outside the camp gates.
+
+Combat begins once the Templar or his guards are close enough to your party, so
+try to stand somewhere in the middle so most of his guards are in Fireball or
+melee range. The Templar himself has Grapes of Neutralize Poison, a Pear of
+Cure Light Wounds, a Metal Chain Arm Armor (+2 AC!), a Bone Mace, a Wooden
+Shield and a Bone Brigandine Chain Armor.
+
+Once you kill the Templar and his guards, the Elven Leader will come over to
+speak with you. You'll be gifted a Bone +1 Gythka. Ask him to join the alliance
+and free the slaves and go to Teaquetzl Village. Wait for everyone to leave,
+then head north for the Elven Caravan.
+
+There is a possibility the Elven Leader won't side with you. The cluebook does
+mention that he may choose to not be involved and allow you to sort it out with
+the Templar. I've never seen that personally, though I've had his conversation
+break into what seems like one of the other options, where you go in and allow
+yourself to be enslaved for an opportunity to speak with the Elven Leader.
+
+
+
+------------------------
+|  3.12 ELVEN CARAVAN  |
+------------------------
+
+Tell the guard someone suitable (I told him I was here to buy and sell goods,
+which is true because I have the Obsidian swords from the guards I slew earlier
+to sell) and you'll be allowed in.
+
+Head directly northwest to the largest wagon here and speak to Drisana, the
+Caravan Master. She'll ask you for help with raiders. You can pick either the
+Wyvern Raiders or the Magera, either pays 1,000 cp. I took the Wyvern Raiders as
+I plan to deal with them first.
+
+From here, head to the extreme southwest. Kel is here and he sells a few actual
+magic items. The notable ones are:
+
+Lime of Dispel Magic   -   300
+Scroll of Spirit Armor - 9,000
+Corn of Barkskin       -   250
+Scroll of Web          - 6,000
+Apple of Ironskin      -   500
+Metal Soulcrusher +1   - 1,000
+8 Wooden Arrows +1     - 2,000
+Gem                    - 1,000
+Talisman Venom         -    50
+
+Buy the 1,000 cp Gem, it's the obelisk gem for this location. I also suggest
+buying the Talisman Venom as well as it is the easy way to solve a quest here
+for cheap. Soulcrusher is nice if you can afford it, though it is unnecessary.
+It is, in the end, just a Metal +1 Axe, and there are more than enough magical
+weapons for everyone, even if your entire party is dual wielding.
+
+Take one step south out of his wagon, then one step west, then keep heading
+south. You should trip over a a buried chest. It has a 2 handed Bone +1 Cahulaks
+(Cause Light Wounds), a Bracelet of Graft Weapon, 100 cp, a gem and a Wooden
+quarterstaff. Wonder if this is Kel's. Oh well. If you're importing your party
+to Ravager, you may want to keep the Cahulaks around, even though it's a 2
+handed weapon. You'll find out why later.
+
+Head north to speak with Larissa. For 35 cp, she'll tell your fortune. As per
+seers in such games, she'll give vague clues in her fortunes. Mostly something
+to do for fun, but highly unnecessary otherwise.
+
+The nearest wagon to the northeast is empty, so head further to the east and
+you'll find Jark. He sells ordinary weapons and armour, and occasionally has
+some rumours to share.
+
+From here, head east to Tobrian. You'll notice someone named Seref leaving his
+wagon. He can't be interacted with. Now make sure your party leader is wearing
+the Talisman Venom before speaking with Tobrian. 2-4-2. Head over to Drisana's.
+Once both you and Tobrian are there, pick 2-1-1-1 for 1,000 cp.
+
+Lastly, head to the northeast and you'll see a fire ring. Katura will great you
+as you approach. Speak with her and exhaust the dialogue trees. After you're
+done, she'll leave. Follow her south and wait for her to actually leave the map
+just in case. Along the way, you'll see the obelisk for this location, use the
+gem on it.
+
+As a side note, as befitting of a caravan, there are a variety of visitors who
+will hang around the fire ring each time you're here. You can trigger the next
+set just by leaving and returning to the caravan, though sometimes there's no
+one else around. I'm not sure if the order is randomized, but the visitors
+I've met are as follows, in this order:
+
+(1) Tidzio - he tells you a lot about the places nearby.
+(2) Metilkt - he tells you a story about conning a Templar. We'll be meeting
+    this Templar later at the Hot Springs.
+(3) Ylakez and Ketzia - they ask you for money. Your party leader gains 1
+    experience per cp spent, up to 500. They tell you about their plight.
+(4) Makhlad - he's reluctant to talk but you can get him to open up if you
+    assure him you're not out to harm him. He tells you about himself and a
+    defiler named Wyrmias.
+(5) Hesutu - he's mean, so be meaner. Start with 2, then look into getting him
+    to supply weapons to Teaquetzl for 1,000 experience for the party.
+
+Once Katura's gone, we'll be leaving south into the Elven Slavers section, then
+west into Messenger Route. On your way there, you may encounter Seref again.
+I've mostly encountered him by walking directly southwest between the section
+that's similar to a pass.
+
+He's accompanied by 6 Drajian Guards and 5 Daggorans. You'll end up somewhere
+here with Seref too if you were drugged by Tobrian earlier, though you won't
+have your gear with you (Tobrian stole it, of course).
+
+The easiest way to deal with him is to make a deal, ask about wagering, then
+tell him he underestimates you. He'll offer you the chance to just fight his 5
+Daggorans, setting you free if you win. However, even after winning, you won't
+be able to speak with him. I guess that already counts as letting you go?
+Anyway, doing it this way at least means you won't have to fight him and the
+guards at the same time. Due to the terrain, you might end up with some guards
+or Daggorans stuck up in inaccessible areas so you'll have to kill them with
+ranged attacks and spells.
+
+Alternatively, you can ask him to take you to Commander Obour, which will leave
+you in the Salt Oasis, where you'll have to fight 8 Guards. A Druid will help
+you against them, and he'll have two Water Elementals with him.
+
+Anyway, after dealing with Seref, I went back to the Elven Caravan to sell off
+the gear from the guards, then I went back into Elven Slavers, then west into
+Messenger Route.
+
+
+
+--------------------------
+|  3.13 MESSENGER ROUTE  |
+--------------------------
+
+You'll see one NPC around. Walk up to him, and he'll begin to flee. Once you're
+close enough to him, he'll summon a Blue Slaad. He'll summon another 3 once he
+gets injured, unless you manage to kill him outright. He drops a scroll of Fire
+Shield and a special scroll. Using the special scroll gives your party 1,000
+experience.
+
+In the southwest, there's some Grapes of Bless hidden in a huge patch of grass.
+It is about 3 paces to the northeast of the little shell? in the sand.
+
+Once you're done, leave east into Elven Slavers, and head back west. Now head
+to the northwestern area here, and a bunch of people will surround you. You can
+avoid violence by pretending to be Dagger's lieutenant and taking the slave
+without asking questions. You could kill them if you prefer, but the slave
+won't follow you so you'll have to walk back to him after you resolve the next
+section. He's also going to wander around randomly.
+
+Head west towards the exit and Dagger will appear. Kill him, then speak to the
+slave for 3,000 exp. Wait for him to leave the map, then head out west into Hot
+Springs.
+
+
+
+----------------------
+|  3.14 HOT SPRINGS  |
+----------------------
+
+The Templar is to your northwest. Head towards him and someone will speak with
+you. If you reveal your identity, he'll give you some information before
+leaving.
+
+Once you get closer, the guards will challenge you. Be subservient and agree to
+be a slave. It has no real effect and will allow you to wander around freely.
+Grab a pick and a shovel while you're here if you don't have one already.
+
+There are two ways to resolve this. The first is to simply kill the Templar and
+the 8 guards around. Doing so will get you 4,000 experience, and the Templar has
+a Drake's Shield +1 (AC bonus of 3 and Resist Fire).
+
+The more peaceful solution is to speak to the Templar and convince him to leave
+as there isn't any copper here. 3-3-5-5-1 for 6,000 experience. Of course, the
+best solution is to do the peaceful solution, then kill the Templar for the
+Shield and Wand.
+
+Once you're done, wander around the west and you'll be hailed by Uzoma. 1-1 and
+follow them around. Eventually, they'll come across a patrol from Teaquetzl.
+Uzoma will tell you to attack them. Attack Uzoma and co instead (you'll need to
+use the Attack cursor manually on the). This will turn Uzoma and co into
+enemies. Uzoma has a Metal Axe. After that, speaking to the Teaquetzlians will
+get you 500 experience.
+
+That's all we have for here. Head north to Gedron Village.
+
+
+
+-------------------------
+|  3.15 GEDRON VILLAGE  |
+-------------------------
+
+There's a bug involving the final battle which is associated with this place
+as well. As such, I'm not resolving the issues with Gedron until the very end
+of the game. However, since it is nearby (and as you will see shortly, very
+profitable), we can do most of the things here first.
+
+There are only 3 NPCs of note here right now.
+
+(1) Melkor - he's to the east of the well, with a stall. He's a merchant, so
+    you can offload anything you don't want to him. He doesn't sell anything
+    useful right now. You can sell broken pots to him for 50 cp each, but
+    that'd require finding and bringing broken pots to him. Ehhhhhhhh.
+
+(2) Mayor of Gedron - he's in the big house to the north. Speak with him, and
+    eventually, Wyrmias will speak through him. You'll learn what actually
+    happened here, and it's not good. Be respectful too, as trifling with him
+    is costly. Agree to find the statue pieces for him. He'll move himself
+    near the statue in Gedron and wait there for you.
+
+(3) Linara - she's in a house in the northeast. There's a fire ring in her
+house. There seems to be a bug with one of her events, so I am skipping her for
+now. We will be back for her.
+
+Now if you look around the Mayor's house, there's a room to the northwest that
+doesn't have an obvious entrance in. The obvious location for the secret door
+is behind the green tapestry. You can bump into it, apparently a Thief or a
+character with high Intelligence will detect the door.
+
+Open it and enter. The chest to the southwest is empty. Obviously this room
+couldn't be empty, right? And yes, it isn't. Inspect the rug and pick Yes. If
+you're too close, you won't be able to move the rug. The game will prompt you
+as needed. Move further away and try again.
+
+Moving the rug reveals a safe. Move next to the safe and use it. My thief
+picked the lock for 500 experience. The cluebook says you can bash the lock
+open but I've not managed to, even with 24 Strength. You'll get 2,000 cp, the
+gem for the obelisk here, El's Drinker (Vampiric Touch) and a Bracelet of Life
+Draining. Vampiric Touch does 1-6 damage per 2 caster levels, up to a maximum
+of 6-36. Damage done from this will heal your wounds and even allow your HP to
+go above its maximum. The game manual says the maximum HP will decrease at the
+rate of 1 HP per turn, which if we're going by AD&D 2nd Edition terms, is 10
+combat rounds. Original tabletop rules says that the HP increases disappear
+after 1 hour. Regardless, this makes El's Drinker the most powerful weapon in
+the game as it gives the wielder a ton of survivability and damage, especially
+when Hasted.
+
+Once you're done, rest if you need to, then take the southeast exit to Silt Sea
+Ssurans.
+
+
+
+---------------------------
+|  3.16 SILT SEA SSURANS  |
+---------------------------
+
+As soon as you arrive, a halfling will warn you about incoming danger. That'll
+be the pair of Mastyrials to the east. You can bait them to attack you one at
+a time and you can also use the narrow terrain to your advantage.
+
+There are many nests around here. Using them will sometimes get you items.
+There are also a few skeletons you can search for items.
+
+There are only two points of interest here, one of which we can't use yet. The
+other are the ssurans that Wyrmias told you about. They want 25,000 cp for
+their piece. You can, of course, just kill them for it instead. I am ignoring
+them for now.
+
+Once you're done, head north into Silt Sea Summoning.
+
+
+
+-----------------------------
+|  3.17 SILT SEA SUMMONING  |
+-----------------------------
+
+You'll see a lady chained up far to the north. That's Jasmine, Linara's sister.
+There's also a lot of Magera around. Our goal is a grappling hook. It's in the
+northwest, just outside a tent. It's up to you if you want to kill the Magera.
+Outside of some warnings, I've not had any need to kill them at all.
+
+Once you have the grappling hook, head down to the collapsed suspension bridge
+in the south. Use the grappling hook on the bridge and you'll be able to cross.
+Head up north and stand next to Jasmine. Also, to get to Jasmine, just click on
+a spot in front of her. I thought I was supposed to climb down the skeleton
+somehow and spent a few seconds fiddling around with it and getting frustrated.
+I'm sure this happened to me when I was playing this back in the day as well.
+
+Free Jasmine and you'll be attacked by ten Silt Horrors. They have about 10 HP
+each. Dakaren will appear once you kill all of them. Kill Dakaren as well for
+a bonus 5,000 experience. He carries a Statue Piece, a Banana of Strength, a
+Pear of Cure Light Wounds, a Leather Shimmer Armor +3 (Free Action) and a
+Wooden Quarterstaff.
+
+Speak with Jasmine and follow her to her spellbooks. You'll also get a scroll
+of Rainbow Pattern and Minor Globe of Invulnerability. At this point, I went
+back to Gedron to speak with Linara. You'll get a scroll of Dispel Magic for
+passing her the Pith Extract, and you'll learn about the secret door to the
+safe from handing over Jasmine's spellbook. For some reason, when I went to
+see Linara first, I never got an opportunity to ever bring up the spellbook
+again which is why I did things in this order.
+
+Wyrmias will automatically demand any statue pieces if you're near him, and
+he'll go as far as to teleport you to him if you're near any of Gedron's exits
+with statue pieces as well. You could use Llod's Rod to bypass some of this,
+but it's easier to just not have them.
+
+Anyway, that's all we're doing in Gedron for now. From here, go south to the
+Hot Springs, then south again into the Salt Oasis.
+
+
+
+---------------------
+|  3.18 SALT OASIS  |
+---------------------
+
+To the southeast is a Druid. He needs our help, so we're helping.
+
+Approach the guards. 1-3-1-2. Sometimes it works and you get the password 'dust
+devil', which you'll use automatically when near the other guards. Sometimes it
+doesn't. There's an option somewhere in there which allows you to try
+dominating the guard if your leader is a Psionicist. I don't know if this is
+based off Charisma but I've failed with a Thri-Kreen with a Charisma of 16
+while succeeding with my Mul or Elves with a Charisma of 14 and 15 respectively.
+
+Anyway, approach the Troop Leader in the southwest. The peaceful solution is
+4-2-1-3-2. Killing him nets you a Obsidian Necklace (Disintegrate), a Guava of
+Poison and a Lemon of Restore Psionic Points. I got 4,000 experience for killing
+the Troop Leader and all the guards, while getting them to leave peacefully got
+me nothing. I mostly use the peaceful method to get them clumped together
+before attacking.
+
+Anyway, once you're done, speak to the Druid for information on the treasure,
+then head south to Nazca Lines.
+
+
+
+----------------------
+|  3.19 NAZCA LINES  |
+----------------------
+
+First, head to the eye of the dragon and use a shovel there to unearth a chest
+with Aposs's Heart and a Scroll of Flame Arrow. You'll see Toonuu nearby, speak
+with him to buy some salt. It'll cost you 2,000 cp, you can bargain this down to
+1800. This is optional and perhaps not a good way to spend cp, but it does
+allow us to experience an event later.
+
+Further to the northwest is a Ssuran named Ssovan. Speak with him and exhaust
+the conversation trees for 500 experience. From here, go further northwest and
+speak with Maris. Once you're done, follow him around tracing the 2, and
+eventually your party leader will get 500 experience. He will then speak with
+you and you can buy his equipment, which are as follows:
+
+2 handed Wooden +2 Quarterstaff - 4,800
+Stone Dagger                    -     1
+Bracelet of Ego Whip            - 9,000
+Bracelet of Synaptic Static     - 9,000
+Lemon of Restore Psionic Points -   500
+Bracelet of Intellect Fortress  - 9,000
+Bracelet of Psionic Blast       - 9,000
+
+If you have no qualms killing him, you can get all of the above that way too.
+
+Head back to White Sands for now and find Laussa. Tell her about Ssovan. After
+she thanks you, reply "Friendship is enough of a return.". She will go join
+Ssovan. Wait till she leaves the map, then head back over to Nazca Lines and
+look for her. She'll be near Ssovan. Speak with her and accept her token of
+friendship, it's a Metal Steadfast Ring.
+
+This grants +3 Constitution. This doesn't actively change your current and
+maximum HP but it does affect your HP gains significantly. My Mul gained 10 HP
+for his Thief level (which is weird since maximum HP should only be 8/3?). This
+is, of course, something better done early in the game than late to maximize
+your HP games, assuming you want to abuse this.
+
+This ring is also bugged. Even if you don't have the ring equipped, the person
+carrying it will end up getting the +3 Constitution bonus permanently just by
+having it in their inventory. I can't tell how this exactly happens but it
+seems like it happens after holding on to the item after enough fights and/or
+area transitions. This is generally true for all the items that boost stats in
+this game, except strangely enough, the Dagolar's Dagger.
+
+Head west to Cedrilte Village.
+
+
+
+---------------------------
+|  3.20 CEDRILTE VILLAGE  |
+---------------------------
+
+Immediately as you enter, the village is under attack. Head south to fight 3
+Castle Guards and 3 Wyverns. The Wyverns are definitely the more dangerous of
+the two, as they have instant-kill poison.
+
+Head to the northwest and Chaya will speak with you. Just keep mashing 1 in
+response and she will tell you to grab the chest from under her bed as an
+apology for her rudeness. Your party will also receive 500 experience. The
+chest has a Leather +2 Sling, Grapes of Bless and the obelisk gem for Cedrilte
+Village. Offer her grain for 1,000 experience and ask her for a place to rest.
+That will create a fire ring nearby. One bag of grain is enough. If you have
+more than one bag of grain, they'll all be gone.
+
+Head directly south and install the gem in the obelisk. Head southwest and
+speak with Lukyan. Ask him about the terror bloom. Grab the nearby conch if you
+don't have one already. If you want some help, go all the way north and speak
+to Uskuye. You can convince him to help you fight the Rampager, but IMO he'll
+just get in the way, or worse, killed outright.
+
+Head to the serpent tree in the northwest and blow the conch. Remember, the
+Rampager needs to be killed within 15 paces of the tree for the bloom to grow.
+I didn't test to see if you can keep summoning Rampagers this way until you
+succeed, but the Rampager will already spawn in just the right distance for the
+terror bloom to spawn. Honestly, if you want to farm experience, it's probably
+better to just hunt random encounters in suitable areas instead.
+
+Once you have it, visit Notaku at Red Sand Plateau to hand it over. If you have
+other spell components, you may need a second round of conversation as he might
+not be able to detect that you have the bloom until they're gone. Our reward is
+Wooden Derth's Wand (Lightning Bolt) and 1500 experience for everyone.
+
+He'll have one last job for us, which is to get a Mastyrial Sting. This is a
+good time to get something else done as well. Teleport to Gedron and climb down
+the well here. Aposs is the shadow in the northwest. The zombie nearby will
+attack you once you're close. Speak with Aposs and pick options involving
+freeing him. He will reward you with a scroll of Summon Shadow, then attack
+you. If you pick anything involving Tynan, you will be locked out of the
+necessary options to free him.
+
+Climb back up the well and head east into Silt Sea Ssurans. Go all the way up
+north and you'll see a section of sand. Go between the two large rocks to climb
+down. Walk forward and the Mastyrial will attack you. It'll drop a Mastyrial
+Sting once it's dead. Search the nests here for a few items, the right one has
+a Bracelet of Mind Bar.
+
+Return to Notaku and hand it in for 2,000 experience, 1,500 cp, El's Shield +2,
+an Orange of Aid and a Lemon of Restore Psionic Points. That's all for Notaku.
+You can still sell him fire eel tongues and sand howler eyes (and butterfly
+wings if you're willing to fight and kill the druid in Sand Oasis).
+
+And the last thing to do here is to head southeast to the person with the
+mastyrial. Demothi here will sell you a Mastyrial for a bag of refined salt,
+which you can buy from Toonuu back in Salt Oasis for 1,800 cp. This will result
+in 6 Dune Reapers being spawned nearby, so you're paying 1,800 cp for easy
+access to 6x4,000 experience for your party, which is 6,000 experience per
+character assuming a party of 4. Of course, your Mastyrial will help out in
+battle.
+
+However, your Mastyrial will run away as soon as you try to leave through any
+exit. The cluebook states that you will hear a whistle if your party leader is
+a Thri-Kreen. That wasn't the case in my game, so you can't really confront
+Demothi over this. Best you can do is to kill him to get the salt back, and a
+measure of satisfaction? You can't sell the salt to anyone else though, outside
+of maybe having it converted to cp when exporting to Ravager.
+
+Regardless, that's Red Sands Plateau done. Head back to Cedrilte Village and
+speak with Krikor. Be patient and have him guide you to the entrance to the
+caves. Once you're there, use the unusual rock there. Your party will receive
+500 experience. Go in and you'll be in Undermountain.
+
+
+
+------------------------
+|  3.21 UNDERMOUNTAIN  |
+------------------------
+
+You'll likely be attacked by a bunch of Screamer Beetles shortly after stepping
+in. Once you're done, take a look at the overhead map. It's divided into two
+sections of different colours, with you starting on the section that is
+coloured dark brown/red.
+
+Start by exploring to the east. Speak to any of the First Folk to understand
+the situation here. There's a fire ring around here if you need one. Move
+westwards towards the next group and they'll hail you. After you're done
+speaking with them, head further west to speak with the Outcast. Agree to help
+him. There's also a fire ring near here if you need it.
+
+Follow the Outcast. He'll instruct you to climb the area to the north and
+you'll receive a silk rope to help with the climb. Move towards the wall to
+climb it. A Thief can do it without problem. Otherwise, just have the silk rope
+in the inventory of the leader doing the climb to get over without issues.
+
+Churr-te-tunk! will speak with you immediately. Say that the Outcast sent you
+here to end the curse and agree to his request. You'll get a Silk Talisman. Ask
+him any questions you want.
+
+You'll see a wall with something painted on it to the west. Head there, and be
+careful to avoid the symbol on the floor. Break the wall and 3 Red Slaadi will
+appear. Kill them, then head into the room to the north. Examine the markings
+on the floor to the northeast. Pick up the Nagi's Talismans and make sure
+everyone is wearing one. Open the chest for Nagi's Journal, a ring, a scroll of
+Melf's Minute Meteors and a Golden Pendant. Use the journal for some background
+information.
+
+Leave and head north to the Queen (be careful to avoid the symbol again). Be
+polite and agree to her request. Leave and head east. On your way out, the
+Prince will speak with you. Agree to help him overthrow the Queen for 200
+experience.
+
+Continue eastwards into the area with fungi. You'll be attacked by the five
+Dark Spiders here. If you want to save them, ignore them and throw the Golden
+Pendant into the hole in the corner. You will need line of sight for this, so
+you will need to Haste your party if you want to do this by round 1 to minimize
+injury.
+
+Once you do so, the entity is destroyed and you'll be awarded 3,000 experience.
+If the combat is still going on, just hit Q to End Turn. The spiders will start
+talking and you can tell them that they were mind-controlled, and ask them to
+follow you.
+
+Head back to the queen. On your way out, you'll be attacked by 3 Dark Spiders.
+Kill them and continue. The Prince will speak with you, and will follow you
+after. Head up to the Queen and eventually, you'll have to fight her and her
+subjects. There's 2 Dark Spider Mages with her, and I believe 3 to the south
+with another Dark Spider. I assume you have to keep the Prince alive. The Queen
+also drops a Wooden Wildwynd Wand (Control Body) and a Banana of Strength.
+
+After you beat them, have the Prince accompany you back to the First Folk. You
+can pop by the east of the Queen's throne room and attack the screen to access
+a chest with 3 gems, Pear of Cure Light Wounds, Apple of Iron Skin and Metal
+Chain Arm Armor. Pop by the Outcast quickly to grab your reward of a Silk Armor
++2 and grab a quick rest while you're at this. You may want to save before
+doing so in case the Prince soft-locks you by blocking your way out. You are
+supposed to be able to get him to move out of the way by talking to him, but it
+didn't work for me. Alternatively, you can just come back later after the
+prince is done with his business.
+
+Head east to the Rebel Mindhome group. Tell them that the Prince has friendly
+intentions. The key responses are "He won't harm you, even if you don't
+trade." or "He will trade fungus and silk for vermin.". Your party will earn
+5,000 experience. They will then offer to guide you into the castle. This is
+necessary if you want to get in without violence, and you will likely need to
+take their offer now if if you want their help. I've had this break completely
+where they're back to asking you to slay the spiders.
+
+Accept and walk all the way to the northeast corner of the map, and they'll
+open the portcullis for you. You can head in to enter the Lower Castle.
+
+Assuming the Mindhome don't help you, you can still use the portcullis, but
+you'll have to fight 3 guards here and another 8 or so as soon as you enter.
+
+
+
+-----------------------
+|  3.22 LOWER CASTLE  |
+-----------------------
+
+If you fought your way in, there'll be 8 or so guards waiting for you. There
+isn't any fire rings here, so you'll have to go back down to Undermountain to
+rest if you want to.
+
+There's 3 areas of note:
+
+(1) Directly to your north is a structure with wards on the floor at both
+    exits. This is referred to as the Black Maze. There are several zombies
+    here. They are related to the Inner Eye business you read about earlier.
+    They'll be eradicated if they cross the wards. You can speak with some of
+    them for more information on their situation as well as the castle in
+    general. The ones that are safe to speak with are the ones in the
+    northwest and northeast, though you should drop the Talismans of Nagi here
+    as it angers one of them. There's a pair of Serpent Boots (Displacement) in
+    a broken pot here.
+
+(2) The Wyvern pens are in the northeast corner. Once you are close enough,
+    the guards will try to open the pens. I'd recommend force attacking one of
+    them in either melee or ranged, or casting an attack spell to force combat
+    mode so you can take them out before any of the pens are opened. After
+    that, you can take your time slaying the Wyverns one at a time. If you feel
+    like roleplaying a good guy, don't kill the wyverns. The stairs to the
+    Upper Castle are here too.
+
+(3) There are several rooms to the southeast guarded by two Vrocks. They need
+    +2 weapons to hit, so take note. The wall to the north of them can be
+    opened by having Serpent Boots on your party leader as he inspects them.
+    This will also grant everyone 500 experience. There's a room full of
+    treasure here, including a treasure item worth 1,000 cp, and a chest with a
+    Heavy Obsidian +2 Darkflame (Burning Hands) and 2 gems.
+
+There's another area to the north which is warded off. There's a gong and book
+there. Ignore this as we won't be needing it the way we're dealing with things.
+
+There's also a sleeping guard in the northwest which you can threaten for
+information. Besides that, there's a named NPC (Chaero) in the middle of the
+map. He'll try to trick you into a trap, so don't waste your time with him.
+If you like fighting guards, you can tell him to shut up and he'll summon 8
+more near the entrance to Lower Castle. Otherwise, most of the other options
+will let you at least avoid combat.
+
+In the east is a large open space with 2 Wyverns and 2 Guards.
+
+I worked my way west, then north, then east and south, killing everything and
+and stopping by to speak with some of the zombies for information, and picking
+up the Serpent Boots.
+
+Anyway, once you're done, take the stairs from the Wyvern Pens up to Upper
+Castle.
+
+
+
+-----------------------
+|  3.23 UPPER CASTLE  |
+-----------------------
+
+Head west, then north. Slay the earth elemental. There's a body nearby with
+a 2 handed +2 Bow and Metal Chain Leg Armor. Speak with the Druid of the
+Howling Wind and agree to help. Take the key nearby and rest if you need to.
+
+Head south and open the door with the key. Head in and speak with the Wyvern
+Master. Ultimately, he's a liar, so don't entertain his bargains and kill him
+once you're done talking. If you decide to entertain him, his instructions
+will actually lead you to summoning Tara downstairs. He drops a Metal Wind
+Ring (Protection from Normal Missiles), the Wyvern Hook, a Leather Drake Armor
++1 (Resist Cold), a Pear of Cure Light Wounds and a Banana of Strength.
+
+Head back to the Druid and give him the Wyvern Hook. Head all the way to the
+northeast, slaying all the guards on the way. Head in and speak to Tara. After
+you kill her, use the Wind Potion to deal with her permanently. Your party will
+be rewarded with 3,000 experience, and you'll find Tynan's Heart and a Silver
+Necklace (Biofeedback). You can actually shuffle the necklace around your party
+to cast Biofeedback with a 100% success rate and 0 cost. I believe it might
+have 0 maintenance cost too.
+
+If you return to the Druid, he will thank you. Ask him about Tara's followers
+and he'll tell you to use the Wind Potion to free them. Go back down to the
+Lower Castle and use the Wind Potion near the Black Maze for 1,000 experience.
+The Wyverns below in the pens (if you left any alive) will be gone, probably
+freed by him.
+
+The last bit of cleanup (if you feel like it and if you left them alive) are
+the two guards back in Undermountain outside the portcullis. Approaching them
+will trigger a fight, and the portcullis will close with a third guard behind
+it. There won't be any more guards in the Lower Castle though.
+
+Once you're done, use Llod's Rod from the Lower Castle to teleport to Cedrilte
+Village. Go talk to Chaya. Chaya will give you a Lime of Dispel Magic and a
+Bracelet of Animal Affinity. Ask her to join you against Draj. With the support
+of the Druid of the Howling Wind, she will agree and you will be rewarded with
+5,000 experience.
+
+Teleport back to Teaquetzl and head into the north building to report to the
+council. They will award you with a Helm of Might (+1 Strength), 6 Wooden
+Arrows +3, a Bracelet of Share Strength, and a Pear of Cure Serious Wounds.
+Since we're here, speak with Katura, she's in your house. Ask her what she
+knows about her true parents, then pick 3-2-3. Your leader will get 500
+experience.
+
+
+
+------------------------------
+|  3.24 SUBTERRANEAN TEMPLE  |
+------------------------------
+
+Since we are in Teaquetzl, head down the well and speak with Tynan. Use Tynan's
+Heart. He will disappear and you'll be awarded 1,000 experience. Stand in the
+middle of the circle and use Tynan's Heart to teleport to a different area of
+the temple.
+
+There's a diary near the bed, use it for a scroll of Hold Undead and some lore
+involving Tynan. The cluebook states you need a character with high Dexterity
+to handle the diary safely.
+
+Head south and you'll see a small altar. Use Tristram-Heart on it for 1,000
+experience, then Tynan's Heart for another 6,000. The Temple will be repaired
+and you can wander around freely. There's a fire ring nearby if you need it.
+
+The Temple will now be crawling with Shadows and Zombies (though I found an
+Otyugh in one of the rooms), which can be trivialized with Turn Undead. There's
+a pile of ceramic coins far to the north. The weapon rack to the east of it has
+a Bone +2 Mace and a Metal Axe. To the southeast of the weapon rack is a chest
+that has a gem, a ring and a Storm Ring (Ice Storm).
+
+Further to the east and southeast are two more piles of ceramic coins. That is
+the last of the treasure here. To leave, head all the way south. There's a rope
+that leads up to Cedrilte Village.
+
+Teleport to the Elven Caravan and speak with Drisana to collect your reward for
+dealing with the wyverns. Go through her options and offer to deal with the
+Magera. Once you're done, teleport to Red Sands Plateau and head east into
+Ssuran Ruins.
+
+
+
+-----------------------
+|  3.25 SSURAN RUINS  |
+-----------------------
+
+As soon as you walk out, you'll be approached by a Ssuran shaman. If you pick
+anything insulting or mention that you're here for treasure, he and his tribe
+will attack. Asking him about not being in his village leads to him asking you
+to help clear the ruins of shadows. This spawns ten Shadows in the middle of
+this area. After you defeat them, pick up El's Ring (+3 Dexterity).
+
+Heading back to the shaman will result in them attacking you so they can
+replace their poor spirits with yours. How wonderful. They are nicely clustered
+for AOE spells so you can tap C immediately after to blast them if you have a
+Preserver as your party leader. They take 1/2 damage from fire, so you'll want
+Ice Storm or Lightning Bolt.
+
+If you kill the shaman and his people before this or somehow outright ignore
+them, picking up El's Ring will summon ten Shadows anyway, so this is probably
+the better way to deal with this encounter.
+
+Far to the east are two people, which seem to be around just for flavour.
+
+Our final goal is to the north. There are four Magera there guarding an
+entrance. To enter without a fight, pick 1-1-1. Kill them otherwise. Head
+through to get to Wyrm Belly.
+
+
+
+
+---------------------
+|  3.26 WYRM BELLY  |
+---------------------
+
+Despite the masses of Magera here, this is a simple place. Head all the way to
+the Magera in the southwest. Blind One, as he's called, will tell you about the
+history of events here and give you some advice on what to do. Head over to the
+leaders in the east. They'll challenge you, here are my responses:
+
+- Shut up! I am here to see Balkazar!
+- Disturb him! He is expecting me.
+- You will be fed to babau for this!
+
+That'll get you through unscathed. If you threaten to kill them if they don't
+stop the raids, they will attack you. If you ask them nicely to stop the raids,
+they will ask you to drink with them as they discuss the details. If you don't,
+they won't continue. If you do though, the conversation oddly turns into the
+same as asking them to ally again Draj, which ultimately leads nowhere as well.
+
+If you're going to kill them, just threaten them or trick them first so you can
+position or buff yourself as necessary.
+
+Once you're done with them, head south into Wyrm Temple.
+
+
+
+----------------------
+|  3.27 WYRM TEMPLE  |
+----------------------
+
+There's only two things of immediate interest here, which are a room full of
+Vrockss, and one with a Shadow. The room full of Vrocks has a scroll of Monster
+Summoning III in it. You can't rest anywhere in this whole area yet, so it is
+probably unwise to take on them right now.
+
+Instead, head over and visit the Shadow. Tanelyv will speak with you as soon as
+you're in, and he has a long story and no tolerance for questions. 3-1-2-2.
+At this point you can start asking questions, though as before, don't give him
+any attitude. Ultimately, you need to help him to get anywhere, so head back to
+Wyrm Belly and find Blind One.
+
+On the way back, you'll be questioned by the Magera Leaders again. 1-1 takes
+care of them easily. Walk all the way to Blind One and tell him about Tanelyv.
+He will follow you now. Don't run too far ahead of him. This turns into a very
+long and boring escort section, but at least you don't need to worry about his
+safety.
+
+Bring the Blind One all the way to Tanelyv in the Wyrm Temple, then bring him
+down to the healing chamber. Approach the door and the Blind One will open it.
+Bring him back to the great chamber in the warren (where everyone seems to be
+sitting around mixing stuff in pestles). Wait for him to heal everyone, then
+lead him up to make a speech. Offer supporting lines and Balkazar will appear.
+After some choice words from him, he'll teleport away, leaving 4 Babau behind.
+
+After you kill the Babau, head back to the Temple and speak with Tanelyv. He'll
+give you a Ring of Insight (+2 Wisdom). You can also use the Healing Chamber
+now, it acts as a fire ring when you press the button on the wall. There is a
+weird bug I've encountered where slave Magera spawn around and talk about
+needing to use the healing chamber, though this doesn't interfere with your
+usage. However, I have concerns about having too many magera block up the paths
+(and killing them is probably not okay) so I didn't use the Healing Chamber at
+all.
+
+Take the opportunity to slay the Vrocks nearby and pick up the scroll of Monster
+Summoning III below. This spell (as well as the other Monster Summoning spells)
+don't exist in Ravager, but it teachs you Chaos when imported there, so you
+should hold on to it until then.
+
+Head back to Wyrm Belly, then east to Wyrm School.
+
+
+
+----------------------
+|  3.28 WYRM SCHOOL  |
+----------------------
+
+A Thri-Kreen will attack you as soon as you move further east. It has an
+Obsidian +1 Chatkcha (Produce Fire). Further is a Babau, just fight and kill it.
+From here, head north. Wait, then attack. Otherwise the Magera will consider
+you an enemy as well. If he survives, you can ask him to take you to Balkazar,
+though I wouldn't bother at this point.
+
+Head all the way to the southwest where you see a bunch of books around. Read
+all of them as they offer either lore on the situation here or clues as to what
+to do later.
+
+Up in the northeast near where the yellow section of floor ends is a tile
+glowing with green energy. Step on it and you'll be teleported into an area
+northwest of your previous position. Kill the Styr nearby and step on the tile
+further to the northeast.
+
+You'll be in a teleport maze. The solution to this is the first letter of the
+phrase in the Book of Guidance, which results in E-S-N-W-E-N-N. Along the way,
+you'll find a Bone +1 Draketooth (+3 Strength).
+
+Once you're done, the only thing left is to deal with Balkazar. He's down to
+the south. Buff before entering. He'll start by summoning a Vrock. Kill the
+Vrock, but ignore Balkazar for now. As per the books from earlier, you need to
+break his focus before you can hurt him. Otherwise, attacking him will result
+in him summoning a Babau or a Vrock for each attack you make on him.
+
+Attack his mirror in the next room 3 times with either ranged or melee attack.
+It will break, granting the party 3,000 experience and rendering Balkazar
+mortal. Slaying Balkazar will then earn your party 6,000 experience. He drops
+two 2 Bananas of Strength, a Lemon of Restore Psionic Points, a 2 handed Wooden
++1 Balk's Staff (Slow) and a Terror Extract. I guess we now know who Notaku's
+customer was. Oddly, for a +1 Staff, Balk's Staff actually does 1d6+2.
+
+You'll see a stone dagger on the floor nearby. To the east of it is a bowl.
+Move your character next to the bowl and use the Terror Extract on it. Pick up
+the dagger and use it on the bowl. This will get you an Obsidian Terror Blade
++2 (poison damage). After you're done, head east and deal with the 3 Vrocks.
+You're free to loot the treasure rooms. Of note are a Belt of Might (sets your
+Strength to 24) and a Metal Light of Dawn (casts Dismissal).
+
+Head back to the Wyrm Temple and talk to Tanelyv. He'll gift you his armour set
+before passing on. Head back to the Wyrm Belly and on your way out, the Magera
+will thank you for your aid. Ask them to stop the raids. You can ask them to
+help you against Draj but it won't amount to anything. Oh well.
+
+Teleport back to the Elven Caravan and collect your reward from Drisana. Once
+
+you're done, teleport to Cedrilte Village, then head west to Nazca Lines, then
+south to the Lava Rifts.
+
+
+
+---------------------
+|  3.29 LAVA RIFTS  |
+---------------------
+
+The cluebook says that the Lesser Fire Elementals here need +1 weapons to hurt
+but I'm pretty sure they need +2 weapons as none of my characters with +1
+weapons have ever landed a single hit on them. This is likely a bug or mistake
+as I've hurt Lesser Air Elementals with +1 weapons normally.
+
+This is pretty much why we're doing this in late game. This way, we have the
+maximum number of +2 or higher weapons available. You could just do this
+earlier if you're willing to pass around your +2 or better weapons between your
+characters during combat or just be patient with ineffective attacks.
+
+To the east is a hermit. Speak with him, then make your way all the way south
+to the Ranger. Speak with him and return to the hermit. I don't see a way to
+make the hermit admit anything from speaking with him, though a Lesser Fire
+Elemental does appear to the west once you do. I don't see a way to make him
+angry enough to attack as described in the cluebook, so I just killed the
+hermit and took his Iron Necklace (Fireball). Your party is awarded 4000
+experience for doing so.
+
+Return to near where the ranger is and save. If you approach the ranger, you'll
+see dialogue from the hermit instead where he gives you the Iron Necklace as a
+a reward. This is what happens if you slay the Ranger instead. The problem here
+is that the game will loop as if you're speaking to the hermit over and over.
+You can get out of this by clicking to the west to try to run away while the
+message loops. This gets you a second Iron Necklace.
+
+If you want to to avoid this completely, just speak to the Ranger from the
+maximum possible distance. Your party will receive 4,000 experience and a
+Bracelet of Energy Containment. Head west into the Gemfields.
+
+
+
+--------------------
+|  3.30 GEMFIELDS  |
+--------------------
+
+The first thing of note is a cluster of 7 small geysers in the northwest. They
+can be plugged with rocks from this area. Each rock only fits into one specific
+geyser, so your real problem is finding them given how they blend into the
+background. Of course, the cluebook only shows 6. The map image also shows 6
+geysers even now, so it's likely there were only 6 of them at some point. I've
+put up a map on GameFAQs, but here are general guidelines to their locations in
+text just to keep everything self-contained:
+
+(#1) Extreme southwest, east of the stone arches
+(#2) North of #1 are a cluster of 3 and 1 lava domes. The rock is north of the
+largest node and blends in with the background, so you'll need to hover around
+in Inspect mode
+(#3) To the north of the geyser cluster is a cluster of 7 lava domes. From
+there, look northeast. You'll see a cluster of 3 lava domes near a wooden?
+pole. The rock is about 3W 3S from the middle of the cluster, also blending
+in with the background.
+(#4) From (#3), head southeast to a cluster of 6 lava domes. The rock is just
+1W of this cluster.
+(#5) From the bridge running north-south, head directly south and you should
+find the rock about 20S from there.
+(#6) You'll see this when you enter the Gemfields for the first time, it's
+just slightly west of you and east of the west-east bridge.
+(#7) Head west from the south side of the north-south bridge and you should see
+the rock to your north once you're about 27W.
+
+It's possible to accidentally drop the rock behind a geyser and have problem
+retrieving it, so I recommend you save your game before attempting to plug the
+geysers. Clicking the rock on the base of the geysers seems to be a reliable
+way of using them as well.
+
+Plugging up all the geysers will cause the big central geyser to launch a piece
+of meteor metal into the southwest (east of rock #1) while inflicting damage on
+the party. The amount of damage is random, I've been hit for as low as 1 to and
+high as 24. Your party will also receive 2,000 experience for plugging up all
+the geysers successfully.
+
+The second thing of note here is the presence of many lava domes around. These
+can be broken open with a pick for gems. Some of them are visually bugged in
+that they look intact and don't respond to a pick. Try inspecting them for a
+gem directly. The gems are placed where your character is standing. Using
+multiple domes to leave a stack of gems at your feet can bug out. I've opened
+6 domes before but only found 3 gems. As such, I recommend picking up a gem
+every time you're done. I'd also recommend having 4-5 containers per character
+so you can haul out everything here in one trip.
+
+There's some fake lava domes around. Your Thief can disarm them for 500
+experience for themselves. Failure results in you being attacked by eight
+Thri-Kreen. You can repeat the disarming to get 500 experience over and over
+again, or trigger the trap repeatedly to fight the Thri-Kreen over and over.
+
+There's plenty of domes around to break for gems, so be thorough. Once you're
+done, teleport back to Teaquetzl and visit the armour merchant. To forge the
+axe:
+
+(1) use the bellows on the coals (this actually doesn't seem to be necessary)
+(2) use the Meteor Metal on the anvil to make a metal rod
+(3) use the rod on the coals
+(4) use the rod on the anvil again
+
+You'll get a Metal +1 Axe.
+
+This area and Gemfields are pretty strange. The encounters here are pretty low
+level, and as you're getting a Metal +1 Axe out of this, you'd think you should
+visit here early. However, it's annoying to make it through Lava Rifts without
++2 weapons or better, and you'd likely only have Dagolar's Dagger and Swiftbite
+by this point.
+
+
+
+------------------------------
+|  3.31 CAPTURED GLADIATORS  |
+------------------------------
+
+With this, we're finally done with everything else, so it's time to finish up
+Gedron. Teleport there and head to Silt Sea Ssurans and speak with the Ssurans
+in the southwest. You can pay 25,000 cp for the statue piece or kill them. It
+is possible to negotiate the price down to 18,000.
+
+Once you have the statue piece, head back to Gedron and speak to Wyrmias. Your
+party will receive 4,000 experience. He will then taunt you into attacking him.
+If you kill him, the statue will come to life. He will then tell you his plans
+and then leave.
+
+If you let him leave, you will have to fight him during the final battle. There
+are reports of people having issues involving the final battle not triggering
+properly and one of the solutions offered is to make sure that Statue Wyrmias
+actually leaves the map properly before you move on out of Gedron. I had plans
+to fight Wyrmias in the final battle anyway, so I did not interrupt him.
+
+Incidentally, the body of human Wyrmias has an Orange of Aid, Grapes of
+Neutralize Poison and a Guava of Poison. You can speak with the Mayor or Linara
+but they'll just tell you that their gladiators need freeing. As mentioned by
+the Ssurans, the gladiators are north of Gedron, so let's head there.
+
+There are several ways to free the gladiators. The slaver, Arant, is in the
+middle of camp. You can buy the gladiators from him for 10,000, with options to
+bargain it down to 8,000. You can instead buy it from him by offering him a
+powerful magic sword (yeah, right!). You could kill him and his guards.
+
+If you want a peaceful solution, head further north and speak to Karas, right
+in the center of the holding pen. Inform him that Wyrmias is dead. After you're
+done talking, Karas will realize that there's nothing holding them here anymore
+and they'll proceed to leave. Arant will come over and make noise about this,
+but be firm and threaten him. He'll give up and hand you his Metal Grey's Scale
+(2 AC bonus for the legs) and leave. He'll drop it where he was standing, so
+you might have to look around carefully depending on where you're standing.
+The party will also receive 1,000 experience.
+
+Karas will come by and speak with you, and your party will receive another
+2,000 experience for this. Head back to Gedron and speak with the Mayor. Ask
+him to ally with you for another 4,000 experience for the party.
+
+*** IMPORTANT ***
+This is a point of no return on multiple levels, so take note. Once you have
+freed both villages and allied with them, speaking to the council will trigger
+the series of events below. You will not be able to head anywhere else besides
+the Palace Ruins, so make sure you do anything else you want to do first before
+doing so. This includes grinding for experience or shopping or meeting all the
+unique visitors at the Elven Caravan.
+
+In addition, there is no place to rest in the Palace Ruins, and you cannot
+return to Teaquetzl to rest either. There is a way to get rested, but it comes
+with a price that you may not want to pay.  You may want to stock up on Pears
+of Cure Light Wounds and/or Lemons of Restore Psionic Points as necessary.
+
+If you want to grind for experience, the best place I've found is to keep
+walking between White Sands and Red Sands Plateau to spawn Dune Reapers (and
+other assorted things). If you have a Level 9 Druid, you have another option:
+
+(1) turn on Computer Control for the entire party
+(2) raise your CPU cycles to 50,000 or higher
+(3) find a fire ring
+(4) cast Level 5 Conjure Elemental to summon one
+(5) force attack it. If you don't kill it outright, the rest of your party
+    should be able to shortly. This nets you 6000 experience, divided between
+    your party members (so 1,500 each for a party of 4).
+(6) Rest to recover your spells and repeat steps 4-6 till you're done. If you
+    have multiple Druids or Clerics who can summon them, do so before resting.
+    The lesser elementals from the Level 3 spell are not worth the effort.
+*** IMPORTANT ***
+
+Teleport back to Teaquetzl and visit the council. They'll give you your reward
+and Chahl will brief you on the situation. It's time for war. Go to your house
+and grab your reward. There's a scroll of Turn Pebble to Boulder, Phrain's Bow
++1 (casts Melf's Acid Arrow on your target), 6 Wooden Arrows +2, and an Orange
+of Aid. I had about 180,000 experience on each party member, so everyone had
+about 540,000+ by this point.
+
+Try to leave Teaquetzl when you're ready and a sequence of events will take
+place. You'll then be told to go into some ruins. Off we go then.
+
+
+
+-----------------------
+|  3.32 PALACE RUINS  |
+-----------------------
+
+You start outside with a Psurlon speaking to you. You'll find that it is a very
+nasty creature as it'll attack you if you anger it in any way, which is too
+easy to do.
+
+Head inside and speak to the nearby Shadows, notably the Shadow King near the
+throne. The guards will try to kick you out, then attack, so you'll likely have
+to kill them at some point. The Shadow King will tell you about Llod. Make your
+leader a Thief or have someone cast Find Traps as there are traps scattered
+around.
+
+Ignore the Psurlon to the north and head northeast first. Read the scroll on
+the floor, then use the Orb of Knowledge on the floor for more information
+(though it's a pity to waste a 10,000 cp relic that way...).
+
+Time to head north past the Psurlon. If you don't want to fight him (or if you
+want to launch a sneak attack on him), pick 1-1. There's nothing in the dead
+ends, so just head all the way north and west. You'll come across Cragg. Pick:
+
+- I'm looking for Cragg.
+- I want to ask you about what happened.
+
+Then ask about whatever you're interested about. Once you're done, pick:
+
+- I came for the genie.
+- I want to use it to destroy an evil army.
+
+He will send you to bring his body back here to him. If you want to skip the
+lore dump, just pick:
+
+- I'm looking for the genie.
+- I want to use it to destroy an evil army.
+
+for the same result.
+
+Now that we're done, there is only one place left to go, which is the long
+corridor in the southwest leading north. You'll see a body at the very north.
+There are more traps here, so use Find Traps or have a Thief leader as
+necessary. You'll be attacked by a group of 5 Half-Giants along the way up.
+
+Once you reach the body, inspecting it will cause it to disappear, leaving a
+teleporter there. It takes you all the way to the southeast. There are two
+Psurlons there, and they warn you to stay away. Unfortunately we can't, so we
+have to kill them.
+
+Further north are 4 Psurlons, who will summon 3 Mastyrials to aid them. I
+recommend buffing for this fight due to the sheer amount of HP involved. Be
+careful how you move and position yourself to avoid attracting the remaining 2
+Psurlons up there. Once you're done, go up and kill those two Psurlons and pick
+up Cragg's body. Use the nearby teleporter and head back to Cragg. He'll tell
+you to place his body in the mausoleum. Do so for a Great Axe +3 and the Genie
+Bottle. Your party also receives 4,000 experience.
+
+The Genie offers a bunch of wishes, but the one for wealth is meaningless in
+the grand scheme of things, even though it'd be nice to have 1 million cp.
+You'll first want help to defeat an evil army, it saves you having to fight a
+fairly rough battle and you get Quicksilver Gloves (attacks cause Detonate) on
+top of that for helping out Cragg.
+
+Most people then burn a second wish on duplicating El's Drinker or the Terror
+Blade and leave the third for healing later. If you're importing your game over
+to Ravager, don't go for the Terror Blades or the Draketooth. The former turns
+into mere Obsidian +2 Daggers and the latter becomes an expensive but useless
+weapon. If you are really into self-imposed roleplaying as a good guy, there's
+reasons to not duplicate more El's Drinkers, so you should go for Darkflame
+instead.
+
+There's a 2 Psurlons and a Psurlon Adept waiting for you on the way out. You
+can skip them by having the genie teleport you out to the battle. You can also
+just walk out through the entrance to get to the battle as well. Regardless,
+this is a good time to apply buffs before doing so.
+
+Also, according to the following Steam discussion:
+
+https://steamcommunity.com/app/1904580/discussions/0/3274687384246179958/
+
+if your final battle is bugged and the enemies don't load, you can try doing
+the following:
+
+(1) start combat with anything
+(2) while in combat, use the Genie Bottle and ask for help defeating an army.
+Apparently you'll teleport still in combat, and once your next round ends,
+the final battle will start. Neroon has reported encountering the bugged final
+battle as well as success resolving it using this method. Hopefully you won't
+need to resolve to this.
+
+
+
+---------------------------
+|  3.33 THE FINAL BATTLE  |
+---------------------------
+
+The Drajian army certainly aren't pulling punches here. There are three phases.
+Neroon has reported running into a bug where the next stage will not trigger if
+you beat some of the stages too quickly and managed to resolve it by dragging 
+out the fight. I would recommend saving on separate slots between fights during
+this just in case.
+
+The first happens if you didn't ask the Genie for help. You'll have to fight
+Earth Elementals, Water Elementals, Rampagers, Vrocks and Black Masytrials.
+There are 3 of each. This looks rough, so I'm glad I didn't have to deal with
+it.
+
+The second fight is supposed to have 4 Defilers, 4 Psionicists, 8 Daggorans and
+12 Guards. However, supposedly some of these enemies will be diverted from you
+if you helped the Wagon Train, stopped the raids on the Elven Caravan or killed
+the bandits (presumably the Wyvern ones and Tara). I fought 9 Guards, 3 Troop
+Leaders, 3 Psionicists and 6 Daggorans. Jasmine, Uskuye and a Village Hero are
+here to help.
+
+After you win, you have a quick moment to save your game. Use the Genie Bottle
+for your last wish (if you still have any left) and cast any spells you want to
+ASAP. Reapply any buffs where needed, and if you have it, I'd recommend tossing
+Quicksand and Entangle around to the west.
+
+The last group is pretty insane. You fight Kraxis, 12 of his Elite Guards, 3
+Black Mastyrials), 3 Defilers and Wyrmias. If you killed Wyrmias earlier,
+apparently he's replaced by 2 more Defilers and 2 Psionicists. The Elite Guards
+are no joke, even on BALANCED. They have a lot of HP and hit hard enough, and
+there are many of them, so they're liable to overwhelm someone easily. Layering
+the area with Quicksand and/or Entangle should help limit the amount of damage
+you're taking. The Defilers may not be able to target you if you're Invisible,
+but they can still target your allies, which may result in you getting hit as
+well. Have someone take them out ASAP.
+
+Once you win, you'll get a cutscene and credits. After the credits are over,
+your party will receive 20,000 experience for defeating the Drajian army. You
+can pick up the +4 Dragonsbane sword. The bodies around have some minor loot,
+most notably Metal Swords worth 500 cp each.
+
+You can go around talking to people now. Presumably the dialogue will be
+different if Jasmine and the others survive, but it's hard to keep them alive
+given how many threats you have to deal with, plus their own tendency to get
+killed. There's supposedly a new visitor at the Elven Caravan named Alhena, but
+I never saw her. Going back to Teaquetzl to meet the council allows your party
+to accept leadership of Teaquetzl for 1,000 experience.
+
+If you're taking your party over to Ravager, it's a good time to get some prep
+done. You can refer to a more comprehensive item list below, but here's a quick
+summary:
+
+(1) Your party will be imported with their current status, down to HP, PSP
+    and spells. Make sure your party is rested before saving.
+(2) You can't bring your money over, so spend all of it where possible.
+(3) The enchanted Leather armours (Drake, Shimmer) cannot be brought over.
+    There is no need to sell them as they are still transfer over as piles of
+    cash. However, you should get some replacement armour for the characters
+    using them.
+
+
+
+
+
+=========================
+=  4. ITEM IMPORT LIST  =
+=========================
+
+This is a list detailing what happens to your various items and equipment when
+importing your party from Shattered Lands to Ravager.
+
+In general, items retain their value when brought over and quest items are
+generally converted into 1 cp money bundles, with the exception of Llod's Rod
+which converts to 9,999 cp. Your party is imported into Ravager with only
+5,000 cp once you start the game, it's still good to bring some of these items
+along to convert into large sums of money.
+
+Most of the weapons in Ravager don't have the Heavy tag, so you can freely
+dual-wield any combination of 1 handed weapons now. In cases where the special
+properties change, it is likely just cosmetic. For example, the Psionic
+Bracelets still teach you or boost the relevant ability instead of actually
+cast the listed Cleric it has. I didn't bother to test the Bracelets at all.
+
+Preserver scrolls in Ravager come in two forms, one-use scrolls and spellbooks.
+You can only learn spells from spellbooks, while one-use scrolls are one-shot
+portable spells, similar to fruit here. Monster Summoning III actually imports
+over as Chaos, which seems pretty nice.
+
+Fruit in Ravager is all named Fruit now instead of the fruit type (apple, etc).
+While the spells effects are listed differently, they do have the same effect,
+so the Apple of Ironskin that is now a Fruit of Find Traps still actually casts
+Ironskin when used. Sigh.
+
+Wands are mostly all trashed, with the Wooden Dagolar's Wand bizarrely turning
+into a mildly useful ranged weapon.
+
+Your containers will be imported over, but some of them are bugged and will
+either not appear or become a 1 cp item. The most obvious one is a green bag,
+but I had another chest disappear completely during import. Be careful when
+checking your party after transferring over.
+
+(1) ARMOUR
+* Metal Tanelyv's Armor (Arm) -> Metal Chain Armor (Leg) (3 AC bonus, 1 less
+    than before)
+* Metal Tanelyv's Armor (Chest) -> Metal Chain Armor (Arm) (2 AC bonus, 2 less
+    than before)
+* Metal Tanelyv's Armor (Leg) -> Metal Chain Armor (Arm) (4 AC bonus, 1 more
+    than before)
+* Metal Grey's Scale -> Metal Chain Armor (Leg ) (1 AC bonus, 1 less than
+    before)
+* Silk Armor +2 -> Bone Brigandine Armor (4 AC bonus, 1 more than before)
+* Leather Drake Armor +1 -> 8,000 cp
+* Leather Shimmer Armor +3 -> 24,000 cp
+* Leather El's Shield +2 -> Leather El's Shield. Same AC bonus, so unchanged
+    outside of not having the +2 in the item name
+* Leather Drake Shield +1 -> 25,400 cp
+
+(2) MELEE WEAPONS
+* +3 Great Axe -> Obsidian +3 Great Axe, same statistics
+* Bone +1 Cahulaks (Cause Light Wounds) -> Bone +1 Cahulaks (Disintegrate).
+    When you first strike an enemy in battle, the Disintegrate effect turns
+    into Poison (the 4th Level Cleric save-or-die spell). It's not a Terror
+    Blade in that it does extra damage per hit, but the save or die might come
+    in handy at points. The downside of course is that Cahulaks is 2 handed, so
+    it is not as effective for pure damage output.
+* Bone +1 Draketooth -> Wooden +1 Longsword, equipping it doesn't boost
+    Strength. There's a listed Unknown effect. Also seriously, Wooden?!?
+* Bone +1 Gythka - unchanged
+* Bone +1 Hornblade -> 20,800 cp
+* Bone +2 Mace - unchanged
+* Bone +2 Swiftbite -> Obsidian +2 Longsword
+* Leather Chameleon Gloves (Cause Blindness or Deathness) -> Gloves (Mind
+    Blank). Equipping it in Ravager doesn't seem to give you extra attacks as
+    an actual weapon does.
+* Metal +1 Axe - unchanged (also includes Soulcrusher, though it's now just a
+    regular +1 Axe now)
+* Metal +2 El's Drinker (Vampiric Touch) -> same except the ability is listed
+    as Charm Monster. It still works as Vampiric Touch.
+* Metal +3 Dagolar's Dagger - Stone Dagger +3 (Share Strength), doesn't seem
+    to raise Charisma anymore. Attempting to use the Share Strength ability
+    does nothing.
+* Metal +4 Dragonsbane -> Obsidian +4 Dragonsbane, same statistics
+* Obsidian +1 Bloodwrath -> Metal +1 Longsword, same statistics
+* Obsidian +2 Darkflame -> Metal +2 Magic Weapon (Burning Hands), unchanged
+    outside of the name and material?
+* Obsidian +2 Terror Blade (Poison) -> Obsidian Dagger +2, no other properties
+* Quicksilver Glove (Detonate) -> Gloves (Resist Fire). Probably still Detonate
+    as per the other stuff. Upgraded from 1D6 to 1D6+2.
+* Wooden +1 Balk's Staff -> Damage reduced from 1d6+2 to 1d6+1, so it's correct
+    now. Not sure if the Slow effect still works.
+* Wooden +1 Parting Staff -> Wooden +1 Staff, no listed value
+
+(3) RANGED WEAPONS
+* +2 Sling - unchanged
+* Obsidian +1 Chatkcha (Produce Flame) -> Obsidian +1 Chatkcha, no special
+    properties
+* Wooden +1 Phrain's Bow -> +1 Bow (Acid Arrow), so still the same weapon but
+    it loses the name
+* Wooden +2 Bow - unchanged
+
+(4) ACCESSORIES
+* Belt of Might - Leather Armor (Chest) worth 60,000 cp
+* Helm of Contemplation -> Bone Brigandine Armor (Chest) (2 AC bonus). Doesn't
+    retain its magical properties, but it's an extra 2 AC if you don't mind the
+    goofiness.
+* Helm of Strength - Helm worth 30,000 cp, no properties.
+* Living Cloak (Inertial Barrier) -> Cloak, same properties. Originally listed
+    as something else, I forgot.
+* Metal El's Ring (+3 Dexterity) - Ring with the same effect, the effect is
+    listed as unknown
+* Metal Iron Necklace -> 50,000 cp
+* Metal Light of Dawn (Dismissal) -> a Rod with Dismissal that looks like a
+    Ring. If you take it out of the Ring slot, you can never wear it again.
+* Metal Ring of Insight (+2 Wisdom) - Ring with the same effect, the effect is
+    listed as unknown
+* Metal Steadfast Ring (+3 Constitution) - Ring with the same effect, the
+    effect is listed as unknown
+* Metal Storm Ring -> 50,000 cp
+* Metal Wind Ring -> Ring (Slow). Unequipping and reequipping it applies
+    Protection from Normal Missiles, so it's still the same item.
+* Necklace (Disintegrate) -> 50,000 cp
+* Quicksilver Boots - 20,000 cp
+* Silver Necklace (Biofeedback) - is now a 4,500,000(?!?) cp item with an
+    Unknown effect, the ability turns back into Biofeedback normally once you
+    unequip and reequip it.
+
+(5) PRESERVER SCROLLS
+* Armor -> One-use
+* Color Spray -> Spellbook
+* Dispel Magic -> One-use
+* Enlarge -> One-use
+* Fire Shield -> Improved Invisibility, Spellbook. Actually teaches you Fire
+    Shield instead when used.
+* Flame Arrow -> Spellbook
+* Hold Undead  -> Spellbook
+* Melf's Minute Meteors -> Spellbook
+* Minor Globe of Invulnerability -> Otiluke's Resilient Sphere, Spellbook.
+    Actually teaches you Minor Globe of Invulnerability instead when used.
+* Mirror Image -> Spellbook
+* Monster Summoning III -> Summon Shadow, Spellbook. Actually teaches you Chaos
+    instead when used.
+* Rainbow Pattern -> Solid Fog, One-use
+* Spirit Armor -> Vampiric Touch, Spellbook. Actually teaches you Spirit Armor
+    instead when used.
+* Stoneskin -> One-use
+* Summon Shadow -> Wall of Force, One-use
+* Turn Pebble to Boulder -> Spellbook
+* Wall of Fog -> One-use
+* Web -> One-use
+
+(6) PSIONIC BRACELETS
+* Animal Affinity -> Bramblestaff
+* Ego Whip -> Strength of One
+* Energy Containment -> Create Smoke
+* Graft Weapon -> Prayer
+* Intellect Fortress -> Abjure. There is, amusingly no Abjure spell, but the
+    symbol is the same for Dismissal
+* Life Draining -> Cure Blindness or Deafness
+* Mind Bar -> Cloak of Bravery
+* Project Force -> Silence, 15' Radius
+* Psionic Blast -> Condense
+* Share Strength -> 9,000 cp (weird, since this ability is listed in the
+    manual)
+* Synaptic Static -> Cure Serious Wounds
+
+(7) FRUIT
+* Apple of Ironskin -> Find Traps
+* Banana of Strength - unchanged
+* Corn of Barkskin -> Conjure Greater Elemental
+* Grapes of Bless -> Chain Lightning
+* Grapes of Cure Blindness or Deafness -> Charm Person
+* Grapes of Neutralize Poison -> Cause Light Wounds
+* Grapes of Prayer -> Serten's Spell Immunity. The grapes are coloured green now
+    instead of white.
+* Guava of Poison -> 100 cp
+* Lemons of Restore Psionic Points - Cell Adjustment
+* Lime of Dispel Magic -> Otto's Irresistable Dance
+* Orange of Aid -> Tenser's Transformation
+* Pear of Cure Light Wounds -> Death Spell
+* Pear of Cure Serious Wounds -> Magical Plague
+* Starfruit of Invisibility to Undead -> Improved Haste
+
+(8) OTHERS
+* Gems - unchanged, though the value by colours are swapped around
+* Llod's Rod -> 9,999 cp
+* Rope -> Grappling Hook
+* Stone Pick - unchanged
+* Stone Shovel -> Stone Pick
+* Wands -> cp value
+* Wind Potion -> 9,999 cp
+* Wooden Dagolar's Wand (Control Body) -> Obsidian +1 Chatkcha (Steal Breath),
+    Steal Breath turns into a Focus Heat once used in combat.
+
