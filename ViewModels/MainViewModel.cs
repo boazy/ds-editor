@@ -25,6 +25,9 @@ public sealed partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] private string gameDirectory = string.Empty;
     [ObservableProperty] private string saveDirectory = string.Empty;
+    [ObservableProperty] private DetectedGameLocation? selectedDetectedGame;
+    [ObservableProperty] private bool isDiscoveringGames;
+    [ObservableProperty] private string gameDiscoveryStatus = "Searching standard locations…";
     [ObservableProperty] private string detectedGame = "No game selected";
     [ObservableProperty] private string status = "Choose a game directory to begin.";
     [ObservableProperty] private SaveGameInfo? selectedSave;
@@ -57,6 +60,7 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     public ObservableCollection<SaveGameInfo> Saves { get; } = [];
+    public ObservableCollection<DetectedGameLocation> DetectedGames { get; } = [];
     public ObservableCollection<PartyMember> PartyMembers { get; } = [];
     public ObservableCollection<ItemSlot> TopEquipmentSlots { get; } = [];
     public ObservableCollection<ItemSlot> LeftEquipmentSlots { get; } = [];
@@ -79,6 +83,49 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool CanReaderPreviousPage => ReaderText is not null && ReaderPageIndex > 0;
     public bool CanReaderNextPage =>
         ReaderText is not null && ReaderPageIndex + 1 < ReaderText.Pages.Count;
+
+    [RelayCommand]
+    private async Task FindInstalledGamesAsync()
+    {
+        IsDiscoveringGames = true;
+        SelectedDetectedGame = null;
+        DetectedGames.Clear();
+        GameDiscoveryStatus = "Searching standard locations…";
+        try
+        {
+            var games = await Task.Run(_directoryService.DiscoverInstalledGames);
+            foreach (var game in games)
+                DetectedGames.Add(game);
+            GameDiscoveryStatus = games.Count == 0
+                ? "No verified installations found automatically. Choose a location below."
+                : $"Found {games.Count} verified game installation{(games.Count == 1 ? string.Empty : "s")}.";
+        }
+        catch (Exception exception)
+        {
+            GameDiscoveryStatus = $"Automatic search could not complete: {exception.Message}";
+        }
+        finally
+        {
+            IsDiscoveringGames = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUseDetectedGame))]
+    private void UseDetectedGame()
+    {
+        if (SelectedDetectedGame is null)
+            return;
+        GameDirectory = SelectedDetectedGame.DirectoryPath;
+        DetectGame();
+    }
+
+    private bool CanUseDetectedGame() => SelectedDetectedGame is not null && !IsDiscoveringGames;
+
+    partial void OnSelectedDetectedGameChanged(DetectedGameLocation? value) =>
+        UseDetectedGameCommand.NotifyCanExecuteChanged();
+
+    partial void OnIsDiscoveringGamesChanged(bool value) =>
+        UseDetectedGameCommand.NotifyCanExecuteChanged();
 
     [RelayCommand]
     private void DetectGame()
@@ -154,6 +201,7 @@ public sealed partial class MainViewModel : ViewModelBase
         _assets = null;
         _catalog = null;
         GameDirectory = string.Empty;
+        SelectedDetectedGame = null;
         SaveDirectory = string.Empty;
         DetectedGame = "No game selected";
         HasGame = false;

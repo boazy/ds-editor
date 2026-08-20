@@ -11,6 +11,12 @@ public sealed record RavagerInstall(string RootPath);
 
 public union GameInstall(ShatteredLandsInstall, RavagerInstall);
 
+public sealed record DetectedGameLocation(GameInstall Install)
+{
+    public string GameTitle => Install.DisplayName();
+    public string DirectoryPath => Install.RootPath();
+}
+
 public static class GameInstallExtensions
 {
     public static string RootPath(this GameInstall install) => install switch

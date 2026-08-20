@@ -76,23 +76,65 @@
             </Grid>
 
             <Grid Grid.Row="1">
-                <Border Classes="panel" Width="900" Padding="42" HorizontalAlignment="Center"
+                <Border Classes="panel" Width="900" Padding="36" HorizontalAlignment="Center"
                         VerticalAlignment="Center" IsVisible="{Binding IsGameSelection}">
-                    <StackPanel Spacing="18">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="14">
                         <TextBlock Classes="eyebrow" Text="FIRST, CHOOSE THE CHRONICLE" />
-                        <TextBlock Classes="heading" Text="Select a Dark Sun game" FontSize="32" />
-                        <TextBlock Text="Choose a game folder or a macOS application bundle. The editor locates game data under Contents/Resources automatically."
+                        <TextBlock Grid.Row="1" Classes="heading" Text="Select a Dark Sun game" FontSize="32" />
+                        <TextBlock Grid.Row="2"
+                                   Text="Verified installations found on this computer appear here. Select one to continue."
                                    TextWrapping="Wrap" Foreground="{StaticResource AshBrush}" />
-                        <TextBox Text="{Binding GameDirectory}" FontSize="16"
-                                 PlaceholderText="Game folder or macOS app" />
-                        <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="12">
-                            <Button Grid.Column="0" Content="Browse folder…" Click="BrowseGameDirectory" />
-                            <Button x:Name="BrowseGameApplicationButton" Grid.Column="1"
-                                    Content="Browse macOS app…" Click="BrowseGameApplication" />
-                            <Button Grid.Column="2" Classes="accent" Content="Detect game"
-                                    Command="{Binding DetectGameCommand}" />
+
+                        <Border Grid.Row="3" Background="#7617130F" BorderBrush="#7FB96D32"
+                                BorderThickness="1" Padding="14">
+                            <Grid RowDefinitions="Auto,150,Auto" RowSpacing="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="eyebrow" Text="DETECTED INSTALLATIONS"
+                                               VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="Search again"
+                                            Command="{Binding FindInstalledGamesCommand}" Padding="12,5" />
+                                </Grid>
+                                <ListBox Grid.Row="1" ItemsSource="{Binding DetectedGames}"
+                                         SelectedItem="{Binding SelectedDetectedGame}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:DetectedGameLocation">
+                                            <StackPanel Margin="4,3">
+                                                <TextBlock Text="{Binding GameTitle}" FontFamily="Georgia" FontSize="18"
+                                                           Foreground="{StaticResource ParchmentBrush}" />
+                                                <TextBlock Text="{Binding DirectoryPath}" FontSize="11"
+                                                           Foreground="{StaticResource AshBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                                    <TextBlock Text="{Binding GameDiscoveryStatus}" TextWrapping="Wrap"
+                                               Foreground="{StaticResource AshBrush}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="accent" Content="Use selected game"
+                                            Command="{Binding UseDetectedGameCommand}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+                            <Border Height="1" Background="#7FB96D32" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="eyebrow" Text="OR CHOOSE ANOTHER LOCATION" />
+                            <Border Grid.Column="2" Height="1" Background="#7FB96D32" VerticalAlignment="Center" />
                         </Grid>
-                    </StackPanel>
+
+                        <StackPanel Grid.Row="5" Spacing="10">
+                            <TextBox Text="{Binding GameDirectory}" FontSize="16"
+                                     PlaceholderText="Game folder or macOS app" />
+                            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="12">
+                                <Button Grid.Column="0" Content="Browse folder…" Click="BrowseGameDirectory" />
+                                <Button x:Name="BrowseGameApplicationButton" Grid.Column="1"
+                                        Content="Browse macOS app…" Click="BrowseGameApplication" />
+                                <Button Grid.Column="2" Classes="accent" Content="Detect game"
+                                        Command="{Binding DetectGameCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
                 <Border Classes="panel" Width="1080" Padding="30" HorizontalAlignment="Center"

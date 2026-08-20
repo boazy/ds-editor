@@ -556,6 +556,74 @@ public sealed class SaveGameCodecTests
         Assert.Equal(Path.GetFullPath(game), install.RootPath());
     }
 
+    [Fact]
+    public void MacApplicationDiscoveryFiltersNamesAndVerifiesNestedGameDirectories()
+    {
+        using var directory = new TempDirectory();
+        var applications = Path.Combine(directory.Path, "Applications");
+        var game = Path.Combine(
+            applications,
+            "Games",
+            "dArK sUn - wAkE oF tHe RaVaGeR.APP",
+            "Contents",
+            "Resources",
+            "dos",
+            "game");
+        CreateDetectedGameFiles(game, GameKind.WakeOfTheRavager);
+        CreateDetectedGameFiles(
+            Path.Combine(applications, "Unrelated Adventure.app", "Contents", "Resources", "game"),
+            GameKind.ShatteredLands);
+        Directory.CreateDirectory(Path.Combine(
+            applications,
+            "Dark Sun Shattered Lands Demo.app",
+            "Contents",
+            "Resources"));
+
+        var discovered = new GameDirectoryService().DiscoverMacApplications([applications]);
+
+        var location = Assert.Single(discovered);
+        Assert.Equal("Dark Sun: Wake of the Ravager", location.GameTitle);
+        Assert.Equal(Path.GetFullPath(game), location.DirectoryPath);
+    }
+
+    [Fact]
+    public void WindowsShortcutDiscoveryFollowsLaunchersAndDeduplicatesVerifiedGames()
+    {
+        using var directory = new TempDirectory();
+        var desktop = Path.Combine(directory.Path, "Desktop");
+        var startMenu = Path.Combine(directory.Path, "Start Menu", "Programs", "Dark Sun");
+        Directory.CreateDirectory(desktop);
+        Directory.CreateDirectory(startMenu);
+        var desktopShortcut = Path.Combine(desktop, "DARK SUN SHATTERED LANDS.lnk");
+        var menuShortcut = Path.Combine(startMenu, "Dark Sun - Shattered Lands.LNK");
+        var ignoredShortcut = Path.Combine(desktop, "Dark Sun Collection.lnk");
+        File.WriteAllBytes(desktopShortcut, []);
+        File.WriteAllBytes(menuShortcut, []);
+        File.WriteAllBytes(ignoredShortcut, []);
+
+        var launcherDirectory = Path.Combine(directory.Path, "Publisher", "Shattered Lands");
+        Directory.CreateDirectory(launcherDirectory);
+        var launcher = Path.Combine(launcherDirectory, "launcher.exe");
+        File.WriteAllBytes(launcher, []);
+        var game = Path.Combine(launcherDirectory, "dos", "game");
+        CreateDetectedGameFiles(game, GameKind.ShatteredLands);
+        var resolved = new List<string>();
+
+        var discovered = new GameDirectoryService().DiscoverWindowsShortcuts(
+            [desktop, Path.Combine(directory.Path, "Start Menu")],
+            shortcut =>
+            {
+                resolved.Add(shortcut);
+                return launcher;
+            });
+
+        var location = Assert.Single(discovered);
+        Assert.Equal("Dark Sun: Shattered Lands", location.GameTitle);
+        Assert.Equal(Path.GetFullPath(game), location.DirectoryPath);
+        Assert.Equal(2, resolved.Count);
+        Assert.DoesNotContain(ignoredShortcut, resolved);
+    }
+
     private static byte[] RavagerCombat(string name, int hitPoints, short characterIndex)
     {
         var combat = new byte[49];
@@ -746,6 +814,18 @@ public sealed class SaveGameCodecTests
 
     private static uint ReadUInt32(ReadOnlySpan<byte> bytes, int offset) =>
         BinaryPrimitives.ReadUInt32LittleEndian(bytes[offset..]);
+
+    private static void CreateDetectedGameFiles(string root, GameKind kind)
+    {
+        Directory.CreateDirectory(root);
+        foreach (var file in new[] { "DSUN.EXE", "RESOURCE.GFF", "GPLDATA.GFF", "CHARSAVE.GFF" })
+            File.WriteAllBytes(Path.Combine(root, file), []);
+        var gameSpecificFiles = kind == GameKind.WakeOfTheRavager
+            ? new[] { "OBJEX.GFF", "ITEMS.BIN" }
+            : new[] { "SEGOBJEX.GFF", "CINE.GFF" };
+        foreach (var file in gameSpecificFiles)
+            File.WriteAllBytes(Path.Combine(root, file), []);
+    }
 
     private sealed record Chunk(string Kind, int Id, byte[] Data);
 

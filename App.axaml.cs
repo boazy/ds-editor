@@ -17,10 +17,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainViewModel(),
-            };
+            var viewModel = new MainViewModel();
+            var mainWindow = new MainWindow { DataContext = viewModel };
+            mainWindow.Opened += (_, _) => viewModel.FindInstalledGamesCommand.Execute(null);
+            desktop.MainWindow = mainWindow;
         }
 
         base.OnFrameworkInitializationCompleted();
