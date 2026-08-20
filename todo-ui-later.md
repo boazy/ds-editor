@@ -1,5 +1,11 @@
 ## For later
 
+### Fixes
+
+1. Readable items should not be included with the editor (I don't want to
+   include any game data). They should be read from the game. Like other game
+   data, we can cache it in the game asset cache.
+
 ### Spell UI
 
 1. Add a search box on top with interactive search.

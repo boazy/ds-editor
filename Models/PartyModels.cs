@@ -119,6 +119,10 @@ public sealed partial class InventoryItem : ObservableObject
     public byte ShatteredLandsNameIndex { get; set; }
     public int RavagerNameNumber { get; set; }
     public IReadOnlyList<Bitmap> IconFrames { get; set; } = [];
+    public double SpriteCanvasWidth { get; set; } = 32;
+    public double SpriteCanvasHeight { get; set; } = 32;
+    public double SpriteWidth { get; set; }
+    public double SpriteHeight { get; set; }
     public int StoredNameIndex
     {
         get => Wire.BodyLength == 23 ? RavagerNameNumber : ShatteredLandsNameIndex;
@@ -176,6 +180,7 @@ public sealed partial class ItemSlot : ObservableObject
     [ObservableProperty] private bool isPointerOver;
     [ObservableProperty] private InventoryItem? item;
     [ObservableProperty] private Bitmap? placeholderIcon;
+    [ObservableProperty] private Bitmap? backgroundIcon;
     private InventoryItem? _observedItem;
     public int AnimationFrame { get; private set; }
 
@@ -183,7 +188,13 @@ public sealed partial class ItemSlot : ObservableObject
     public required string Name { get; init; }
     public required bool IsEquipment { get; init; }
     public bool IsEmpty => Item is null;
-    public Bitmap? DisplayIcon => Item?.Icon ?? PlaceholderIcon;
+    public Bitmap? DisplayIcon => Item?.Icon;
+    public Bitmap? SlotBackground =>
+        Item is null && IsEquipment ? PlaceholderIcon : BackgroundIcon;
+    public double DisplaySpriteCanvasWidth => Item?.SpriteCanvasWidth ?? 32;
+    public double DisplaySpriteCanvasHeight => Item?.SpriteCanvasHeight ?? 32;
+    public double DisplaySpriteWidth => Item?.SpriteWidth ?? 0;
+    public double DisplaySpriteHeight => Item?.SpriteHeight ?? 0;
     public IBrush SlotFrameBrush => IsSelected ? SandFrame : BlackFrame;
 
     partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(SlotFrameBrush));
@@ -218,6 +229,11 @@ public sealed partial class ItemSlot : ObservableObject
             _observedItem.PropertyChanged += OnItemPropertyChanged;
         OnPropertyChanged(nameof(DisplayIcon));
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(SlotBackground));
+        OnPropertyChanged(nameof(DisplaySpriteCanvasWidth));
+        OnPropertyChanged(nameof(DisplaySpriteCanvasHeight));
+        OnPropertyChanged(nameof(DisplaySpriteWidth));
+        OnPropertyChanged(nameof(DisplaySpriteHeight));
         ResetAnimation();
     }
 
@@ -226,7 +242,8 @@ public sealed partial class ItemSlot : ObservableObject
         if (args.PropertyName == nameof(InventoryItem.Icon))
             OnPropertyChanged(nameof(DisplayIcon));
     }
-    partial void OnPlaceholderIconChanged(Bitmap? value) => OnPropertyChanged(nameof(DisplayIcon));
+    partial void OnPlaceholderIconChanged(Bitmap? value) => OnPropertyChanged(nameof(SlotBackground));
+    partial void OnBackgroundIconChanged(Bitmap? value) => OnPropertyChanged(nameof(SlotBackground));
 }
 
 public enum AbilityKind
@@ -243,7 +260,47 @@ public enum AbilityStorageKind
     DerivedDivineSpell,
 }
 
-public sealed record AbilityReference(int Id, string Name, string Category);
+public sealed record AbilityReference(
+    int Id,
+    string Name,
+    string ClassName,
+    string Subcategory,
+    int? Level)
+{
+    private static readonly IBrush PreserverBrush = new SolidColorBrush(Color.Parse("#FFC8A8FF"));
+    private static readonly IBrush PsionicBrush = new SolidColorBrush(Color.Parse("#FF75D9D2"));
+    private static readonly IBrush ClericBrush = new SolidColorBrush(Color.Parse("#FFE5BC67"));
+    private static readonly IBrush CosmosBrush = new SolidColorBrush(Color.Parse("#FFFFF9EA"));
+    private static readonly IBrush AirBrush = new SolidColorBrush(Color.Parse("#FF8FD8FF"));
+    private static readonly IBrush EarthBrush = new SolidColorBrush(Color.Parse("#FFC89B62"));
+    private static readonly IBrush FireBrush = new SolidColorBrush(Color.Parse("#FFFF7659"));
+    private static readonly IBrush WaterBrush = new SolidColorBrush(Color.Parse("#FF5B93E8"));
+    private static readonly IBrush PsionicKinesisBrush = new SolidColorBrush(Color.Parse("#FFE8A1B5"));
+    private static readonly IBrush PsionicMetabolismBrush = new SolidColorBrush(Color.Parse("#FF9CD18B"));
+    private static readonly IBrush PsionicTelepathyBrush = new SolidColorBrush(Color.Parse("#FFC0ADF2"));
+    private static readonly IBrush MixedBrush = new SolidColorBrush(Color.Parse("#FFD8C1DD"));
+
+    public string LevelLabel => Level is { } level ? $"Level {level}" : string.Empty;
+    public IBrush ClassBrush => ClassName switch
+    {
+        "Preserver" => PreserverBrush,
+        "Psionic" => PsionicBrush,
+        "Cleric" => ClericBrush,
+        _ => MixedBrush,
+    };
+    public IBrush SubcategoryBrush => Subcategory switch
+    {
+        "Cosmos" => CosmosBrush,
+        "Air" => AirBrush,
+        "Earth" => EarthBrush,
+        "Fire" => FireBrush,
+        "Water" => WaterBrush,
+        "Psychokinesis" => PsionicKinesisBrush,
+        "Psychometabolism" => PsionicMetabolismBrush,
+        "Telepathy" => PsionicTelepathyBrush,
+        _ => MixedBrush,
+    };
+}
 
 public sealed partial class CharacterAbility : ObservableObject
 {
@@ -262,11 +319,23 @@ public sealed partial class CharacterAbility : ObservableObject
     public bool ShowsMastery => Storage == AbilityStorageKind.PsionicMastery;
 }
 
-public sealed class AbilityGroup(string title, int sortOrder, IReadOnlyList<CharacterAbility> abilities)
+public sealed class AbilityLevelGroup(int level, IReadOnlyList<CharacterAbility> abilities)
+{
+    public int Level { get; } = level;
+    public string Title { get; } = $"Level {level}";
+    public IReadOnlyList<CharacterAbility> Abilities { get; } = abilities;
+}
+
+public sealed class AbilityGroup(
+    string title,
+    int sortOrder,
+    IReadOnlyList<CharacterAbility> abilities,
+    IReadOnlyList<AbilityLevelGroup> levels)
 {
     public string Title { get; } = title;
     public int SortOrder { get; } = sortOrder;
     public IReadOnlyList<CharacterAbility> Abilities { get; } = abilities;
+    public IReadOnlyList<AbilityLevelGroup> Levels { get; } = levels;
 }
 
 public sealed partial class ItemCatalogEntry : ObservableObject

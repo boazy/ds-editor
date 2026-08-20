@@ -18,6 +18,24 @@
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
+    <Window.Resources>
+        <DataTemplate x:Key="AbilityRowTemplate" x:DataType="models:CharacterAbility">
+            <Border BorderBrush="#55B96D32" BorderThickness="0,0,0,1" Padding="7,8">
+                <Grid ColumnDefinitions="64,Auto,*,120" ColumnSpacing="12">
+                    <Image Source="{Binding Icon}" Width="56" Height="56" Stretch="Uniform" />
+                    <CheckBox Grid.Column="1" IsChecked="{Binding Learned}" IsEnabled="{Binding IsEditable}"
+                              VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Name}" FontFamily="Georgia" FontSize="16"
+                               TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="3" IsVisible="{Binding ShowsMastery}" VerticalAlignment="Center">
+                        <TextBlock Text="Mastery" Foreground="{StaticResource AshBrush}" />
+                        <NumericUpDown Value="{Binding Mastery}" Minimum="0" Maximum="255" FormatString="0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
 
     <Grid>
     <DockPanel>
@@ -335,35 +353,44 @@
                                     </Grid>
                                 </TabItem>
                                 <TabItem Header="Spells &amp; psionics">
-                                    <ScrollViewer>
-                                        <ItemsControl ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).AbilityGroups}" Margin="4,14,10,10">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="models:AbilityGroup">
-                                                    <StackPanel Spacing="4" Margin="0,0,0,18">
-                                                        <TextBlock Text="{Binding Title}" Classes="eyebrow" Margin="0,0,0,4" />
-                                                        <ItemsControl ItemsSource="{Binding Abilities}">
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate x:DataType="models:CharacterAbility">
-                                                                    <Border BorderBrush="#55B96D32" BorderThickness="0,0,0,1" Padding="7,8">
-                                                                        <Grid ColumnDefinitions="64,Auto,*,120" ColumnSpacing="12">
-                                                                            <Image Source="{Binding Icon}" Width="56" Height="56" Stretch="Uniform" />
-                                                                            <CheckBox Grid.Column="1" IsChecked="{Binding Learned}" IsEnabled="{Binding IsEditable}" VerticalAlignment="Center" />
-                                                                            <TextBlock Grid.Column="2" Text="{Binding Name}" FontFamily="Georgia" FontSize="16"
-                                                                                       TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                                            <StackPanel Grid.Column="3" IsVisible="{Binding ShowsMastery}" VerticalAlignment="Center">
-                                                                                <TextBlock Text="Mastery" Foreground="{StaticResource AshBrush}" />
-                                                                                <NumericUpDown Value="{Binding Mastery}" Minimum="0" Maximum="255" FormatString="0" />
-                                                                            </StackPanel>
-                                                                        </Grid>
-                                                                    </Border>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
+                                    <Grid RowDefinitions="Auto,*" RowSpacing="10" Margin="4,14,10,10">
+                                        <TextBox Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).SpellSearch}"
+                                                 PlaceholderText="Search known spells and psionic powers" />
+                                        <ScrollViewer Grid.Row="1">
+                                            <ItemsControl ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).AbilityGroups}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:AbilityGroup">
+                                                        <Expander IsExpanded="True" Margin="0,0,0,10">
+                                                            <Expander.Header>
+                                                                <TextBlock Text="{Binding Title}" Classes="eyebrow" />
+                                                            </Expander.Header>
+                                                            <StackPanel Margin="14,6,0,4" Spacing="8">
+                                                                <ItemsControl ItemsSource="{Binding Abilities}"
+                                                                              ItemTemplate="{StaticResource AbilityRowTemplate}" />
+                                                                <ItemsControl ItemsSource="{Binding Levels}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate x:DataType="models:AbilityLevelGroup">
+                                                                            <Expander IsExpanded="True" Margin="0,0,0,6">
+                                                                                <Expander.Header>
+                                                                                    <TextBlock Text="{Binding Title}"
+                                                                                               FontFamily="Georgia"
+                                                                                               FontSize="14"
+                                                                                               Foreground="{StaticResource SandBrush}" />
+                                                                                </Expander.Header>
+                                                                                <ItemsControl Margin="14,4,0,0"
+                                                                                              ItemsSource="{Binding Abilities}"
+                                                                                              ItemTemplate="{StaticResource AbilityRowTemplate}" />
+                                                                            </Expander>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </StackPanel>
+                                                        </Expander>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Grid>
                                 </TabItem>
                             </TabControl>
                             <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="4,12,4,0">
@@ -421,7 +448,7 @@
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="Close" Command="{Binding CloseAbilityPickerCommand}" />
                             </Grid>
-                            <TextBox Grid.Row="1" Text="{Binding AbilitySearch}" PlaceholderText="Search ability name, category, or ID" />
+                            <TextBox Grid.Row="1" Text="{Binding AbilitySearch}" PlaceholderText="Search name, class, subcategory, level, or ID" />
                             <ListBox Grid.Row="2" ItemsSource="{Binding FilteredAbilityChoices}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="models:AbilityReference">
@@ -429,11 +456,21 @@
                                                 Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectAbilityChoiceCommand}"
                                                 CommandParameter="{Binding}">
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                                <StackPanel>
+                                                <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
                                                     <TextBlock Text="{Binding Name}" FontFamily="Georgia" FontSize="16" />
-                                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{StaticResource AshBrush}" />
-                                                </StackPanel>
-                                                <TextBlock Grid.Column="1" Text="{Binding Id}" Foreground="{StaticResource AshBrush}" VerticalAlignment="Center" />
+                                                    <Grid Grid.Row="1" ColumnDefinitions="105,155,80">
+                                                        <TextBlock Text="{Binding ClassName}"
+                                                                   Foreground="{Binding ClassBrush}"
+                                                                   FontWeight="SemiBold" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Subcategory}"
+                                                                   Foreground="{Binding SubcategoryBrush}" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding LevelLabel}"
+                                                                   Foreground="{StaticResource SandBrush}" />
+                                                    </Grid>
+                                                </Grid>
+                                                <TextBlock Grid.Column="1" Text="{Binding Id}"
+                                                           Foreground="{StaticResource AshBrush}"
+                                                           VerticalAlignment="Center" />
                                             </Grid>
                                         </Button>
                                     </DataTemplate>

@@ -9,6 +9,10 @@ namespace DarkSunSaveEditor.Services;
 
 public sealed class GameAssetService
 {
+    public const int MaxItemSpriteWidth = 32;
+    public const int MaxItemSpriteHeight = 32;
+    private const int SpriteUpscaleFactor = 4;
+    private const int SlotArtCropInset = 2;
     private readonly GameInstall _install;
     private readonly GameAssetCache _cache;
     private readonly Lazy<GffDocument> _resource;
@@ -41,6 +45,7 @@ public sealed class GameAssetService
                 var frames = await Task.Run(() => LoadItemFrames(item.Id, item.SourceIconId));
                 item.IconFrames = frames;
                 item.Icon = frames.FirstOrDefault();
+                ConfigureItemSpriteMetrics(item);
             }
             foreach (var ability in member.Abilities)
                 ability.Icon = await Task.Run(() => LoadAbilityIcon(ability.GlobalIndex));
@@ -57,15 +62,49 @@ public sealed class GameAssetService
             entry.Icon = (await Task.Run(() => LoadItemFrames(entry.Id, sourceIconId))).FirstOrDefault();
         }
     }
+    public void ConfigureItemSpriteMetrics(InventoryItem item)
+    {
+        item.SpriteCanvasWidth = MaxItemSpriteWidth;
+        item.SpriteCanvasHeight = MaxItemSpriteHeight;
+        if (item.IconFrames.Count == 0)
+        {
+            item.SpriteWidth = 0;
+            item.SpriteHeight = 0;
+            return;
+        }
+
+        var size = CalculateItemSpriteSize(
+            item.IconFrames.Max(frame => frame.PixelSize.Width),
+            item.IconFrames.Max(frame => frame.PixelSize.Height));
+        item.SpriteWidth = size.Width;
+        item.SpriteHeight = size.Height;
+    }
+
+    public static (double Width, double Height) CalculateItemSpriteSize(int pixelWidth, int pixelHeight)
+    {
+        if (pixelWidth <= 0 || pixelHeight <= 0)
+            return (0, 0);
+        var sourceWidth = pixelWidth / (double)SpriteUpscaleFactor;
+        var sourceHeight = pixelHeight / (double)SpriteUpscaleFactor;
+        var fitScale = Math.Min(
+            1,
+            Math.Min(MaxItemSpriteWidth / sourceWidth, MaxItemSpriteHeight / sourceHeight));
+        return (sourceWidth * fitScale, sourceHeight * fitScale);
+    }
+
 
     public void ClearCache() => _cache.Clear();
 
     public Bitmap? LoadSlotPlaceholder(bool equipment, int slotIndex)
     {
-        if (_install.Kind() != GameKind.WakeOfTheRavager)
-            return null;
-        var frame = equipment ? 9 + slotIndex : 5;
-        return LoadSprite(_resource.Value, "BMP ", 13_007, $"slot-{frame}", frame);
+        var frame = equipment ? 9 + slotIndex : 0;
+        return LoadSprite(
+            _resource.Value,
+            "BMP ",
+            13_007,
+            $"slot-content-v2-{frame}",
+            frame,
+            SlotArtCropInset);
     }
 
     private Bitmap? LoadPortrait(string name)
@@ -168,7 +207,13 @@ public sealed class GameAssetService
     }
 
 
-    private Bitmap? LoadSprite(GffDocument source, string kind, int id, string cacheKey, int frame = 0)
+    private Bitmap? LoadSprite(
+        GffDocument source,
+        string kind,
+        int id,
+        string cacheKey,
+        int frame = 0,
+        int cropInset = 0)
     {
         try
         {
@@ -178,16 +223,45 @@ public sealed class GameAssetService
 
             var palette = FindPalette(source);
             var decoded = GameSpriteDecoder.Decode(source.ReadChunk(kind, id), palette, frame);
-            var scaler = new XbrzScaler(4, withAlpha: true);
-            var target = new int[checked(decoded.Width * decoded.Height * 16)];
-            var pixels = scaler.ScaleImage(decoded.ArgbPixels, target, decoded.Width, decoded.Height);
-            WritePng(cachePath, decoded.Width * 4, decoded.Height * 4, pixels);
+            var width = decoded.Width;
+            var height = decoded.Height;
+            var sourcePixels = decoded.ArgbPixels;
+            if (cropInset > 0)
+            {
+                width = checked(width - cropInset * 2);
+                height = checked(height - cropInset * 2);
+                if (width <= 0 || height <= 0)
+                    throw new InvalidDataException("Sprite crop removes the entire frame.");
+                sourcePixels = CropPixels(decoded, cropInset, width, height);
+            }
+
+            var scaler = new XbrzScaler(SpriteUpscaleFactor, withAlpha: true);
+            var target = new int[checked(width * height * SpriteUpscaleFactor * SpriteUpscaleFactor)];
+            var pixels = scaler.ScaleImage(sourcePixels, target, width, height);
+            WritePng(
+                cachePath,
+                width * SpriteUpscaleFactor,
+                height * SpriteUpscaleFactor,
+                pixels);
             return new Bitmap(cachePath);
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException or ArgumentException)
         {
             return null;
         }
+    }
+
+    private static int[] CropPixels(DecodedSprite sprite, int inset, int width, int height)
+    {
+        var cropped = new int[checked(width * height)];
+        for (var row = 0; row < height; row++)
+            Array.Copy(
+                sprite.ArgbPixels,
+                (row + inset) * sprite.Width + inset,
+                cropped,
+                row * width,
+                width);
+        return cropped;
     }
 
     private ReadOnlySpan<byte> FindPalette(GffDocument source)

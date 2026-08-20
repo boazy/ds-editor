@@ -21,7 +21,7 @@ public sealed class ItemSlotControl : TemplatedControl
         AvaloniaProperty.Register<ItemSlotControl, double>(nameof(SlotWidth), 66);
 
     public static readonly StyledProperty<double> SlotHeightProperty =
-        AvaloniaProperty.Register<ItemSlotControl, double>(nameof(SlotHeight), 58);
+        AvaloniaProperty.Register<ItemSlotControl, double>(nameof(SlotHeight), 66);
 
     public ItemSlot? Slot
     {

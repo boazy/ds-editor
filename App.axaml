@@ -36,16 +36,28 @@
                                     Width="{Binding SlotWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                     Height="{Binding SlotHeight, RelativeSource={RelativeSource TemplatedParent}}"
                                     BorderBrush="{Binding Slot.SlotFrameBrush, RelativeSource={RelativeSource TemplatedParent}}">
-                                <Grid>
+                                <Grid ClipToBounds="True">
+                                    <Image Source="{Binding Slot.SlotBackground, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Stretch="UniformToFill" />
                                     <TextBlock Text="{Binding Label, RelativeSource={RelativeSource TemplatedParent}}"
                                                IsVisible="{Binding Slot.IsEmpty, RelativeSource={RelativeSource TemplatedParent}}"
-                                               Foreground="#778A8F90"
+                                               Foreground="#B8E8D9BD"
                                                FontSize="9"
+                                               FontWeight="SemiBold"
                                                TextAlignment="Center"
                                                TextWrapping="Wrap"
                                                VerticalAlignment="Center" />
-                                    <Image Source="{Binding Slot.DisplayIcon, RelativeSource={RelativeSource TemplatedParent}}"
-                                           Stretch="Uniform" />
+                                    <Viewbox Stretch="Uniform">
+                                        <Grid Width="{Binding Slot.DisplaySpriteCanvasWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Height="{Binding Slot.DisplaySpriteCanvasHeight, RelativeSource={RelativeSource TemplatedParent}}">
+                                            <Image Source="{Binding Slot.DisplayIcon, RelativeSource={RelativeSource TemplatedParent}}"
+                                                   Width="{Binding Slot.DisplaySpriteWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                                   Height="{Binding Slot.DisplaySpriteHeight, RelativeSource={RelativeSource TemplatedParent}}"
+                                                   Stretch="Uniform"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Viewbox>
                                 </Grid>
                             </Border>
                         </Border>
@@ -125,9 +137,9 @@
         <Style Selector="TabControl"><Setter Property="Background" Value="Transparent" /></Style>
         <Style Selector="TabItem"><Setter Property="Foreground" Value="{StaticResource AshBrush}" /><Setter Property="FontFamily" Value="Georgia" /><Setter Property="FontSize" Value="15" /></Style>
         <Style Selector="Border.slot">
-            <Setter Property="Background" Value="#FF555A5C" />
+            <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="#FF1E2224" />
-            <Setter Property="BorderThickness" Value="3" />
+            <Setter Property="BorderThickness" Value="2" />
             <Setter Property="BoxShadow" Value="0 2 0 0 #FF96999A, 0 -2 0 0 #FF2A2E30" />
         </Style>
         <Style Selector="TabItem:selected"><Setter Property="Foreground" Value="{StaticResource SandBrush}" /></Style>

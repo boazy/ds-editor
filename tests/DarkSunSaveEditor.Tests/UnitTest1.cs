@@ -31,7 +31,7 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
-    public void ReadableItemCataloguesAreGameSpecificAndPreserveScriptPagination()
+    public void ReadableItemCataloguesAreGameSpecificAndPreserveDocumentOrder()
     {
         var shattered = ReadableItemCatalog.For(GameKind.ShatteredLands);
         var ravager = ReadableItemCatalog.For(GameKind.WakeOfTheRavager);
@@ -358,6 +358,15 @@ public sealed class SaveGameCodecTests
             rawSlots.Select(MainViewModel.BackpackVisualSlot));
         Assert.All(rawSlots, rawSlot =>
             Assert.Equal(rawSlot, MainViewModel.BackpackRawSlot(MainViewModel.BackpackVisualSlot(rawSlot))));
+    }
+
+    [Fact]
+    public void ItemSpriteScalingPreservesRelativeSourceDimensions()
+    {
+        Assert.Equal((32d, 32d), GameAssetService.CalculateItemSpriteSize(128, 128));
+        Assert.Equal((16d, 16d), GameAssetService.CalculateItemSpriteSize(64, 64));
+        Assert.Equal((16d, 8d), GameAssetService.CalculateItemSpriteSize(64, 32));
+        Assert.Equal((0d, 0d), GameAssetService.CalculateItemSpriteSize(0, 64));
     }
 
     [Fact]

@@ -53,9 +53,16 @@ public sealed class GameDataCatalog
     public IReadOnlyList<string> PsionicNames => _psionicNames.Value;
     public IReadOnlyList<ItemCatalogEntry> ItemCatalog => _itemCatalog.Value;
     public IReadOnlyList<AbilityReference> AbilityCatalog =>
-        SpellNames.Select((name, index) => new AbilityReference(index, name, "Spell"))
+        SpellNames.Select((name, index) => index < 115
+                ? new AbilityReference(index, name, "Preserver", string.Empty, PreserverSpellLevel(index))
+                : new AbilityReference(index, name, "Cleric", ClericCategory(index), ClericSpellLevel(index)))
             .Concat(PsionicNames.Select((name, index) =>
-                new AbilityReference(SpellNames.Count + index, name, GameDataCatalog.PsionicCategory(index))))
+                new AbilityReference(
+                    SpellNames.Count + index,
+                    name,
+                    "Psionic",
+                    PsionicCategory(index),
+                    null)))
             .ToArray();
 
     public GameKind GameKind => _install.Kind();

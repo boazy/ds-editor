@@ -43,6 +43,7 @@ public sealed partial class MainViewModel : ViewModelBase
     [ObservableProperty] private string itemSearch = string.Empty;
     [ObservableProperty] private bool isAbilityPickerOpen;
     [ObservableProperty] private string abilitySearch = string.Empty;
+    [ObservableProperty] private string spellSearch = string.Empty;
     [ObservableProperty] private bool isReaderOpen;
     [ObservableProperty] private ReadableItemText? readerText;
     [ObservableProperty] private int readerPageIndex;
@@ -228,6 +229,7 @@ public sealed partial class MainViewModel : ViewModelBase
             item.DisplayName = _catalog.MapDisplayItemName(choice.Id, choice.OriginalName, choice.Definition, item.Bonus);
             item.Icon = choice.Icon;
             item.IconFrames = choice.Icon is null ? [] : [choice.Icon];
+            _assets?.ConfigureItemSpriteMetrics(item);
             slot.Item = null;
             slot.Item = item;
             Status = $"{slot.Name}: object ID changed to #{choice.ResourceId}. Other stored properties were preserved.";
@@ -238,6 +240,7 @@ public sealed partial class MainViewModel : ViewModelBase
             item = _catalog.CreateItem(choice, rawSlot, ItemStorageKind.RavagerWorld);
             item.Icon = choice.Icon;
             item.IconFrames = choice.Icon is null ? [] : [choice.Icon];
+            _assets?.ConfigureItemSpriteMetrics(item);
             SelectedPartyMember.Inventory.Add(item);
             slot.Item = item;
             Status = $"{slot.Name}: added {item.DisplayName}.";
@@ -334,30 +337,62 @@ public sealed partial class MainViewModel : ViewModelBase
         AbilityGroups.Clear();
         if (member is null)
             return;
-        foreach (var group in member.Abilities
+
+        var search = SpellSearch.Trim();
+        var matching = member.Abilities.Where(ability =>
+            search.Length == 0 ||
+            ability.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            ability.Category.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            AbilityGroupTitle(ability).Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            (ability.Level > 0 &&
+             $"Level {ability.Level}".Contains(search, StringComparison.OrdinalIgnoreCase)));
+        foreach (var group in matching
                      .GroupBy(ability => (Title: AbilityGroupTitle(ability), Sort: AbilityGroupSort(ability)))
                      .OrderBy(group => group.Key.Sort)
                      .ThenBy(group => group.Key.Title, StringComparer.OrdinalIgnoreCase))
-            AbilityGroups.Add(new AbilityGroup(
-                group.Key.Title,
-                group.Key.Sort,
-                group.OrderBy(ability => ability.Name, StringComparer.OrdinalIgnoreCase).ToArray()));
+        {
+            var abilities = group
+                .Where(ability => ability.Level <= 0)
+                .OrderBy(ability => ability.Name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var levels = group
+                .Where(ability => ability.Level > 0)
+                .GroupBy(ability => ability.Level)
+                .OrderBy(level => level.Key)
+                .Select(level => new AbilityLevelGroup(
+                    level.Key,
+                    level.OrderBy(ability => ability.Name, StringComparer.OrdinalIgnoreCase).ToArray()))
+                .ToArray();
+            AbilityGroups.Add(new AbilityGroup(group.Key.Title, group.Key.Sort, abilities, levels));
+        }
     }
 
     private static string AbilityGroupTitle(CharacterAbility ability) => ability switch
     {
         { Kind: AbilityKind.Psionic } => $"Psionic · {ability.Category}",
-        { Storage: AbilityStorageKind.DerivedDivineSpell } =>
-            $"Cleric · {ability.Category} · Level {ability.Level}",
-        { Level: > 0 } => $"{ability.Category} · Level {ability.Level}",
+        { Storage: AbilityStorageKind.DerivedDivineSpell } => $"Cleric · {ability.Category}",
         _ => ability.Category,
     };
 
     private static int AbilityGroupSort(CharacterAbility ability) => ability switch
     {
-        { Kind: AbilityKind.Psionic } => 10_000 + ability.GlobalIndex,
-        { Storage: AbilityStorageKind.DerivedDivineSpell } => 1_000 + ability.Level * 10,
-        _ => ability.Level * 10,
+        { Kind: AbilityKind.Psionic } => 200 + AbilityCategorySort(ability.Category),
+        { Storage: AbilityStorageKind.DerivedDivineSpell } => 100 + AbilityCategorySort(ability.Category),
+        { Category: "Preserver" } => 0,
+        _ => 300,
+    };
+
+    private static int AbilityCategorySort(string category) => category switch
+    {
+        "Cosmos" => 0,
+        "Air" => 1,
+        "Earth" => 2,
+        "Fire" => 3,
+        "Water" => 4,
+        "Psychokinesis" => 0,
+        "Psychometabolism" => 1,
+        "Telepathy" => 2,
+        _ => 10,
     };
 
     private void BuildItemChoices(EditorSession session)
@@ -374,6 +409,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     partial void OnItemSearchChanged(string value) => RefreshFilteredItemChoices();
     partial void OnAbilitySearchChanged(string value) => RefreshFilteredAbilityChoices();
+    partial void OnSpellSearchChanged(string value) => BuildAbilityGroups(SelectedPartyMember);
 
     private void RefreshFilteredItemChoices()
     {
@@ -400,7 +436,9 @@ public sealed partial class MainViewModel : ViewModelBase
         var search = AbilitySearch.Trim();
         foreach (var ability in AbilityChoices.Where(ability => search.Length == 0 ||
                      ability.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                     ability.Category.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     ability.ClassName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     ability.Subcategory.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     ability.LevelLabel.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                      ability.Id.ToString().Contains(search, StringComparison.Ordinal)))
             FilteredAbilityChoices.Add(ability);
     }
@@ -414,6 +452,7 @@ public sealed partial class MainViewModel : ViewModelBase
         if (member is null)
             return;
 
+        var slotBackground = _assets?.LoadSlotPlaceholder(false, 0);
         var equipped = member.Inventory
             .Where(item => item.SlotIndex is >= 0 and < 14)
             .GroupBy(item => item.SlotIndex)
@@ -424,6 +463,7 @@ public sealed partial class MainViewModel : ViewModelBase
             Name = name,
             IsEquipment = true,
             PlaceholderIcon = _assets?.LoadSlotPlaceholder(true, index),
+            BackgroundIcon = slotBackground,
             Item = equipped.GetValueOrDefault(index),
         }).ToArray();
         foreach (var index in new[] { 1, 7, 8 })
@@ -443,7 +483,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 Index = index,
                 Name = $"Pack {index + 1}",
                 IsEquipment = false,
-                PlaceholderIcon = _assets?.LoadSlotPlaceholder(false, index),
+                BackgroundIcon = slotBackground,
                 Item = backpack.GetValueOrDefault(index),
             });
         SelectItemSlot(TopEquipmentSlots.Concat(LeftEquipmentSlots).Concat(RightEquipmentSlots)
