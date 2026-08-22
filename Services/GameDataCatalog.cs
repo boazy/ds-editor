@@ -36,10 +36,10 @@ public sealed class GameDataCatalog
     private IReadOnlyDictionary<int, ReadableItemText> _readableItems =
         new Dictionary<int, ReadableItemText>();
 
-    public GameDataCatalog(GameInstall install)
+    public GameDataCatalog(GameInstall install, string? cacheRoot = null)
     {
         _install = install;
-        _cache = new GameAssetCache(install);
+        _cache = cacheRoot is null ? new GameAssetCache(install) : new GameAssetCache(install, cacheRoot);
         _resource = new(() => GffDocument.Open(Resolve("RESOURCE.GFF")));
         _gameplay = new(() => GffDocument.Open(Resolve("GPLDATA.GFF")));
         _objects = new(() => GffDocument.Open(Resolve(

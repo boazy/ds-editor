@@ -16,6 +16,7 @@ public sealed class SaveGameCodecTests
         Assert.Equal("Telepathy", GameDataCatalog.PsionicCategory(20));
     }
 
+
     [Fact]
     public void ItemDisplayMappingsAreGameSpecificAndPreserveOriginalNames()
     {
@@ -51,13 +52,12 @@ public sealed class SaveGameCodecTests
         var readable = Assert.Single(first);
         Assert.Equal(readableObjectId, readable.Key);
         Assert.Equal(["First runtime page."], readable.Value.Pages);
-        Assert.Single(Directory.GetFiles(cacheRoot, "readable-items-v22.json", SearchOption.AllDirectories));
+        Assert.Single(Directory.GetFiles(cacheRoot, "readable-items-v48.json", SearchOption.AllDirectories));
 
         WriteReadableGameData(directory.Path, readableObjectId, "Second, longer runtime page.");
         var refreshed = new ReadableItemCatalog(install, cacheRoot).Load(items);
-
         Assert.Equal(["Second, longer runtime page."], refreshed[readableObjectId].Pages);
-        Assert.Equal(2, Directory.GetFiles(cacheRoot, "readable-items-v22.json", SearchOption.AllDirectories).Length);
+        Assert.Equal(2, Directory.GetFiles(cacheRoot, "readable-items-v48.json", SearchOption.AllDirectories).Length);
     }
 
     [Fact]
@@ -98,6 +98,28 @@ public sealed class SaveGameCodecTests
             ["Installed runtime secret."],
             result[readableObjectId].Pages);
     }
+
+    [Fact]
+    public void LastReadableMenuBranchIsSelectedWithoutExecutingTheScript()
+    {
+        using var directory = new TempDirectory();
+        const int readableObjectId = 30_004;
+        WriteMenuReadableGameData(
+            directory.Path,
+            readableObjectId,
+            "Installed runtime secret.",
+            openLast: true);
+        var items = new[] { ReadableCandidate(readableObjectId, "Book") };
+
+        var result = new ReadableItemCatalog(
+            new RavagerInstall(directory.Path),
+            Path.Combine(directory.Path, "cache")).Load(items);
+
+        Assert.Equal(
+            ["Installed runtime secret."],
+            result[readableObjectId].Pages);
+    }
+
 
 
     [Fact]
@@ -841,7 +863,6 @@ public sealed class SaveGameCodecTests
         DefaultPayload = [],
         Definition = null,
     };
-
     private static void WriteReadableGameData(string root, int objectId, params string[] pages)
     {
         var master = new byte[]
@@ -864,7 +885,11 @@ public sealed class SaveGameCodecTests
             BuildGff(new Chunk("MAS ", 1, master), new Chunk("GPL ", 7, script.ToArray())));
     }
 
-    private static void WriteMenuReadableGameData(string root, int objectId, string page)
+    private static void WriteMenuReadableGameData(
+        string root,
+        int objectId,
+        string page,
+        bool openLast = false)
     {
         var master = new byte[]
         {
@@ -886,12 +911,26 @@ public sealed class SaveGameCodecTests
         script.AddRange([0x00, 0x00, 0x00, 0x01]);
         script.AddRange([0x4f, 0x00, 0x62, 0x86, 0x03, 0x31]);
 
-        var openTarget = script.Count;
-        script.AddRange([0x4f, 0x00, 0x62, 0x92, 0x05]);
-        script.AddRange(CompressGplString(page));
-        script.AddRange([0x4f, 0x00, 0x62, 0x86, 0x02, 0x15]);
-        var leaveTarget = script.Count;
-        script.Add(0x15);
+        int openTarget;
+        int leaveTarget;
+        if (openLast)
+        {
+            leaveTarget = script.Count;
+            script.Add(0x15);
+            openTarget = script.Count;
+            script.AddRange([0x4f, 0x00, 0x62, 0x92, 0x05]);
+            script.AddRange(CompressGplString(page));
+            script.AddRange([0x4f, 0x00, 0x62, 0x86, 0x02, 0x15]);
+        }
+        else
+        {
+            openTarget = script.Count;
+            script.AddRange([0x4f, 0x00, 0x62, 0x92, 0x05]);
+            script.AddRange(CompressGplString(page));
+            script.AddRange([0x4f, 0x00, 0x62, 0x86, 0x02, 0x15]);
+            leaveTarget = script.Count;
+            script.Add(0x15);
+        }
         BinaryPrimitives.WriteUInt16BigEndian(
             CollectionsMarshal.AsSpan(script).Slice(openTargetOffset, 2),
             checked((ushort)openTarget));

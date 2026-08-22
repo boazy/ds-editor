@@ -9,6 +9,9 @@ internal static class GplReadableItemExtractor
     private const byte UseTriggerOpcode = 0x6d;
     private const byte IfCompareOpcode = 0x27;
     private const byte LocalSubOpcode = 0x13;
+    private const byte LocalReturnOpcode = 0x15;
+    private const byte GlobalReturnOpcode = 0x19;
+    private const byte ExitGplOpcode = 0x31;
     private const byte PrintStringOpcode = 0x4f;
     private const byte PrintNewLineOpcode = 0x51;
     private const byte ImmediateNameTag = 0x91;
@@ -36,14 +39,6 @@ internal static class GplReadableItemExtractor
             .ToDictionary(
                 group => group.Key,
                 group => group.Select(trigger => trigger.Target).Distinct().Order().ToArray());
-        var functionStartsByFile = gplChunks.ToDictionary(
-            pair => pair.Key,
-            pair => FindFunctionTargets(pair.Value, 0, pair.Value.Length)
-                .Concat(distinctTargets.GetValueOrDefault(pair.Key) ?? [])
-                .Append(0)
-                .Distinct()
-                .Order()
-                .ToArray());
         var objectsPerTarget = triggers
             .Where(trigger => candidateById.ContainsKey(trigger.ObjectId))
             .GroupBy(trigger => (trigger.FileId, trigger.Target))
@@ -63,8 +58,7 @@ internal static class GplReadableItemExtractor
             foreach (var trigger in options)
             {
                 if (!gplChunks.TryGetValue(trigger.FileId, out var bytes) ||
-                    !distinctTargets.TryGetValue(trigger.FileId, out var targets) ||
-                    !functionStartsByFile.TryGetValue(trigger.FileId, out var functionStarts))
+                    !distinctTargets.TryGetValue(trigger.FileId, out var targets))
                     continue;
                 var end = targets.FirstOrDefault(target => target > trigger.Target);
                 if (end == 0)
@@ -74,7 +68,7 @@ internal static class GplReadableItemExtractor
                     TryResolveObjectBranch(bytes, start, end, candidate.ResourceId, out var branchStart))
                     start = branchStart;
 
-                var extraction = ExtractPages(bytes, start, functionStarts, trigger.FileId);
+                var extraction = ExtractPages(bytes, start, end, trigger.FileId);
                 if (extraction.Pages.Count == 0)
                     continue;
                 if (best is null || extraction.Pages.Sum(page => page.Length) >
@@ -158,38 +152,37 @@ internal static class GplReadableItemExtractor
     private static ExtractionResult ExtractPages(
         ReadOnlySpan<byte> bytes,
         int start,
-        IReadOnlyList<int> functionStarts,
+        int rootEnd,
         int fileId)
     {
         var reachable = new HashSet<int>();
         var pending = new Stack<(int Start, int? End)>();
         var functions = new List<FunctionText>();
-        pending.Push((start, null));
+        pending.Push((start, rootEnd));
         while (pending.TryPop(out var next))
         {
             var functionStart = next.Start;
             if (!reachable.Add(functionStart))
                 continue;
-            var structuralEnd = next.End ?? functionStarts
-                .Where(candidate => candidate > functionStart)
-                .DefaultIfEmpty(bytes.Length)
-                .Min();
-            var events = ScanEvents(
-                bytes,
-                functionStart,
-                structuralEnd,
-                functionStarts,
-                fileId,
-                out var localCalls);
-            var logicalEnd = FindLogicalEnd(bytes, structuralEnd, events);
-            var retainedEvents = events.Where(textEvent => textEvent.Offset < logicalEnd).ToArray();
-            var retainedCalls = localCalls.Where(call => call.Offset < logicalEnd).ToArray();
-            functions.Add(new FunctionText(
-                functionStart,
-                BuildFunctionPages(bytes, functionStart, logicalEnd, retainedEvents),
-                retainedCalls));
-            foreach (var call in retainedCalls)
-                pending.Push((call.Target, call.EndOverride));
+            var structuralEnd = next.End ?? bytes.Length;
+            var events = ScanInstructionSequence(bytes, functionStart, structuralEnd, fileId, out var localCalls);
+            var group = BuildFunctionPages(bytes, functionStart, structuralEnd, events);
+            functions.Add(new FunctionText(functionStart, group, localCalls));
+            var siblingStarts = localCalls
+                .Select(call => call.Target)
+                .Distinct()
+                .Order()
+                .ToArray();
+            foreach (var call in localCalls)
+            {
+                var nextSibling = siblingStarts
+                    .Where(siblingStart => siblingStart > call.Target)
+                    .Select(siblingStart => (int?)siblingStart)
+                    .FirstOrDefault();
+                pending.Push((
+                    call.Target,
+                    call.EndOverride ?? nextSibling ?? FindLocalFunctionEnd(bytes, call.Target) ?? bytes.Length));
+            }
         }
 
         var controlFunctions = functions
@@ -205,7 +198,7 @@ internal static class GplReadableItemExtractor
             .Where(call => call.IncludeContent)
             .Select(call => call.Target)
             .ToHashSet();
-        var selectedStarts = presentationFunctions.Count != 0
+        HashSet<int> selectedStarts = presentationFunctions.Count != 0
             ? presentationFunctions
             : menuContentFunctions.Count != 0
                 ? menuContentFunctions
@@ -236,95 +229,95 @@ internal static class GplReadableItemExtractor
         return new ExtractionResult(pages);
     }
 
-    private static IReadOnlyList<TextEvent> ScanEvents(
+    private static IReadOnlyList<TextEvent> ScanInstructionSequence(
         ReadOnlySpan<byte> bytes,
         int start,
         int end,
-        IReadOnlyList<int> functionStarts,
         int fileId,
         out List<LocalCall> localCalls)
     {
         var events = new List<TextEvent>();
         localCalls = [];
-        var pronouns = new Dictionary<int, string?>();
-        var bookControls = new Dictionary<int, bool>();
-        for (var offset = start; offset < end; offset++)
+        var continuationTargets = new HashSet<int>();
+        for (var offset = start; offset < end;)
         {
-            if (TryReadPrint(bytes, offset, end, out var textEvent, out var consumed))
+            if (TryReadPrint(bytes, offset, end, out var textEvent, out var printLength))
             {
                 if (textEvent is not null)
                     events.Add(textEvent);
-                offset += consumed - 1;
+                offset += printLength;
                 continue;
             }
             if (bytes[offset] == PrintNewLineOpcode)
             {
                 events.Add(new TextEvent(offset, TextEventKind.NewLine, null));
+                offset++;
                 continue;
             }
             if (bytes[offset] == MenuOpcode &&
                 TryReadMenuTargets(bytes, offset, end, out var menuTargets, out var menuLength))
             {
                 foreach (var menuTarget in menuTargets.Where(target => IsReadableMenuOption(target.Label)))
+                    localCalls.Add(new LocalCall(offset, menuTarget.Target, true, end));
+                offset += menuLength;
+                continue;
+            }
+            if (bytes[offset] == GlobalSubOpcode &&
+                TryReadGlobalSub(bytes, offset, fileId, out var globalTarget, out var globalLength))
+            {
+                localCalls.Add(new LocalCall(offset, globalTarget, false, null));
+                offset += globalLength;
+                continue;
+            }
+            if (bytes[offset] == LocalSubOpcode &&
+                TryReadImmediate14(bytes, offset + 1, out var localTarget, out _))
+            {
+                localCalls.Add(new LocalCall(offset, localTarget, false, null));
+                var helperEvent = ClassifyLocalHelper(bytes, offset, localTarget);
+                if (helperEvent is not null)
+                    events.Add(helperEvent);
+                offset += 3;
+                continue;
+            }
+            if (bytes[offset] is LocalReturnOpcode or GlobalReturnOpcode)
+            {
+                if (continuationTargets.Any(target => target > offset))
                 {
-                    var menuEnd = menuTargets
-                        .Where(candidate => candidate.Target > menuTarget.Target)
-                        .Select(candidate => (int?)candidate.Target)
-                        .Order()
-                        .FirstOrDefault();
-                    localCalls.Add(new LocalCall(offset, menuTarget.Target, true, menuEnd));
-                }
-                offset += menuLength - 1;
-                continue;
-            }
-
-            var isGlobalSub = bytes[offset] == GlobalSubOpcode;
-            int target;
-            if (bytes[offset] == LocalSubOpcode)
-            {
-                if (!TryReadImmediate14(bytes, offset + 1, out target, out _) ||
-                    !functionStarts.Contains(target))
+                    offset++;
                     continue;
+                }
+                break;
             }
-            else if (isGlobalSub)
-            {
-                if (TryReadImmediate14(bytes, offset + 1, out _, out var cursor) &&
-                    TryReadImmediate14(bytes, cursor, out _, out _))
-                    offset += 4;
-                continue;
-            }
-            else
-            {
-                continue;
-            }
-
-            var targetEnd = functionStarts
-                .Where(candidate => candidate > target)
-                .DefaultIfEmpty(bytes.Length)
-                .Min();
-            if (!pronouns.TryGetValue(target, out var placeholder))
-            {
-                placeholder = TryReadPronounHelper(bytes, target, targetEnd);
-                pronouns[target] = placeholder;
-            }
-            if (!bookControls.TryGetValue(target, out var opensBook))
-            {
-                opensBook = ContainsBookControl(bytes, target, targetEnd);
-                bookControls[target] = opensBook;
-            }
-            localCalls.Add(new LocalCall(offset, target, false, null));
-            if (placeholder is not null)
-            {
-                events.Add(new TextEvent(offset, TextEventKind.Text, placeholder));
-            }
-            else if (opensBook)
-            {
-                events.Add(new TextEvent(offset, TextEventKind.Text, "\n\n"));
-            }
-            offset += 2;
+            if (bytes[offset] is 0x00 or ExitGplOpcode)
+                break;
+            if (!TrySkipGplInstruction(bytes, offset, out var instructionLength))
+                break;
+            if (bytes[offset] == 0x3e &&
+                TryReadImmediate14(bytes, offset + 1, out var continuationTarget, out _) &&
+                continuationTarget > offset && continuationTarget < end)
+                continuationTargets.Add(continuationTarget);
+            offset += instructionLength;
         }
         return events;
     }
+    private static bool TryReadGlobalSub(
+        ReadOnlySpan<byte> bytes,
+        int offset,
+        int currentFileId,
+        out int target,
+        out int consumed)
+    {
+        target = 0;
+        consumed = 0;
+        if (offset >= bytes.Length || bytes[offset] != GlobalSubOpcode ||
+            !TryReadImmediate14(bytes, offset + 1, out target, out var cursor) ||
+            !TryReadImmediate14(bytes, cursor, out var fileId, out var next) ||
+            fileId != currentFileId)
+            return false;
+        consumed = next - offset;
+        return true;
+    }
+
 
     private static int FindLogicalEnd(
         ReadOnlySpan<byte> bytes,
@@ -347,6 +340,122 @@ internal static class GplReadableItemExtractor
                     return offset + 1;
         }
         return structuralEnd;
+    }
+
+    private static int? FindLocalFunctionEnd(ReadOnlySpan<byte> bytes, int start)
+    {
+        for (var offset = start; offset < bytes.Length;)
+        {
+            if (bytes[offset] is 0x00 or LocalReturnOpcode or GlobalReturnOpcode or ExitGplOpcode)
+                return offset + 1;
+            if (TryReadPrint(bytes, offset, bytes.Length, out _, out var printLength))
+            {
+                offset += printLength;
+                continue;
+            }
+            if (TryReadMenuTargets(bytes, offset, bytes.Length, out _, out var menuLength))
+            {
+                offset += menuLength;
+                continue;
+            }
+            if (!TrySkipGplInstruction(bytes, offset, out var instructionLength))
+                return null;
+            offset += instructionLength;
+        }
+        return null;
+    }
+
+    private static bool TrySkipGplInstruction(
+        ReadOnlySpan<byte> bytes,
+        int offset,
+        out int consumed)
+    {
+        consumed = 0;
+        if (offset >= bytes.Length)
+            return false;
+        if (bytes[offset] == 0x16)
+            return TrySkipLoadVariable(bytes, offset, out consumed);
+
+        var parameterCount = bytes[offset] switch
+        {
+            0x01 or 0x0a or 0x0b or 0x11 or 0x14 or 0x1a or 0x20 or 0x21 or 0x2d or 0x32 or
+                0x37 or 0x3a or 0x41 or 0x49 or 0x5a or 0x76 or 0x77 or 0x78 or 0x79 or
+                0x7a or 0x7b or 0x7c or 0x7d or 0x7e or 0x7f or 0x80 => 2,
+            0x02 or 0x03 or 0x04 or 0x05 or 0x06 or 0x07 or 0x08 or 0x09 or 0x0c or
+                0x0f or 0x12 or 0x13 or 0x17 or 0x18 or 0x1d or 0x1e or 0x1f or 0x24 or
+                0x29 or 0x30 or 0x34 or 0x36 or 0x3d or 0x3e or 0x3f or 0x42 or 0x43 or
+                0x44 or 0x50 or 0x52 or 0x54 or 0x5d or 0x5f or 0x62 or 0x63 or 0x64 => 1,
+            0x0e or 0x2a or 0x2b or 0x35 or 0x38 or 0x51 or 0x61 or 0x67 => 0,
+            0x10 => 3,
+            0x1b or 0x1c or 0x22 or 0x39 or 0x5c => 4,
+            0x25 => 6,
+            0x2f or 0x3c or 0x59 or 0x65 or 0x66 or 0x6c or 0x6d or 0x6e or 0x6f => 3,
+            0x27 => 2,
+            0x5e or 0x68 or 0x69 => 5,
+            0x6a or 0x6b => 7,
+            0x70 => 4,
+            _ => -1,
+        };
+        if (parameterCount < 0)
+            return false;
+
+        var cursor = offset + 1;
+        for (var index = 0; index < parameterCount; index++)
+        {
+            if (!TrySkipSimpleExpression(bytes, cursor, bytes.Length, out var parameterLength))
+                return false;
+            cursor += parameterLength;
+        }
+        consumed = cursor - offset;
+        return true;
+    }
+
+    private static bool TrySkipLoadVariable(
+        ReadOnlySpan<byte> bytes,
+        int offset,
+        out int consumed)
+    {
+        consumed = 0;
+        if (!TrySkipSimpleExpression(bytes, offset + 1, bytes.Length, out var valueLength))
+            return false;
+        var cursor = offset + 1 + valueLength;
+        if (cursor >= bytes.Length)
+            return false;
+        var type = bytes[cursor++] & 0x7f;
+        var extended = (type & 0x40) != 0;
+        type &= 0x3f;
+        if (type >= 0x10)
+        {
+            if (cursor + 3 > bytes.Length)
+                return false;
+            cursor += 3 + bytes[cursor + 2];
+        }
+        else
+        {
+            cursor += extended ? 2 : 1;
+        }
+        if (cursor > bytes.Length)
+            return false;
+        consumed = cursor - offset;
+        return true;
+    }
+
+    private static TextEvent? ClassifyLocalHelper(
+        ReadOnlySpan<byte> bytes,
+        int callOffset,
+        int target)
+    {
+        if (target < 0 || target >= bytes.Length)
+            return null;
+        var end = FindLocalFunctionEnd(bytes, target);
+        if (end is null)
+            return null;
+        var placeholder = TryReadPronounHelper(bytes, target, end.Value);
+        if (placeholder is not null)
+            return new TextEvent(callOffset, TextEventKind.Text, placeholder);
+        return ContainsBookControl(bytes, target, end.Value)
+            ? new TextEvent(callOffset, TextEventKind.Text, "BOOK")
+            : null;
     }
 
     private static bool TryReadPrint(
@@ -444,10 +553,39 @@ internal static class GplReadableItemExtractor
         ReadOnlySpan<byte> bytes,
         int offset,
         int end,
+        out int consumed) =>
+        TrySkipExpression(bytes, offset, end, 0, out consumed);
+
+    private static bool TrySkipExpression(
+        ReadOnlySpan<byte> bytes,
+        int offset,
+        int end,
+        int depth,
         out int consumed)
     {
         consumed = 0;
-        if (offset >= end)
+        if (!TrySkipExpressionValue(bytes, offset, end, depth, out var valueLength))
+            return false;
+        var cursor = offset + valueLength;
+        while (cursor < end && bytes[cursor] is > 0xd0 and <= 0xdf)
+        {
+            if (!TrySkipExpressionValue(bytes, cursor + 1, end, depth, out valueLength))
+                return false;
+            cursor += 1 + valueLength;
+        }
+        consumed = cursor - offset;
+        return true;
+    }
+
+    private static bool TrySkipExpressionValue(
+        ReadOnlySpan<byte> bytes,
+        int offset,
+        int end,
+        int depth,
+        out int consumed)
+    {
+        consumed = 0;
+        if (offset >= end || depth > 4)
             return false;
         var tag = bytes[offset];
         if (tag < 0x80)
@@ -455,10 +593,20 @@ internal static class GplReadableItemExtractor
             consumed = offset + 2 <= end ? 2 : 0;
             return consumed != 0;
         }
+        if (tag == 0xe2)
+        {
+            if (!TrySkipExpression(bytes, offset + 1, end, depth + 1, out var innerLength))
+                return false;
+            var close = offset + 1 + innerLength;
+            if (close >= end || bytes[close] != 0xe1)
+                return false;
+            consumed = innerLength + 2;
+            return true;
+        }
         var extended = tag < 0xd0 && (tag & 0x40) != 0;
         var dispatch = extended ? (byte)(tag & ~0x40) : tag;
         var variableTag = dispatch & 0x7f;
-        if (variableTag is >= 1 and <= 14)
+        if (variableTag is >= 1 and <= 10 or 13 or 14)
         {
             consumed = 1 + (extended ? 2 : 1);
             return offset + consumed <= end;
@@ -470,14 +618,38 @@ internal static class GplReadableItemExtractor
             consumed = 4 + bytes[offset + 3];
             return offset + consumed <= end;
         }
-        consumed = dispatch switch
+        switch (dispatch)
         {
-            0x8b => 5,
-            0x8f => 2,
-            0x91 => 3,
-            _ => 0,
-        };
-        return consumed != 0 && offset + consumed <= end;
+            case 0x8b:
+                consumed = 5;
+                break;
+            case 0x8c:
+                if (offset + 1 >= end ||
+                    !TrySkipGplInstruction(bytes, offset + 1, out var innerLength))
+                    return false;
+                consumed = 1 + innerLength;
+                break;
+            case 0x8f:
+                consumed = 2;
+                break;
+            case 0x91:
+                consumed = 3;
+                break;
+            case 0x92:
+                if (offset + 1 >= end)
+                    return false;
+                if (bytes[offset + 1] == ActiveCharacterMarker)
+                    consumed = 2;
+                else if (bytes[offset + 1] == CompressedStringMarker &&
+                         TryDecodeCompressed(bytes, offset + 2, end, out _, out var stringLength))
+                    consumed = 2 + stringLength;
+                else
+                    return false;
+                break;
+            default:
+                return false;
+        }
+        return offset + consumed <= end;
     }
 
     private static string? TryReadPronounHelper(ReadOnlySpan<byte> bytes, int start, int end)
@@ -598,15 +770,18 @@ internal static class GplReadableItemExtractor
         int end)
     {
         var branches = new List<IfCompareBranch>();
-        for (var offset = start; offset < end; offset++)
+        for (var offset = start; offset < end;)
         {
-            if (TryReadPrint(bytes, offset, end, out _, out var consumed))
+            if (TryReadPrint(bytes, offset, end, out _, out var printLength))
             {
-                offset += consumed - 1;
+                offset += printLength;
                 continue;
             }
             if (TryReadIfCompare(bytes, offset, end, out var branch))
                 branches.Add(branch);
+            if (!TrySkipGplInstruction(bytes, offset, out var instructionLength))
+                break;
+            offset += instructionLength;
         }
         var byOffset = branches.ToDictionary(branch => branch.Offset);
         List<IfCompareBranch> longest = [];
@@ -771,30 +946,7 @@ internal static class GplReadableItemExtractor
             .Any(marker => text.Contains(marker, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static HashSet<int> FindFunctionTargets(
-        ReadOnlySpan<byte> bytes,
-        int start,
-        int end)
-    {
-        var targets = new HashSet<int>();
-        for (var offset = start; offset + 3 <= end; offset++)
-        {
-            if (TryReadPrint(bytes, offset, end, out _, out var consumed))
-            {
-                offset += consumed - 1;
-                continue;
-            }
-            if (bytes[offset] == LocalSubOpcode &&
-                TryReadImmediate14(bytes, offset + 1, out var localTarget, out _) &&
-                localTarget > 0 && localTarget < bytes.Length)
-            {
-                targets.Add(localTarget);
-                offset += 2;
-                continue;
-            }
-        }
-        return targets;
-    }
+
 
     private static bool TryReadImmediate14(
         ReadOnlySpan<byte> bytes,

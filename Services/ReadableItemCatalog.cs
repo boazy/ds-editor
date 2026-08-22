@@ -5,7 +5,7 @@ namespace DarkSunSaveEditor.Services;
 
 public sealed class ReadableItemCatalog
 {
-    private const int CacheVersion = 22;
+    private const int CacheVersion = 48;
     private readonly GameAssetCache _cache;
     private readonly Lazy<GffDocument> _gameplay;
 
