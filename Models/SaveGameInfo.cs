@@ -7,7 +7,10 @@ public sealed record SaveGameInfo(
     DateTime ModifiedAt,
     bool IsLiveState)
 {
-    public string Subtitle => IsLiveState
-        ? $"Live state · {ModifiedAt:g}"
-        : $"{Path.GetFileName(WorldStatePath)} · {ModifiedAt:g}";
+    public string TargetLabel => IsLiveState
+        ? $"{Path.GetFileName(WorldStatePath)} · Live state"
+        : Path.GetFileName(WorldStatePath);
+    public string Subtitle => $"{TargetLabel} · {ModifiedAt:g}";
+    public string AccessibleName =>
+        $"{DisplayName}, {TargetLabel}, modified {ModifiedAt:g}";
 }

@@ -104,6 +104,8 @@ public sealed partial class InventoryItem : ObservableObject
     [ObservableProperty] private int special;
     [ObservableProperty] private int priority;
     [ObservableProperty] private int bonus;
+    [ObservableProperty] private int sourceIconId;
+    [ObservableProperty] private int itemIndex;
     [ObservableProperty] private string originalName = "Unknown item";
     [ObservableProperty] private string displayName = "Unknown item";
     [ObservableProperty] private string location = "Inventory";
@@ -112,8 +114,6 @@ public sealed partial class InventoryItem : ObservableObject
     [ObservableProperty] private string effectName = "None";
     [ObservableProperty] private ReadableItemText? readableText;
 
-    public int SourceIconId { get; set; }
-    public int ItemIndex { get; set; }
     public int PackIndex { get; set; } = 9999;
     public int SlotIndex { get; set; } = -1;
     public byte ShatteredLandsNameIndex { get; set; }
@@ -196,8 +196,14 @@ public sealed partial class ItemSlot : ObservableObject
     public double DisplaySpriteWidth => Item?.SpriteWidth ?? 0;
     public double DisplaySpriteHeight => Item?.SpriteHeight ?? 0;
     public IBrush SlotFrameBrush => IsSelected ? SandFrame : BlackFrame;
+    public string AccessibleName =>
+        $"{Name}, {(Item is null ? "empty" : $"contains {Item.DisplayName}")}, {(IsSelected ? "selected" : "not selected")}";
 
-    partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(SlotFrameBrush));
+    partial void OnIsSelectedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SlotFrameBrush));
+        OnPropertyChanged(nameof(AccessibleName));
+    }
     partial void OnIsPointerOverChanged(bool value)
     {
         if (!value)
@@ -234,6 +240,7 @@ public sealed partial class ItemSlot : ObservableObject
         OnPropertyChanged(nameof(DisplaySpriteCanvasHeight));
         OnPropertyChanged(nameof(DisplaySpriteWidth));
         OnPropertyChanged(nameof(DisplaySpriteHeight));
+        OnPropertyChanged(nameof(AccessibleName));
         ResetAnimation();
     }
 
@@ -241,6 +248,8 @@ public sealed partial class ItemSlot : ObservableObject
     {
         if (args.PropertyName == nameof(InventoryItem.Icon))
             OnPropertyChanged(nameof(DisplayIcon));
+        if (args.PropertyName == nameof(InventoryItem.DisplayName))
+            OnPropertyChanged(nameof(AccessibleName));
     }
     partial void OnPlaceholderIconChanged(Bitmap? value) => OnPropertyChanged(nameof(SlotBackground));
     partial void OnBackgroundIconChanged(Bitmap? value) => OnPropertyChanged(nameof(SlotBackground));
@@ -281,6 +290,8 @@ public sealed record AbilityReference(
     private static readonly IBrush MixedBrush = new SolidColorBrush(Color.Parse("#FFD8C1DD"));
 
     public string LevelLabel => Level is { } level ? $"Level {level}" : string.Empty;
+    public string AccessibleName =>
+        $"{Name}, {ClassName}, {Subcategory}{(Level is { } level ? $", level {level}" : string.Empty)}, ID {Id}";
     public IBrush ClassBrush => ClassName switch
     {
         "Preserver" => PreserverBrush,
@@ -349,11 +360,39 @@ public sealed partial class ItemCatalogEntry : ObservableObject
     public required string Subtitle { get; init; }
     public required byte[] DefaultPayload { get; init; }
     public required ItemDefinition? Definition { get; init; }
+
+    public bool IsCompatibleWith(ItemSlot slot)
+    {
+        if (!slot.IsEquipment)
+            return true;
+        var expectedPlacement = slot.Index switch
+        {
+            0 => 3,
+            1 => 11,
+            2 => 12,
+            3 or 10 => 5,
+            4 or 11 => 9,
+            5 => 2,
+            6 => 10,
+            7 => 6,
+            8 => 7,
+            9 => 1,
+            12 => 8,
+            13 => 4,
+            _ => -1,
+        };
+        return Definition is not null && Definition.Placement == expectedPlacement;
+    }
     public int ResourceId => Math.Abs(Id);
+    public string AccessibleName => $"{DisplayName}, object #{ResourceId}, {Subtitle}";
     public bool HasMappedDisplayName =>
         !string.Equals(OriginalName, DisplayName, StringComparison.Ordinal);
     public bool IsReadable => ReadableText is { Pages.Count: > 0 };
-    partial void OnDisplayNameChanged(string value) => OnPropertyChanged(nameof(HasMappedDisplayName));
+    partial void OnDisplayNameChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasMappedDisplayName));
+        OnPropertyChanged(nameof(AccessibleName));
+    }
     partial void OnReadableTextChanged(ReadableItemText? value) => OnPropertyChanged(nameof(IsReadable));
 }
 
@@ -376,6 +415,44 @@ public sealed partial class PartyMember : ObservableObject
     public int[] ClassLevels { get; init; } = [];
     public RavagerInventoryWire? RavagerInventory { get; set; }
     public required PartyMemberWireLocation Wire { get; init; }
+
+    public bool HasHitPointValidationError => CurrentHitPoints > MaximumHitPoints;
+    public bool HasPsionicPointValidationError => CurrentPsionicPoints > MaximumPsionicPoints;
+    public bool HasValidationErrors => HasHitPointValidationError || HasPsionicPointValidationError;
+    public string HitPointValidationMessage =>
+        HasHitPointValidationError ? "Current HP cannot exceed maximum HP." : string.Empty;
+    public string PsionicPointValidationMessage =>
+        HasPsionicPointValidationError ? "Current PSP cannot exceed maximum PSP." : string.Empty;
+    public string AccessibleName =>
+        $"{Name}, {CurrentHitPoints} of {MaximumHitPoints} hit points";
+
+    partial void OnNameChanged(string value) => OnPropertyChanged(nameof(AccessibleName));
+    partial void OnCurrentHitPointsChanged(int value)
+    {
+        OnPropertyChanged(nameof(HasHitPointValidationError));
+        OnPropertyChanged(nameof(HasValidationErrors));
+        OnPropertyChanged(nameof(HitPointValidationMessage));
+        OnPropertyChanged(nameof(AccessibleName));
+    }
+    partial void OnMaximumHitPointsChanged(int value)
+    {
+        OnPropertyChanged(nameof(HasHitPointValidationError));
+        OnPropertyChanged(nameof(HasValidationErrors));
+        OnPropertyChanged(nameof(HitPointValidationMessage));
+        OnPropertyChanged(nameof(AccessibleName));
+    }
+    partial void OnCurrentPsionicPointsChanged(int value)
+    {
+        OnPropertyChanged(nameof(HasPsionicPointValidationError));
+        OnPropertyChanged(nameof(HasValidationErrors));
+        OnPropertyChanged(nameof(PsionicPointValidationMessage));
+    }
+    partial void OnMaximumPsionicPointsChanged(int value)
+    {
+        OnPropertyChanged(nameof(HasPsionicPointValidationError));
+        OnPropertyChanged(nameof(HasValidationErrors));
+        OnPropertyChanged(nameof(PsionicPointValidationMessage));
+    }
 }
 
 public sealed class ItemWireLocation

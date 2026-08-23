@@ -193,9 +193,12 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
 
-    [RelayCommand]
-    private void SelectAnotherGame()
+    [RelayCommand(CanExecute = nameof(CanNavigate))]
+    private void SelectAnotherGame() => RequestNavigation(PendingNavigation.GameSelection);
+
+    private void SelectAnotherGameCore()
     {
+        StopTrackingSession();
         _install = null;
         _session = null;
         _assets = null;
@@ -214,21 +217,30 @@ public sealed partial class MainViewModel : ViewModelBase
         PartyMembers.Clear();
         SelectedSave = null;
         SelectedPartyMember = null;
+        IsItemPickerOpen = false;
+        IsAbilityPickerOpen = false;
         IsReaderOpen = false;
-        Status = "Choose a game directory to begin.";
+        SetStatus("Choose a game directory to begin.");
     }
 
-    [RelayCommand]
-    private void LoadAnotherSave()
+    [RelayCommand(CanExecute = nameof(CanNavigate))]
+    private void LoadAnotherSave() => RequestNavigation(PendingNavigation.SaveSelection);
+
+    private void LoadAnotherSaveCore()
     {
         if (_install is null)
             return;
+        StopTrackingSession();
+        _session = null;
         HasSession = false;
         IsEditing = false;
         IsSaveSelection = true;
         PartyMembers.Clear();
+        SelectedPartyMember = null;
+        IsItemPickerOpen = false;
+        IsAbilityPickerOpen = false;
         IsReaderOpen = false;
-        Status = "Choose a save to load.";
+        SetStatus("Choose a save to load.");
     }
 
     [RelayCommand]
@@ -250,15 +262,18 @@ public sealed partial class MainViewModel : ViewModelBase
     {
         if (SelectedItemSlot is null)
         {
-            Status = "Choose an item slot first.";
+            SetStatus("Choose an item slot first.");
             return;
         }
         if (SelectedItemSlot.Item is null && _install?.Kind() != GameKind.WakeOfTheRavager)
         {
-            Status = "Adding a new item to an empty Shattered Lands record is not supported by this save.";
+            SetStatus("This Shattered Lands save cannot add an item to an empty slot.");
             return;
         }
         ItemSearch = string.Empty;
+        ShowIncompatibleItems = false;
+        RefreshFilteredItemChoices();
+        SelectedItemChoice = FilteredItemChoices.FirstOrDefault();
         IsItemPickerOpen = true;
     }
 
@@ -266,49 +281,63 @@ public sealed partial class MainViewModel : ViewModelBase
     private void SelectItemChoice(ItemCatalogEntry? choice)
     {
         var slot = SelectedItemSlot;
-        if (choice is null || slot is null || _catalog is null || SelectedPartyMember is null)
+        var member = SelectedPartyMember;
+        if (choice is null || slot is null || _catalog is null || member is null)
             return;
-        if (slot.Item is { } item)
-        {
-            item.Id = choice.Id;
-            item.Definition = choice.Definition;
-            item.ReadableText = choice.ReadableText;
-            item.OriginalName = choice.OriginalName;
-            item.DisplayName = _catalog.MapDisplayItemName(choice.Id, choice.OriginalName, choice.Definition, item.Bonus);
-            item.Icon = choice.Icon;
-            item.IconFrames = choice.Icon is null ? [] : [choice.Icon];
-            _assets?.ConfigureItemSpriteMetrics(item);
-            slot.Item = null;
-            slot.Item = item;
-            Status = $"{slot.Name}: object ID changed to #{choice.ResourceId}. Other stored properties were preserved.";
-        }
+        var previous = slot.Item;
+        var inventoryIndex = previous is null ? member.Inventory.Count : member.Inventory.IndexOf(previous);
+        var rawSlot = slot.IsEquipment ? slot.Index : BackpackRawSlot(slot.Index);
+        var storage = previous?.Wire.Storage ?? ItemStorageKind.RavagerWorld;
+        var replacement = _catalog.CreateItem(choice, rawSlot, storage);
+        if (previous is not null)
+            replacement.Wire = previous.Wire;
+        replacement.Icon = choice.Icon;
+        replacement.IconFrames = choice.Icon is null ? [] : [choice.Icon];
+        _assets?.ConfigureItemSpriteMetrics(replacement);
+
+        if (previous is null)
+            member.Inventory.Add(replacement);
         else
         {
-            var rawSlot = slot.IsEquipment ? slot.Index : BackpackRawSlot(slot.Index);
-            item = _catalog.CreateItem(choice, rawSlot, ItemStorageKind.RavagerWorld);
-            item.Icon = choice.Icon;
-            item.IconFrames = choice.Icon is null ? [] : [choice.Icon];
-            _assets?.ConfigureItemSpriteMetrics(item);
-            SelectedPartyMember.Inventory.Add(item);
-            slot.Item = item;
-            Status = $"{slot.Name}: added {item.DisplayName}.";
+            member.Inventory[inventoryIndex] = replacement;
+            UntrackEditSource(previous);
         }
+        TrackEditSource(replacement);
+        slot.Item = replacement;
+        SetItemUndo(
+            member,
+            slot,
+            previous,
+            replacement,
+            inventoryIndex,
+            previous is null ? $"adding {replacement.DisplayName}" : $"replacing {previous.DisplayName}");
         IsItemPickerOpen = false;
+        SelectedItemChoice = null;
+        SetStatus($"{slot.Name}: chose {replacement.DisplayName} with its complete stored properties.");
+        UpdateEditState();
     }
 
     [RelayCommand]
     private void RemoveSelectedItem()
     {
-        if (SelectedItemSlot?.Item is not { } item || SelectedPartyMember is null)
+        if (SelectedItemSlot?.Item is not { } item || SelectedPartyMember is not { } member)
             return;
-        SelectedPartyMember.Inventory.Remove(item);
-        var slotName = SelectedItemSlot.Name;
-        SelectedItemSlot.Item = null;
-        Status = $"{slotName}: item removed.";
+        var inventoryIndex = member.Inventory.IndexOf(item);
+        member.Inventory.Remove(item);
+        UntrackEditSource(item);
+        var slot = SelectedItemSlot;
+        slot.Item = null;
+        SetItemUndo(member, slot, item, null, inventoryIndex, $"removing {item.DisplayName}");
+        SetStatus($"{slot.Name}: removed {item.DisplayName}. Undo is available until the next item change.");
+        UpdateEditState();
     }
 
     [RelayCommand]
-    private void CloseItemPicker() => IsItemPickerOpen = false;
+    private void CloseItemPicker()
+    {
+        IsItemPickerOpen = false;
+        SelectedItemChoice = null;
+    }
 
     [RelayCommand]
     private void OpenAbilityPicker()
@@ -316,6 +345,8 @@ public sealed partial class MainViewModel : ViewModelBase
         if (SelectedItemSlot?.Item is null)
             return;
         AbilitySearch = string.Empty;
+        RefreshFilteredAbilityChoices();
+        SelectedAbilityChoice = FilteredAbilityChoices.FirstOrDefault();
         IsAbilityPickerOpen = true;
     }
 
@@ -326,12 +357,17 @@ public sealed partial class MainViewModel : ViewModelBase
             return;
         item.Special = choice.Id;
         item.EffectName = choice.Name;
+        SelectedAbilityChoice = null;
         IsAbilityPickerOpen = false;
-        Status = $"{SelectedItemSlot.Name}: associated ability changed to {choice.Name}.";
+        SetStatus($"{SelectedItemSlot.Name}: chose associated ability {choice.Name}.");
     }
 
     [RelayCommand]
-    private void CloseAbilityPicker() => IsAbilityPickerOpen = false;
+    private void CloseAbilityPicker()
+    {
+        IsAbilityPickerOpen = false;
+        SelectedAbilityChoice = null;
+    }
 
     [RelayCommand]
     private void OpenReader()
@@ -463,12 +499,16 @@ public sealed partial class MainViewModel : ViewModelBase
     {
         FilteredItemChoices.Clear();
         var search = ItemSearch.Trim();
-        foreach (var item in ItemChoices.Where(item => search.Length == 0 ||
-                     item.DisplayName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                     item.OriginalName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                     item.Subtitle.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                     item.ResourceId.ToString().Contains(search, StringComparison.Ordinal)))
+        foreach (var item in ItemChoices.Where(item =>
+                     (ShowIncompatibleItems || SelectedItemSlot is null || item.IsCompatibleWith(SelectedItemSlot)) &&
+                     (search.Length == 0 ||
+                      item.DisplayName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                      item.OriginalName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                      item.Subtitle.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                      item.ResourceId.ToString().Contains(search, StringComparison.Ordinal))))
             FilteredItemChoices.Add(item);
+        SelectedItemChoice = FilteredItemChoices.FirstOrDefault();
+        OnPropertyChanged(nameof(ItemResultCount));
         _ = EnrichVisibleItemChoicesAsync();
     }
 
@@ -489,6 +529,8 @@ public sealed partial class MainViewModel : ViewModelBase
                      ability.LevelLabel.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                      ability.Id.ToString().Contains(search, StringComparison.Ordinal)))
             FilteredAbilityChoices.Add(ability);
+        SelectedAbilityChoice = FilteredAbilityChoices.FirstOrDefault();
+        OnPropertyChanged(nameof(AbilityResultCount));
     }
 
     private void BuildItemSlots(PartyMember? member)
@@ -529,13 +571,15 @@ public sealed partial class MainViewModel : ViewModelBase
             BackpackSlots.Add(new ItemSlot
             {
                 Index = index,
-                Name = $"Pack {index + 1}",
+                Name = $"Backpack {index + 1}",
                 IsEquipment = false,
                 BackgroundIcon = slotBackground,
                 Item = backpack.GetValueOrDefault(index),
             });
         SelectItemSlot(TopEquipmentSlots.Concat(LeftEquipmentSlots).Concat(RightEquipmentSlots)
-            .FirstOrDefault(slot => !slot.IsEmpty) ?? BackpackSlots.FirstOrDefault(slot => !slot.IsEmpty));
+            .FirstOrDefault(slot => !slot.IsEmpty) ??
+            BackpackSlots.FirstOrDefault(slot => !slot.IsEmpty) ??
+            TopEquipmentSlots.FirstOrDefault());
     }
 
     public static int BackpackVisualSlot(int rawSlot) =>
@@ -561,17 +605,20 @@ public sealed partial class MainViewModel : ViewModelBase
                      .Concat(BackpackSlots))
             slot.AdvanceAnimation();
     }
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanLoadSelectedSave))]
     private async Task LoadSelectedSaveAsync()
     {
-        if (_install is null || SelectedSave is null || _assets is null)
+        if (_install is not { } install || SelectedSave is not { } save || _assets is null)
             return;
+        StopTrackingSession();
         IsBusy = true;
+        BusyMessage = $"Loading {save.DisplayName} · {save.TargetLabel}";
+        var target = $"{save.DisplayName} · {save.TargetLabel} · {DetectedGame}";
         try
         {
             if (RebuildCache)
                 _assets.ClearCache();
-            _session = _codec.Load(_install.Value, SelectedSave);
+            _session = await Task.Run(() => _codec.Load(install, save));
             PartyMembers.Clear();
             foreach (var member in _session.PartyMembers)
                 PartyMembers.Add(member);
@@ -582,66 +629,90 @@ public sealed partial class MainViewModel : ViewModelBase
             IsGameSelection = false;
             IsSaveSelection = false;
             IsEditing = true;
-            Status = PartyMembers.Count == 0
-                ? "This state has no decoded active-party records. A new Shattered Lands game does not contain SAVE/5 and SAVE/6 yet."
-                : $"Loaded {SelectedSave.DisplayName}. Extracting game artwork…";
+            BusyMessage = $"Extracting artwork for {save.DisplayName} · {save.TargetLabel}";
+            SetStatus(PartyMembers.Count == 0
+                ? $"Loaded {target}, but it has no decoded active-party records."
+                : $"Loaded {target}. Extracting game artwork…");
             await _assets.EnrichAsync(_session);
             BuildItemChoices(_session);
             BuildItemSlots(SelectedPartyMember);
+            TrackLoadedSession();
             if (PartyMembers.Count != 0)
-                Status = $"Loaded {PartyMembers.Count} party members from {SelectedSave.DisplayName}.";
+                SetStatus($"Loaded {PartyMembers.Count} party members from {target}.");
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
         {
+            StopTrackingSession();
             _session = null;
             HasSession = false;
             IsEditing = false;
             IsSaveSelection = true;
-            Status = exception.Message;
+            SetStatus($"Could not load {target}: {exception.Message} Choose another save or verify file access.", true);
         }
         finally
         {
+            BusyMessage = string.Empty;
             IsBusy = false;
         }
     }
 
-    [RelayCommand]
-    private void SaveChanges()
+    [RelayCommand(CanExecute = nameof(CanSaveChanges))]
+    private async Task SaveChangesAsync() => await SaveChangesCoreAsync();
+
+    private async Task<bool> SaveChangesCoreAsync()
     {
-        if (_session is null)
-            return;
+        if (_session is null || !CanSaveChanges())
+            return false;
+        var target = SessionIdentity;
         IsBusy = true;
+        BusyMessage = $"Writing backup and saving {SelectedSave?.TargetLabel ?? "selected save"}";
         try
         {
             _session.PartyMoney = PartyMoney;
-            var backups = _codec.Save(_session);
-            Status = $"Changes saved. {backups.Count} timestamped backup{(backups.Count == 1 ? string.Empty : "s")} created.";
+            var backups = await Task.Run(() => _codec.Save(_session));
+            _pristineSnapshot = CaptureSnapshot();
+            IsDirty = false;
+            ClearItemUndo();
+            SetStatus($"Saved {target}. Created {backups.Count} timestamped backup{(backups.Count == 1 ? string.Empty : "s")}.");
+            return true;
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException or OverflowException)
         {
-            Status = exception.Message;
+            SetStatus($"Could not save changes to {target}: {exception.Message} Correct the highlighted values or verify file access, then try again.", true);
+            return false;
         }
         finally
         {
+            BusyMessage = string.Empty;
             IsBusy = false;
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanNavigate))]
     private async Task ClearCurrentCacheAsync()
     {
         if (_assets is null || _session is null)
             return;
-        _assets.ClearCache();
-        Status = "Sprite and label cache cleared. Rebuilding artwork…";
-        await _assets.EnrichAsync(_session);
-        Status = "Sprite and label cache rebuilt from the selected game folder.";
+        IsBusy = true;
+        BusyMessage = "Rebuilding artwork cache";
+        try
+        {
+            _assets.ClearCache();
+            SetStatus("Sprite and label cache cleared. Rebuilding artwork…");
+            await _assets.EnrichAsync(_session);
+            SetStatus($"Rebuilt artwork cache for {DetectedGame}.");
+        }
+        finally
+        {
+            BusyMessage = string.Empty;
+            IsBusy = false;
+        }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanNavigate))]
     private void ClearAllCaches()
     {
         GameAssetCache.ClearAll();
-        Status = "All Dark Sun sprite and label caches cleared.";
+        SetStatus("Cleared all Dark Sun sprite and label caches.");
     }
 }

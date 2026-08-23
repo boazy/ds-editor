@@ -5,18 +5,20 @@
              x:Class="DarkSunSaveEditor.App"
              RequestedThemeVariant="Dark">
     <Application.Resources>
-        <Color x:Key="Basalt">#34383B</Color>
+        <Color x:Key="Obsidian">#202326</Color>
+        <Color x:Key="Basalt">#2F3437</Color>
         <Color x:Key="Clay">#4A4D4F</Color>
-        <Color x:Key="Bronze">#B79A70</Color>
+        <Color x:Key="Bronze">#C89B5C</Color>
         <Color x:Key="Sand">#E2C79A</Color>
-        <Color x:Key="Parchment">#F1E6CF</Color>
-        <Color x:Key="Ash">#A9A49A</Color>
+        <Color x:Key="Parchment">#F3E4C1</Color>
+        <Color x:Key="Ash">#BDB5A7</Color>
+        <SolidColorBrush x:Key="ObsidianBrush" Color="{StaticResource Obsidian}" />
         <SolidColorBrush x:Key="BasaltBrush" Color="{StaticResource Basalt}" />
         <SolidColorBrush x:Key="ClayBrush" Color="{StaticResource Clay}" />
         <SolidColorBrush x:Key="BronzeBrush" Color="{StaticResource Bronze}" />
         <SolidColorBrush x:Key="SandBrush" Color="{StaticResource Sand}" />
         <SolidColorBrush x:Key="ParchmentBrush" Color="{StaticResource Parchment}" />
-        <SolidColorBrush x:Key="TurquoiseBrush" Color="#CDBB99" />
+        <SolidColorBrush x:Key="TurquoiseBrush" Color="#67B7AA" />
         <SolidColorBrush x:Key="AshBrush" Color="{StaticResource Ash}" />
         <ImageBrush x:Key="StoneGround" Source="avares://DarkSunSaveEditor/Assets/stone-background.webp"
                     Stretch="UniformToFill" />
@@ -30,7 +32,10 @@
                     <ToggleButton Classes="equipment-slot"
                                   IsChecked="{Binding Slot.IsSelected, RelativeSource={RelativeSource TemplatedParent}}"
                                   Command="{Binding SelectCommand, RelativeSource={RelativeSource TemplatedParent}}"
-                                  CommandParameter="{Binding Slot, RelativeSource={RelativeSource TemplatedParent}}">
+                                  CommandParameter="{Binding Slot, RelativeSource={RelativeSource TemplatedParent}}"
+                                  AutomationProperties.Name="{Binding Slot.AccessibleName, RelativeSource={RelativeSource TemplatedParent}}"
+                                  ToolTip.Tip="{Binding Slot.AccessibleName, RelativeSource={RelativeSource TemplatedParent}}"
+                                  KeyboardNavigation.IsTabStop="{Binding Slot.IsSelected, RelativeSource={RelativeSource TemplatedParent}}">
                         <Border Classes="slot-halo">
                             <Border Classes="slot"
                                     Width="{Binding SlotWidth, RelativeSource={RelativeSource TemplatedParent}}"
@@ -113,6 +118,28 @@
             <Setter Property="Foreground" Value="#252323" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Foreground" Value="#FFD5CD" />
+            <Setter Property="BorderBrush" Value="#D77A72" />
+        </Style>
+        <Style Selector="Button.reader-navigation">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#3A281A" />
+            <Setter Property="BorderBrush" Value="#665E3C24" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="2" />
+        </Style>
+        <Style Selector="Button.reader-navigation:pointerover">
+            <Setter Property="Background" Value="#35A46F3D" />
+            <Setter Property="BorderBrush" Value="#9A5E3C24" />
+        </Style>
+        <Style Selector="TextBlock.validation-error">
+            <Setter Property="Foreground" Value="#FFC4BE" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
         <Style Selector="TextBox, NumericUpDown">
             <Setter Property="Background" Value="#E824292B" />
             <Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" />
@@ -144,7 +171,15 @@
         </Style>
         <Style Selector="TabItem:selected"><Setter Property="Foreground" Value="{StaticResource SandBrush}" /></Style>
         <Style Selector="ListBox"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
-        <Style Selector="ListBoxItem"><Setter Property="Margin" Value="0,0,0,6" /><Setter Property="Padding" Value="10" /><Setter Property="Background" Value="#C83E4345" /><Setter Property="CornerRadius" Value="1" /></Style>
-        <Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#D8666A69" /><Setter Property="BorderBrush" Value="{StaticResource SandBrush}" /><Setter Property="BorderThickness" Value="1" /></Style>
+        <Style Selector="TextBlock.row-primary"><Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" /></Style>
+        <Style Selector="TextBlock.row-secondary"><Setter Property="Foreground" Value="{StaticResource AshBrush}" /></Style>
+        <Style Selector="ListBoxItem"><Setter Property="Margin" Value="0,0,0,6" /><Setter Property="Padding" Value="10" /><Setter Property="Background" Value="#FF3E4345" /><Setter Property="CornerRadius" Value="1" /></Style>
+        <Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#252323" /><Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" /><Setter Property="BorderBrush" Value="{StaticResource BronzeBrush}" /><Setter Property="BorderThickness" Value="2" /></Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#252323" /><Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" /><Setter Property="BorderBrush" Value="{StaticResource BronzeBrush}" /><Setter Property="BorderThickness" Value="2" /></Style>
+        <Style Selector="ListBoxItem:selected:not(:focus) /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#252323" /><Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" /><Setter Property="BorderBrush" Value="{StaticResource BronzeBrush}" /><Setter Property="BorderThickness" Value="2" /></Style>
+        <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3A3028" /><Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" /><Setter Property="BorderBrush" Value="{StaticResource SandBrush}" /><Setter Property="BorderThickness" Value="2" /></Style>
+        <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#493224" /><Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" /><Setter Property="BorderBrush" Value="{StaticResource SandBrush}" /><Setter Property="BorderThickness" Value="2" /></Style>
+        <Style Selector="ListBoxItem:focus /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="{StaticResource TurquoiseBrush}" /><Setter Property="BorderThickness" Value="3" /></Style>
+        <Style Selector="ListBoxItem:selected TextBlock"><Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" /></Style>
     </Application.Styles>
 </Application>

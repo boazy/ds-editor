@@ -15,6 +15,7 @@ public sealed record DetectedGameLocation(GameInstall Install)
 {
     public string GameTitle => Install.DisplayName();
     public string DirectoryPath => Install.RootPath();
+    public string AccessibleName => $"{GameTitle}, {DirectoryPath}";
 }
 
 public static class GameInstallExtensions

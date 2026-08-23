@@ -389,6 +389,39 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
+    public void PartyMoneyEditingIsLockedAcrossTheSaveBoundary()
+    {
+        var viewModel = new MainViewModel { MoneyEditable = true };
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, eventArgs) => changedProperties.Add(eventArgs.PropertyName);
+
+        Assert.True(viewModel.CanEditMoney);
+        viewModel.IsBusy = true;
+
+        Assert.False(viewModel.CanEditMoney);
+        Assert.Contains(nameof(MainViewModel.CanEditMoney), changedProperties);
+
+        viewModel.IsBusy = false;
+        Assert.True(viewModel.CanEditMoney);
+    }
+
+    [Fact]
+    public void LiveSaveIdentityIncludesTheExactWorldStateFilename()
+    {
+        var modifiedAt = new DateTime(2026, 8, 24, 12, 34, 0);
+        var save = new SaveGameInfo(
+            "Rest",
+            Path.Combine("/game", "DARKRUN.GFF"),
+            Path.Combine("/game", "DARKRUN.CHR"),
+            modifiedAt,
+            true);
+
+        Assert.Equal("DARKRUN.GFF · Live state", save.TargetLabel);
+        Assert.StartsWith("DARKRUN.GFF · Live state · ", save.Subtitle);
+        Assert.StartsWith("Rest, DARKRUN.GFF · Live state, modified ", save.AccessibleName);
+    }
+
+    [Fact]
     public void BackpackSlotsPreserveTheGamesTwoColumnOrdering()
     {
         var rawSlots = Enumerable.Range(14, 12).ToArray();
@@ -397,6 +430,99 @@ public sealed class SaveGameCodecTests
             rawSlots.Select(MainViewModel.BackpackVisualSlot));
         Assert.All(rawSlots, rawSlot =>
             Assert.Equal(rawSlot, MainViewModel.BackpackRawSlot(MainViewModel.BackpackVisualSlot(rawSlot))));
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(1, 11)]
+    [InlineData(2, 12)]
+    [InlineData(3, 5)]
+    [InlineData(10, 5)]
+    [InlineData(13, 4)]
+    public void ItemPickerCompatibilityMatchesEquipmentPlacement(int slotIndex, byte placement)
+    {
+        var entry = new ItemCatalogEntry
+        {
+            Id = 1,
+            OriginalName = "Compatible item",
+            DisplayName = "Compatible item",
+            Subtitle = string.Empty,
+            DefaultPayload = [],
+            Definition = new ItemDefinition(
+                ItemWeaponKind.None, 0, null, 0, placement, 0, 0, 0, 0, 0, 0, 0, 0),
+        };
+        var slot = new ItemSlot
+        {
+            Index = slotIndex,
+            Name = "Equipment",
+            IsEquipment = true,
+        };
+
+        Assert.True(entry.IsCompatibleWith(slot));
+        Assert.False(entry.IsCompatibleWith(new ItemSlot
+        {
+            Index = slotIndex == 0 ? 1 : 0,
+            Name = "Other equipment",
+            IsEquipment = true,
+        }));
+        Assert.True(entry.IsCompatibleWith(new ItemSlot
+        {
+            Index = 0,
+            Name = "Backpack 1",
+            IsEquipment = false,
+        }));
+    }
+
+    [Fact]
+    public void CharacterRelationshipValidationNamesTheInvalidPair()
+    {
+        var member = new PartyMember
+        {
+            Name = "Clk'whrr",
+            CurrentHitPoints = 68,
+            MaximumHitPoints = 67,
+            CurrentPsionicPoints = 138,
+            MaximumPsionicPoints = 137,
+            Wire = new PartyMemberWireLocation(0, 0, 0, 0, 0, 0, false),
+        };
+
+        Assert.True(member.HasValidationErrors);
+        Assert.Equal("Current HP cannot exceed maximum HP.", member.HitPointValidationMessage);
+        Assert.Equal("Current PSP cannot exceed maximum PSP.", member.PsionicPointValidationMessage);
+
+        member.CurrentHitPoints = 67;
+        member.CurrentPsionicPoints = 137;
+
+        Assert.False(member.HasValidationErrors);
+        Assert.Empty(member.HitPointValidationMessage);
+        Assert.Empty(member.PsionicPointValidationMessage);
+    }
+
+    [Fact]
+    public void ItemSlotAccessibleNameIncludesPositionOccupancyAndSelection()
+    {
+        var item = new InventoryItem
+        {
+            DisplayName = "Bone sword",
+            Wire = new ItemWireLocation
+            {
+                Storage = ItemStorageKind.RavagerWorld,
+                BodyOffset = 0,
+                BodyLength = 23,
+                OriginalRecordIndex = 0,
+                BonusOffset = 22,
+            },
+        };
+        var slot = new ItemSlot
+        {
+            Index = 0,
+            Name = "Backpack 1",
+            IsEquipment = false,
+            Item = item,
+            IsSelected = true,
+        };
+
+        Assert.Equal("Backpack 1, contains Bone sword, selected", slot.AccessibleName);
     }
 
     [Fact]
