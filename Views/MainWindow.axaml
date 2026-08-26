@@ -455,8 +455,12 @@
                                                                     </Grid>
 
                                                                     <Button x:Name="InlineChooseItemButton" Classes="accent" Content="Choose item…"
+                                                                            IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChooseItemForSelectedSlot}"
                                                                             AutomationProperties.Name="{Binding Name, StringFormat='Choose item for {0}'}"
                                                                             Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenItemPickerCommand}" />
+                                                                    <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).FixedInventoryShapeMessage}"
+                                                                               IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).HasFixedInventoryShape}"
+                                                                               Foreground="{StaticResource AshBrush}" FontSize="11" TextWrapping="Wrap" />
 
                                                                     <TextBlock Classes="eyebrow" Text="CALCULATED" Margin="0,5,0,0" />
                                                                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="7">
@@ -498,6 +502,7 @@
                                                             <StackPanel Grid.Row="1" Spacing="8">
                                                                 <Button x:Name="CompactChooseItemButton" Classes="accent" Content="Choose item…"
                                                                         IsVisible="False"
+                                                                        IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChooseItemForSelectedSlot}"
                                                                         AutomationProperties.Name="{Binding Name, StringFormat='Choose item for {0}'}"
                                                                         Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenItemPickerCommand}" />
                                                                 <Button Classes="accent" Content="Read item…"
@@ -509,6 +514,7 @@
                                                                         IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanUndoItemChange}"
                                                                         Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).UndoItemChangeCommand}" />
                                                                 <Button Classes="danger" Content="Remove item"
+                                                                        IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanRemoveSelectedItem}"
                                                                         Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveSelectedItemCommand}" />
                                                             </StackPanel>
                                                         </Grid>

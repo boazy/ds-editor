@@ -84,6 +84,15 @@ A Wake of the Ravager save directory must contain `CHARSAVE.GFF` alongside `DARK
 
 A new Shattered Lands game may not yet contain the decoded active-party records. Make at least one in-game save so the save state contains `SAVE/5` and `SAVE/6` records before editing it.
 
+Shattered Lands support includes party attributes, money, active inventory and equipment,
+learned spells, and psionic mastery. Saving updates the active `SAVE` records and the
+matching `CHARSAVE.GFF` ability records.
+
+Active-party inventory supports adding, replacing, and removing items. If a party entry
+only has stored-character inventory in a fixed-size `CHAR` record, the editor permits
+complete replacement of occupied slots and disables adding or removing slots. This
+preserves the original record structure.
+
 ## Asset cache
 
 Extracted sprites and labels are stored below the platform's local application-data directory in:

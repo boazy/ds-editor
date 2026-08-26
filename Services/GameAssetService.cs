@@ -38,8 +38,10 @@ public sealed class GameAssetService
     {
         foreach (var member in session.PartyMembers)
         {
-            member.Portrait = await Task.Run(() => LoadPortrait(member.Name));
+            member.Portrait = await Task.Run(() => LoadPortrait(member.Name, member.PortraitIndex));
             member.BodyAvatar = await Task.Run(() => LoadBodyAvatar(member.BodyAvatarIndex));
+            if (_install.Kind() == GameKind.ShatteredLands && member.BodyAvatar is null)
+                member.BodyAvatar = member.Portrait;
             foreach (var item in member.Inventory)
             {
                 var frames = await Task.Run(() => LoadItemFrames(item.Id, item.SourceIconId));
@@ -107,11 +109,18 @@ public sealed class GameAssetService
             SlotArtCropInset);
     }
 
-    private Bitmap? LoadPortrait(string name)
+    private Bitmap? LoadPortrait(string name, int portraitIndex)
     {
-        if (!_portraitIds.Value.TryGetValue(NormalizeName(name), out var id) ||
-            !_gameplay.Value.TryGetChunk("PORT", id, out _))
+        int id;
+        if (_portraitIds.Value.TryGetValue(NormalizeName(name), out var namedId))
+            id = namedId;
+        else if (_install.Kind() == GameKind.ShatteredLands &&
+                 portraitIndex >= 0 &&
+                 _gameplay.Value.TryGetChunk("PORT", portraitIndex + 1, out _))
+            id = portraitIndex + 1;
+        else
             return null;
+
         return LoadSprite(_gameplay.Value, "PORT", id, $"portrait-{id}");
     }
 

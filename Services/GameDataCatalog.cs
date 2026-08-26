@@ -55,9 +55,7 @@ public sealed class GameDataCatalog
     public IReadOnlyList<string> PsionicNames => _psionicNames.Value;
     public IReadOnlyList<ItemCatalogEntry> ItemCatalog => _itemCatalog.Value;
     public IReadOnlyList<AbilityReference> AbilityCatalog =>
-        SpellNames.Select((name, index) => index < 115
-                ? new AbilityReference(index, name, "Preserver", string.Empty, PreserverSpellLevel(index))
-                : new AbilityReference(index, name, "Cleric", ClericCategory(index), ClericSpellLevel(index)))
+        SpellNames.Select(CreateSpellReference)
             .Concat(PsionicNames.Select((name, index) =>
                 new AbilityReference(
                     SpellNames.Count + index,
@@ -68,6 +66,30 @@ public sealed class GameDataCatalog
             .ToArray();
 
     public GameKind GameKind => _install.Kind();
+
+    public bool IsPreserverSpell(int index) =>
+        index < (_install.Kind() == GameKind.ShatteredLands ? 69 : 115);
+
+    public int SpellLevel(int index) =>
+        _install.Kind() == GameKind.ShatteredLands
+            ? ShatteredLandsSpellLevel(index)
+            : IsPreserverSpell(index)
+                ? PreserverSpellLevel(index)
+                : ClericSpellLevel(index);
+
+    public string SpellCategory(int index)
+    {
+        if (IsPreserverSpell(index))
+            return "Preserver";
+        return _install.Kind() == GameKind.ShatteredLands
+            ? SphereName(ShatteredLandsClericSpheres(index))
+            : ClericCategory(index);
+    }
+
+    private AbilityReference CreateSpellReference(string name, int index) =>
+        IsPreserverSpell(index)
+            ? new AbilityReference(index, name, "Preserver", string.Empty, SpellLevel(index))
+            : new AbilityReference(index, name, "Cleric", SpellCategory(index), SpellLevel(index));
 
     public ItemCatalogEntry? FindItem(int id) => ItemCatalog.FirstOrDefault(item => item.Id == id);
     public ReadableItemText? FindReadableItem(int id)
@@ -159,6 +181,20 @@ public sealed class GameDataCatalog
         <= 207 => 5,
         <= 215 => 6,
         _ => 7,
+    };
+
+    public static int ShatteredLandsSpellLevel(int index) => index switch
+    {
+        <= 11 => 1,
+        <= 24 => 2,
+        <= 38 => 3,
+        <= 55 => 4,
+        <= 68 => 5,
+        <= 79 => 1,
+        <= 89 => 2,
+        <= 107 => 3,
+        <= 126 => 4,
+        _ => 5,
     };
 
     public static string PsionicCategory(int index) => index switch
@@ -556,6 +592,21 @@ public sealed class GameDataCatalog
         145 => ClericSphere.Air | ClericSphere.Fire,
         173 => ClericSphere.Air | ClericSphere.Earth,
         184 or 185 => ClericSphere.Air | ClericSphere.Water,
+        _ => ClericSphere.Cosmos,
+    };
+
+    private static ClericSphere ShatteredLandsClericSpheres(int globalIndex) => globalIndex switch
+    {
+        75 or 92 or 111 or 125 or 133 =>
+            ClericSphere.Earth,
+        82 or 83 or 90 or 122 or 123 or 129 or 132 =>
+            ClericSphere.Air,
+        85 or 87 or 88 or 91 or 102 or 116 or 120 or 124 or 131 or 137 =>
+            ClericSphere.Fire,
+        93 or 108 or 114 or 126 =>
+            ClericSphere.Water,
+        134 => ClericSphere.Earth | ClericSphere.Water,
+        115 => ClericSphere.Air | ClericSphere.Earth,
         _ => ClericSphere.Cosmos,
     };
 

@@ -389,6 +389,99 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
+    public void ShatteredLandsActiveInventoryAndAbilitiesOverrideAndSyncCompanionData()
+    {
+        using var directory = new TempDirectory();
+        var combat = new byte[58];
+        WriteInt16(combat, 0, 30);
+        WriteInt16(combat, 2, 15);
+        WriteInt16(combat, 8, 0);
+        WriteInt16(combat, 10, 9999);
+        WriteInt16(combat, 12, 9999);
+        combat.AsSpan(34, 6).Fill(12);
+        WriteFixedString(combat.AsSpan(40, 18), "Sadira");
+
+        var character = new byte[71];
+        WriteUInt32(character, 0, 2_000);
+        WriteUInt16(character, 8, 120);
+        WriteUInt16(character, 12, 30);
+        character.AsSpan(27, 6).Fill(12);
+
+        var handles = new byte[3];
+        handles[0] = 1;
+        WriteUInt16(handles, 1, 0);
+        var activeItem = new byte[21];
+        WriteInt16(activeItem, 0, -100);
+        WriteUInt16(activeItem, 2, 2);
+        WriteInt16(activeItem, 4, 9999);
+        WriteInt16(activeItem, 8, 9999);
+        WriteUInt16(activeItem, 14, 3);
+        activeItem[17] = 3;
+        activeItem[19] = 2;
+
+        var companionItem = activeItem.ToArray();
+        WriteUInt16(companionItem, 2, 99);
+        var savePath = directory.WriteGff(
+            "SAVE01.SAV",
+            new Chunk("SAVE", 3, handles),
+            new Chunk("SAVE", 5, combat),
+            new Chunk("SAVE", 6, character),
+            new Chunk("SAVE", 7, activeItem),
+            new Chunk("SAVE", 19, [1, 0]),
+            new Chunk("SAVE", 20, [8]),
+            new Chunk("SAVE", 38, UInt32Bytes(500)));
+        var companionPath = directory.WriteGff(
+            "CHARSAVE.GFF",
+            new Chunk("CHAR", 15, BuildRdff(combat, character, companionItem)),
+            new Chunk("SPST", 15, [0, 1]),
+            new Chunk("PSST", 15, [3]));
+        var itemName = new byte[25];
+        WriteFixedString(itemName, "Test Sword");
+        directory.WriteGff("GPLDATA.GFF", new Chunk("NAME", 1, itemName));
+        directory.WriteGff("SEGOBJEX.GFF");
+        directory.WriteGff(
+            "RESOURCE.GFF",
+            new Chunk("SPIN", 1, Encoding.Latin1.GetBytes("Grease: spell")),
+            new Chunk("SPIN", 2, Encoding.Latin1.GetBytes("Magic Missile: spell")),
+            new Chunk("SPIN", 139, Encoding.Latin1.GetBytes("Detonate: power")));
+
+        GameInstall install = new ShatteredLandsInstall(directory.Path);
+        var info = new SaveGameInfo("Save 01", savePath, companionPath, DateTime.Now, false);
+        var codec = new GameSaveCodec(new AtomicFileWriter());
+        var session = codec.Load(install, info);
+        var member = Assert.Single(session.PartyMembers);
+        var item = Assert.Single(member.Inventory);
+        Assert.Equal(ItemStorageKind.ActiveWorld, item.Wire.Storage);
+        Assert.Equal(2, item.Quantity);
+        Assert.Equal(3, member.Abilities.Count);
+        Assert.True(member.Abilities.Single(ability => ability.Name == "Grease").Learned);
+        Assert.False(member.Abilities.Single(ability => ability.Name == "Magic Missile").Learned);
+        var psionic = member.Abilities.Single(ability => ability.Name == "Detonate");
+        Assert.True(psionic.Learned);
+        Assert.Equal(8, psionic.Mastery);
+
+        item.Quantity = 9;
+        member.Abilities.Single(ability => ability.Name == "Grease").Learned = false;
+        member.Abilities.Single(ability => ability.Name == "Magic Missile").Learned = true;
+        psionic.Mastery = 12;
+        codec.Save(session);
+
+        var reloaded = codec.Load(install, info);
+        var savedMember = Assert.Single(reloaded.PartyMembers);
+        Assert.Equal(9, Assert.Single(savedMember.Inventory).Quantity);
+        Assert.False(savedMember.Abilities.Single(ability => ability.Name == "Grease").Learned);
+        Assert.True(savedMember.Abilities.Single(ability => ability.Name == "Magic Missile").Learned);
+        Assert.Equal(12, savedMember.Abilities.Single(ability => ability.Name == "Detonate").Mastery);
+
+        var savedWorld = GffDocument.Open(savePath);
+        Assert.Equal([0, 1], savedWorld.ReadChunk("SAVE", 19).ToArray());
+        Assert.Equal([12], savedWorld.ReadChunk("SAVE", 20).ToArray());
+        var savedCompanion = GffDocument.Open(companionPath);
+        Assert.Equal([0, 1], savedCompanion.ReadChunk("SPST", 15).ToArray());
+        Assert.Equal([12], savedCompanion.ReadChunk("PSST", 15).ToArray());
+    }
+
+    [Fact]
     public void PartyMoneyEditingIsLockedAcrossTheSaveBoundary()
     {
         var viewModel = new MainViewModel { MoneyEditable = true };
@@ -506,7 +599,7 @@ public sealed class SaveGameCodecTests
             DisplayName = "Bone sword",
             Wire = new ItemWireLocation
             {
-                Storage = ItemStorageKind.RavagerWorld,
+                Storage = ItemStorageKind.ActiveWorld,
                 BodyOffset = 0,
                 BodyLength = 23,
                 OriginalRecordIndex = 0,
@@ -526,6 +619,84 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
+    public void StoredCharacterInventoryOnlyAllowsReplacingOccupiedSlots()
+    {
+        var item = new InventoryItem
+        {
+            DisplayName = "Bone sword",
+            SlotIndex = 14,
+            Wire = new ItemWireLocation
+            {
+                Storage = ItemStorageKind.CharacterRdff,
+                BodyOffset = 0,
+                BodyLength = 21,
+                OriginalRecordIndex = -1,
+                BonusOffset = 19,
+            },
+        };
+        var member = new PartyMember
+        {
+            Name = "Sadira",
+            Wire = new PartyMemberWireLocation(15, 0, 58, 0, 71, 0, false),
+        };
+        member.Inventory.Add(item);
+        var viewModel = new MainViewModel
+        {
+            SelectedPartyMember = member,
+        };
+
+        Assert.True(viewModel.HasFixedInventoryShape);
+        Assert.Same(item, viewModel.SelectedItemSlot?.Item);
+        Assert.True(viewModel.CanChooseItemForSelectedSlot);
+        Assert.False(viewModel.CanRemoveSelectedItem);
+
+        viewModel.SelectedItemSlot = viewModel.BackpackSlots.First(slot => slot.Item is null);
+
+        Assert.False(viewModel.CanChooseItemForSelectedSlot);
+        Assert.False(viewModel.CanRemoveSelectedItem);
+    }
+
+    [Fact]
+    public void ActiveWorldInventoryAllowsAddingAndRemovingSlots()
+    {
+        var item = new InventoryItem
+        {
+            DisplayName = "Bone sword",
+            SlotIndex = 14,
+            Wire = new ItemWireLocation
+            {
+                Storage = ItemStorageKind.ActiveWorld,
+                BodyOffset = 0,
+                BodyLength = 21,
+                OriginalRecordIndex = 0,
+                BonusOffset = 19,
+                RecordIndex = 0,
+                Chain = InventoryChainKind.Backpack,
+            },
+        };
+        var member = new PartyMember
+        {
+            Name = "Sadira",
+            ActiveInventory = new ActiveInventoryWire(9999, 9999, 9999, new HashSet<int> { 0 }),
+            Wire = new PartyMemberWireLocation(15, 0, 58, 0, 71, 0, false),
+        };
+        member.Inventory.Add(item);
+        var viewModel = new MainViewModel
+        {
+            SelectedPartyMember = member,
+        };
+
+        Assert.False(viewModel.HasFixedInventoryShape);
+        Assert.True(viewModel.CanChooseItemForSelectedSlot);
+        Assert.True(viewModel.CanRemoveSelectedItem);
+
+        viewModel.SelectedItemSlot = viewModel.BackpackSlots.First(slot => slot.Item is null);
+
+        Assert.True(viewModel.CanChooseItemForSelectedSlot);
+        Assert.False(viewModel.CanRemoveSelectedItem);
+    }
+
+    [Fact]
     public void ItemSpriteScalingPreservesRelativeSourceDimensions()
     {
         Assert.Equal((32d, 32d), GameAssetService.CalculateItemSpriteSize(128, 128));
@@ -542,6 +713,22 @@ public sealed class SaveGameCodecTests
         Assert.Equal(9, GameDataCatalog.PreserverSpellLevel(114));
         Assert.Equal(1, GameDataCatalog.ClericSpellLevel(115));
         Assert.Equal(7, GameDataCatalog.ClericSpellLevel(232));
+        Assert.Equal(1, GameDataCatalog.ShatteredLandsSpellLevel(0));
+        Assert.Equal(1, GameDataCatalog.ShatteredLandsSpellLevel(11));
+        Assert.Equal(2, GameDataCatalog.ShatteredLandsSpellLevel(12));
+        Assert.Equal(4, GameDataCatalog.ShatteredLandsSpellLevel(55));
+        Assert.Equal(5, GameDataCatalog.ShatteredLandsSpellLevel(56));
+        Assert.Equal(5, GameDataCatalog.ShatteredLandsSpellLevel(68));
+        Assert.Equal(1, GameDataCatalog.ShatteredLandsSpellLevel(69));
+        Assert.Equal(1, GameDataCatalog.ShatteredLandsSpellLevel(79));
+        Assert.Equal(2, GameDataCatalog.ShatteredLandsSpellLevel(80));
+        Assert.Equal(2, GameDataCatalog.ShatteredLandsSpellLevel(89));
+        Assert.Equal(3, GameDataCatalog.ShatteredLandsSpellLevel(90));
+        Assert.Equal(3, GameDataCatalog.ShatteredLandsSpellLevel(107));
+        Assert.Equal(4, GameDataCatalog.ShatteredLandsSpellLevel(108));
+        Assert.Equal(4, GameDataCatalog.ShatteredLandsSpellLevel(126));
+        Assert.Equal(5, GameDataCatalog.ShatteredLandsSpellLevel(127));
+        Assert.Equal(5, GameDataCatalog.ShatteredLandsSpellLevel(137));
         Assert.Equal("Fire", GameDataCatalog.DivineSphereForClass(15));
         Assert.Equal(3, GameDataCatalog.MaximumDivineSpellLevel(15, 12));
         Assert.Equal(6, GameDataCatalog.MaximumDivineSpellLevel(3, 11));
@@ -571,7 +758,7 @@ public sealed class SaveGameCodecTests
             IconFrames = [null!, null!],
             Wire = new ItemWireLocation
             {
-                Storage = ItemStorageKind.RavagerWorld,
+                Storage = ItemStorageKind.ActiveWorld,
                 BodyOffset = 0,
                 BodyLength = 23,
                 OriginalRecordIndex = 0,
@@ -671,7 +858,7 @@ public sealed class SaveGameCodecTests
         member.Stats.Charisma = 13;
         member.Inventory.Remove(existing);
         var axeEntry = Assert.Single(session.ItemCatalog, entry => entry.OriginalName.Contains("Axe", StringComparison.Ordinal));
-        var axe = new GameDataCatalog(install).CreateItem(axeEntry, 14, ItemStorageKind.RavagerWorld);
+        var axe = new GameDataCatalog(install).CreateItem(axeEntry, 14, ItemStorageKind.ActiveWorld);
         member.Inventory.Add(axe);
         codec.Save(session);
 

@@ -30,7 +30,7 @@ public enum ItemWeaponKind
 public enum ItemStorageKind
 {
     CharacterRdff,
-    RavagerWorld,
+    ActiveWorld,
 }
 
 public enum InventoryChainKind
@@ -264,6 +264,7 @@ public enum AbilityKind
 public enum AbilityStorageKind
 {
     SpellBitset,
+    SpellFlags,
     PsionicBitset,
     PsionicMastery,
     DerivedDivineSpell,
@@ -407,13 +408,14 @@ public sealed partial class PartyMember : ObservableObject
     [ObservableProperty] private Bitmap? portrait;
     [ObservableProperty] private Bitmap? bodyAvatar;
     public int BodyAvatarIndex { get; init; } = -1;
+    public int PortraitIndex { get; init; } = -1;
 
     public CharacterStats Stats { get; } = new();
     public List<InventoryItem> Inventory { get; } = [];
     public List<CharacterAbility> Abilities { get; } = [];
     public int[] RealClasses { get; init; } = [];
     public int[] ClassLevels { get; init; } = [];
-    public RavagerInventoryWire? RavagerInventory { get; set; }
+    public ActiveInventoryWire? ActiveInventory { get; set; }
     public required PartyMemberWireLocation Wire { get; init; }
 
     public bool HasHitPointValidationError => CurrentHitPoints > MaximumHitPoints;
@@ -466,7 +468,7 @@ public sealed class ItemWireLocation
     public InventoryChainKind Chain { get; set; }
 }
 
-public sealed record RavagerInventoryWire(
+public sealed record ActiveInventoryWire(
     int ReadyHandle,
     int WeaponHandle,
     int BackpackHandle,

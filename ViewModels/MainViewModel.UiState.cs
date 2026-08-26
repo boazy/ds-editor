@@ -81,6 +81,15 @@ public sealed partial class MainViewModel
     public bool CanEditMoney => MoneyEditable && IsNotBusy;
     public bool HasSelectedItemChoice => SelectedItemChoice is not null;
     public bool HasSelectedAbilityChoice => SelectedAbilityChoice is not null;
+    public bool HasFixedInventoryShape =>
+        SelectedPartyMember is not null && SelectedPartyMember.ActiveInventory is null;
+    public bool CanChooseItemForSelectedSlot =>
+        SelectedItemSlot is not null &&
+        (SelectedItemSlot.Item is not null || !HasFixedInventoryShape);
+    public bool CanRemoveSelectedItem =>
+        SelectedItemSlot?.Item?.Wire.Storage == ItemStorageKind.ActiveWorld;
+    public string FixedInventoryShapeMessage =>
+        "Stored-character inventory supports replacing occupied slots. Adding or removing slots is disabled because it would change the save's record structure.";
     public string CurrentSaveTarget => SelectedSave?.TargetLabel ?? "No save selected";
     public string SessionIdentity => SelectedSave is null
         ? DetectedGame
@@ -397,6 +406,7 @@ public sealed partial class MainViewModel
         }
         undo.Slot.Item = undo.PreviousItem;
         SelectedItemSlot = undo.Slot;
+        NotifyInventoryStructureActions();
         SetStatus($"{undo.Slot.Name}: {undo.Description} undone.");
         ClearItemUndo();
         UpdateEditState();
@@ -421,7 +431,15 @@ public sealed partial class MainViewModel
         SelectedItemChoice = null;
         ShowIncompatibleItems = false;
         OnPropertyChanged(nameof(ItemPickerContext));
+        NotifyInventoryStructureActions();
         RefreshFilteredItemChoices();
+    }
+
+    private void NotifyInventoryStructureActions()
+    {
+        OnPropertyChanged(nameof(HasFixedInventoryShape));
+        OnPropertyChanged(nameof(CanChooseItemForSelectedSlot));
+        OnPropertyChanged(nameof(CanRemoveSelectedItem));
     }
 
     partial void OnSelectedItemChoiceChanged(ItemCatalogEntry? value)

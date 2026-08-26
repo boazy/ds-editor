@@ -38,4 +38,35 @@ public sealed class InstalledGameCatalogTests
                 Directory.Delete(cacheRoot, recursive: true);
         }
     }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void InstalledShatteredLandsSaveLoadsActivePartyInventoryAbilitiesAndPortraitIndexes()
+    {
+        var directory = Environment.GetEnvironmentVariable("DARK_SUN_SHATTERED_LANDS_DIR");
+        Assert.False(
+            string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory),
+            "Set DARK_SUN_SHATTERED_LANDS_DIR to an installed Dark Sun: Shattered Lands directory.");
+
+        GameInstall install = new ShatteredLandsInstall(directory!);
+        var saves = new SaveGameService().Discover(install, null);
+        var save = Assert.Single(
+            saves,
+            candidate => string.Equals(
+                Path.GetFileName(candidate.WorldStatePath),
+                "SAVE01.SAV",
+                StringComparison.OrdinalIgnoreCase));
+        var session = new GameSaveCodec(new AtomicFileWriter()).Load(install, save);
+
+        Assert.Equal(4, session.PartyMembers.Count);
+        Assert.All(session.PartyMembers, member =>
+        {
+            Assert.NotNull(member.ActiveInventory);
+            Assert.NotEmpty(member.Inventory);
+            Assert.All(member.Inventory, item => Assert.Equal(ItemStorageKind.ActiveWorld, item.Wire.Storage));
+            Assert.Contains(member.Abilities, ability => ability.Kind == AbilityKind.Spell);
+            Assert.Contains(member.Abilities, ability => ability.Kind == AbilityKind.Psionic);
+            Assert.True(member.PortraitIndex >= 0);
+        });
+    }
 }

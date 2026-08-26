@@ -265,9 +265,9 @@ public sealed partial class MainViewModel : ViewModelBase
             SetStatus("Choose an item slot first.");
             return;
         }
-        if (SelectedItemSlot.Item is null && _install?.Kind() != GameKind.WakeOfTheRavager)
+        if (SelectedItemSlot.Item is null && SelectedPartyMember?.ActiveInventory is null)
         {
-            SetStatus("This Shattered Lands save cannot add an item to an empty slot.");
+            SetStatus(FixedInventoryShapeMessage);
             return;
         }
         ItemSearch = string.Empty;
@@ -285,9 +285,15 @@ public sealed partial class MainViewModel : ViewModelBase
         if (choice is null || slot is null || _catalog is null || member is null)
             return;
         var previous = slot.Item;
+        if (previous is null && member.ActiveInventory is null)
+        {
+            IsItemPickerOpen = false;
+            SetStatus(FixedInventoryShapeMessage);
+            return;
+        }
         var inventoryIndex = previous is null ? member.Inventory.Count : member.Inventory.IndexOf(previous);
         var rawSlot = slot.IsEquipment ? slot.Index : BackpackRawSlot(slot.Index);
-        var storage = previous?.Wire.Storage ?? ItemStorageKind.RavagerWorld;
+        var storage = previous?.Wire.Storage ?? ItemStorageKind.ActiveWorld;
         var replacement = _catalog.CreateItem(choice, rawSlot, storage);
         if (previous is not null)
             replacement.Wire = previous.Wire;
@@ -304,6 +310,7 @@ public sealed partial class MainViewModel : ViewModelBase
         }
         TrackEditSource(replacement);
         slot.Item = replacement;
+        NotifyInventoryStructureActions();
         SetItemUndo(
             member,
             slot,
@@ -322,11 +329,17 @@ public sealed partial class MainViewModel : ViewModelBase
     {
         if (SelectedItemSlot?.Item is not { } item || SelectedPartyMember is not { } member)
             return;
+        if (item.Wire.Storage == ItemStorageKind.CharacterRdff)
+        {
+            SetStatus(FixedInventoryShapeMessage);
+            return;
+        }
         var inventoryIndex = member.Inventory.IndexOf(item);
         member.Inventory.Remove(item);
         UntrackEditSource(item);
         var slot = SelectedItemSlot;
         slot.Item = null;
+        NotifyInventoryStructureActions();
         SetItemUndo(member, slot, item, null, inventoryIndex, $"removing {item.DisplayName}");
         SetStatus($"{slot.Name}: removed {item.DisplayName}. Undo is available until the next item change.");
         UpdateEditState();
@@ -414,6 +427,7 @@ public sealed partial class MainViewModel : ViewModelBase
     {
         BuildItemSlots(value);
         BuildAbilityGroups(value);
+        NotifyInventoryStructureActions();
     }
 
     private void BuildAbilityGroups(PartyMember? member)
