@@ -751,6 +751,24 @@ public sealed class SaveGameCodecTests
     }
 
     [Fact]
+    public void RleSpriteDecoderSupportsBothGameRowOrientations()
+    {
+        var bitmap = TwoRowRleBitmap();
+        var palette = new byte[768];
+        palette[3] = 63;
+        palette[7] = 63;
+        var red = unchecked((int)0xfffc0000);
+        var green = unchecked((int)0xff00fc00);
+
+        Assert.Equal(
+            [green, red],
+            GameSpriteDecoder.Decode(bitmap, palette, flipRleRows: true).ArgbPixels);
+        Assert.Equal(
+            [red, green],
+            GameSpriteDecoder.Decode(bitmap, palette, flipRleRows: false).ArgbPixels);
+    }
+
+    [Fact]
     public void ItemAnimationAdvancesOnlyWhileSlotIsHoveredAndResetsOnExit()
     {
         var item = new InventoryItem
@@ -1057,6 +1075,29 @@ public sealed class SaveGameCodecTests
             bytes[offset + 11] = 1;
             bytes[offset + 12] = frame == 0 ? (byte)0 : (byte)0x80;
         }
+        return bytes;
+    }
+
+    private static byte[] TwoRowRleBitmap()
+    {
+        var bytes = new byte[29];
+        WriteUInt16(bytes, 4, 1);
+        WriteUInt32(bytes, 6, 10);
+        WriteUInt16(bytes, 10, 1);
+        WriteUInt16(bytes, 12, 2);
+        bytes[14] = 0;
+        bytes[15] = 0;
+        bytes[16] = 0x80;
+        bytes[18] = 2;
+        bytes[19] = 0;
+        bytes[20] = 1;
+        bytes[21] = 1;
+        bytes[22] = 0;
+        bytes[23] = 0x80;
+        bytes[25] = 2;
+        bytes[26] = 0;
+        bytes[27] = 2;
+        bytes[28] = 0xff;
         return bytes;
     }
 

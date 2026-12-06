@@ -16,7 +16,11 @@ public static class GameSpriteDecoder
         return frameCount;
     }
 
-    public static DecodedSprite Decode(ReadOnlySpan<byte> bitmap, ReadOnlySpan<byte> palette, int frame = 0)
+    public static DecodedSprite Decode(
+        ReadOnlySpan<byte> bitmap,
+        ReadOnlySpan<byte> palette,
+        int frame = 0,
+        bool flipRleRows = true)
     {
         if (bitmap.Length < 10)
             throw new InvalidDataException("Bitmap chunk is truncated.");
@@ -42,7 +46,7 @@ public static class GameSpriteDecoder
         else if (tag.SequenceEqual("PLAN"u8))
             indices = DecodePlan(bitmap, frameOffset, width, height);
         else
-            indices = DecodeRle(bitmap, frameOffset + 4, width, height);
+            indices = DecodeRle(bitmap, frameOffset + 4, width, height, flipRleRows);
 
         var pixels = new int[indices.Length];
         for (var index = 0; index < indices.Length; index++)
@@ -58,7 +62,12 @@ public static class GameSpriteDecoder
         return new DecodedSprite(width, height, pixels);
     }
 
-    private static byte[] DecodeRle(ReadOnlySpan<byte> bytes, int position, int width, int height)
+    private static byte[] DecodeRle(
+        ReadOnlySpan<byte> bytes,
+        int position,
+        int width,
+        int height,
+        bool flipRows)
     {
         var output = new byte[checked(width * height)];
         var rowsDecoded = 0;
@@ -70,7 +79,7 @@ public static class GameSpriteDecoder
                 break;
             if (rowNumber >= height)
                 throw new InvalidDataException("RLE row is outside the bitmap.");
-            var rowStart = (height - rowNumber - 1) * width;
+            var rowStart = (flipRows ? height - rowNumber - 1 : rowNumber) * width;
             rowsDecoded++;
 
             while (true)

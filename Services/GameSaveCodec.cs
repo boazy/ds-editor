@@ -231,7 +231,7 @@ public sealed class GameSaveCodec
                 MaximumHitPoints = ReadUInt16(characterRecord, 8),
                 MaximumPsionicPoints = ReadUInt16(characterRecord, 12),
                 Experience = ReadUInt32(characterRecord, 0),
-                PortraitIndex = ReadInt16(combatRecord, 24),
+                BodyAvatarIndex = ReadInt16(combatRecord, 24),
                 RealClasses = ReadClasses(characterRecord, 33),
                 ClassLevels = ReadLevels(characterRecord, 36),
                 Wire = new PartyMemberWireLocation(
@@ -288,7 +288,7 @@ public sealed class GameSaveCodec
             MaximumHitPoints = ReadUInt16(characterBytes, 8),
             MaximumPsionicPoints = ReadUInt16(characterBytes, 12),
             Experience = ReadUInt32(characterBytes, 0),
-            PortraitIndex = ReadInt16(combatBytes, 24),
+            BodyAvatarIndex = ReadInt16(combatBytes, 24),
             RealClasses = ReadClasses(characterBytes, 33),
             ClassLevels = ReadLevels(characterBytes, 36),
             Wire = new PartyMemberWireLocation(

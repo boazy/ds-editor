@@ -21,10 +21,12 @@ public sealed class GameAssetService
     private readonly Lazy<Dictionary<int, int[]>> _itemIcons;
     private readonly Lazy<Dictionary<string, int>> _portraitIds;
     private readonly ConcurrentDictionary<int, int> _selectedItemIcons = new();
+    private readonly bool _flipRleRows;
 
     public GameAssetService(GameInstall install)
     {
         _install = install;
+        _flipRleRows = install.Kind() == GameKind.WakeOfTheRavager;
         _cache = new GameAssetCache(install);
         _resource = new(() => GffDocument.Open(Resolve("RESOURCE.GFF")));
         _gameplay = new(() => GffDocument.Open(Resolve("GPLDATA.GFF")));
@@ -38,10 +40,16 @@ public sealed class GameAssetService
     {
         foreach (var member in session.PartyMembers)
         {
-            member.Portrait = await Task.Run(() => LoadPortrait(member.Name, member.PortraitIndex));
-            member.BodyAvatar = await Task.Run(() => LoadBodyAvatar(member.BodyAvatarIndex));
-            if (_install.Kind() == GameKind.ShatteredLands && member.BodyAvatar is null)
-                member.BodyAvatar = member.Portrait;
+            if (_install.Kind() == GameKind.ShatteredLands)
+            {
+                member.BodyAvatar = await Task.Run(() => LoadBodyAvatar(member.BodyAvatarIndex));
+                member.Portrait = member.BodyAvatar;
+            }
+            else
+            {
+                member.Portrait = await Task.Run(() => LoadPortrait(member.Name));
+                member.BodyAvatar = await Task.Run(() => LoadBodyAvatar(member.BodyAvatarIndex));
+            }
             foreach (var item in member.Inventory)
             {
                 var frames = await Task.Run(() => LoadItemFrames(item.Id, item.SourceIconId));
@@ -109,24 +117,16 @@ public sealed class GameAssetService
             SlotArtCropInset);
     }
 
-    private Bitmap? LoadPortrait(string name, int portraitIndex)
+    private Bitmap? LoadPortrait(string name)
     {
-        int id;
-        if (_portraitIds.Value.TryGetValue(NormalizeName(name), out var namedId))
-            id = namedId;
-        else if (_install.Kind() == GameKind.ShatteredLands &&
-                 portraitIndex >= 0 &&
-                 _gameplay.Value.TryGetChunk("PORT", portraitIndex + 1, out _))
-            id = portraitIndex + 1;
-        else
+        if (!_portraitIds.Value.TryGetValue(NormalizeName(name), out var id))
             return null;
-
         return LoadSprite(_gameplay.Value, "PORT", id, $"portrait-{id}");
     }
 
     private Bitmap? LoadBodyAvatar(int index)
     {
-        if (_install.Kind() != GameKind.WakeOfTheRavager || index is < 0 or > 13)
+        if (index is < 0 or > 13)
             return null;
         return LoadSprite(_resource.Value, "BMP ", 20_000 + index, $"body-{index}");
     }
@@ -193,7 +193,10 @@ public sealed class GameAssetService
                 continue;
             try
             {
-                var pixels = GameSpriteDecoder.Decode(source.ReadChunk(chunk), palette).ArgbPixels;
+                var pixels = GameSpriteDecoder.Decode(
+                    source.ReadChunk(chunk),
+                    palette,
+                    flipRleRows: _flipRleRows).ArgbPixels;
                 var magenta = pixels.Count(pixel => (pixel & 0x00ff_ffff) == 0x00fc_00fc);
                 var opaque = pixels.Count(pixel => (pixel >>> 24) != 0);
                 var betterRatio = bestId == 0 ||
@@ -226,12 +229,17 @@ public sealed class GameAssetService
     {
         try
         {
-            var cachePath = _cache.PathFor(cacheKey);
+            var orientedCacheKey = _flipRleRows ? cacheKey : $"ds1-top-down-v1-{cacheKey}";
+            var cachePath = _cache.PathFor(orientedCacheKey);
             if (File.Exists(cachePath))
                 return new Bitmap(cachePath);
 
             var palette = FindPalette(source);
-            var decoded = GameSpriteDecoder.Decode(source.ReadChunk(kind, id), palette, frame);
+            var decoded = GameSpriteDecoder.Decode(
+                source.ReadChunk(kind, id),
+                palette,
+                frame,
+                _flipRleRows);
             var width = decoded.Width;
             var height = decoded.Height;
             var sourcePixels = decoded.ArgbPixels;

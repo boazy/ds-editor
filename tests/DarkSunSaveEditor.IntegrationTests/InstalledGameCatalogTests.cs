@@ -41,7 +41,7 @@ public sealed class InstalledGameCatalogTests
 
     [Fact]
     [Trait("Category", "Integration")]
-    public void InstalledShatteredLandsSaveLoadsActivePartyInventoryAbilitiesAndPortraitIndexes()
+    public void InstalledShatteredLandsSaveLoadsActivePartyInventoryAbilitiesAndArtwork()
     {
         var directory = Environment.GetEnvironmentVariable("DARK_SUN_SHATTERED_LANDS_DIR");
         Assert.False(
@@ -57,6 +57,8 @@ public sealed class InstalledGameCatalogTests
                 "SAVE01.SAV",
                 StringComparison.OrdinalIgnoreCase));
         var session = new GameSaveCodec(new AtomicFileWriter()).Load(install, save);
+        var resource = GffDocument.Open(Path.Combine(directory!, "RESOURCE.GFF"));
+        var palette = resource.ReadChunk("PAL ", 1000).ToArray();
 
         Assert.Equal(4, session.PartyMembers.Count);
         Assert.All(session.PartyMembers, member =>
@@ -66,7 +68,14 @@ public sealed class InstalledGameCatalogTests
             Assert.All(member.Inventory, item => Assert.Equal(ItemStorageKind.ActiveWorld, item.Wire.Storage));
             Assert.Contains(member.Abilities, ability => ability.Kind == AbilityKind.Spell);
             Assert.Contains(member.Abilities, ability => ability.Kind == AbilityKind.Psionic);
-            Assert.True(member.PortraitIndex >= 0);
+            Assert.InRange(member.BodyAvatarIndex, 0, 13);
+            var body = GameSpriteDecoder.Decode(
+                resource.ReadChunk("BMP ", 20_000 + member.BodyAvatarIndex),
+                palette,
+                flipRleRows: false);
+            Assert.InRange(body.Width, 1, 320);
+            Assert.InRange(body.Height, 1, 200);
+            Assert.Contains(body.ArgbPixels, pixel => (pixel >>> 24) != 0);
         });
     }
 }

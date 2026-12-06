@@ -408,7 +408,6 @@ public sealed partial class PartyMember : ObservableObject
     [ObservableProperty] private Bitmap? portrait;
     [ObservableProperty] private Bitmap? bodyAvatar;
     public int BodyAvatarIndex { get; init; } = -1;
-    public int PortraitIndex { get; init; } = -1;
 
     public CharacterStats Stats { get; } = new();
     public List<InventoryItem> Inventory { get; } = [];
